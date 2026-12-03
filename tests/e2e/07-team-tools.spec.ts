@@ -40,7 +40,8 @@ test("team: invite link, join, change role, remove; links work once", async ({ p
   await signIn(page, other.email, path);
   await page.getByRole("button", { name: "Accept invite" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "expired, been used, or been cancelled" })).toBeVisible();
-  await signOut(page);
+  // The invite page has no sign-out control (OBS-001), so end the session directly
+  await page.context().clearCookies();
 
   await signIn(page, org.owner.email);
   await page.goto(`/o/${org.slug}/team`);
@@ -204,6 +205,6 @@ test("club settings: motto, colour, faith mode and a checked logo upload", async
 
   await page.goto(`/c/${org.slug}`);
   await expect(page.getByTestId("clubhouse-motto")).toContainText("Brave hearts, kind hands");
-  await expect(page.getByText("Where every kid is a champ")).toBeVisible();
+  await expect(page.getByText("Where every kid is a champ", { exact: true })).toBeVisible();
   await expect(page.getByRole("img", { name: /logo/ })).toBeVisible();
 });

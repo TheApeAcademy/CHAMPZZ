@@ -32,9 +32,13 @@ insert into public.platform_admins values (tests.id('platform'));
 select tests.act_as(tests.id('owner'));
 insert into tests.v (k, id) select 'org', public.create_organization('Sunrise Kids', 'sunrise-kids', 'club', 'NG', 'Africa/Lagos', 'NGN', false);
 select tests.reset();
-select is((select status::text from public.organizations where id = tests.id('org')), 'pending', 'a new org starts pending');
+select is((select status::text from public.organizations where id = tests.id('org')), 'active', 'a new org starts active on the 14-day trial');
 select is((select role::text from public.memberships where organization_id = tests.id('org') and user_id = tests.id('owner')), 'org_admin', 'creator is Org Admin');
-select is((select count(*)::int from public.join_codes where organization_id = tests.id('org')), 0, 'no join code while pending');
+select is((select count(*)::int from public.join_codes where organization_id = tests.id('org')), 1, 'a new club gets its join code at once');
+
+-- Put the club back to pending (as an unpaid club after its trial) to keep the pending rules covered
+update public.organizations set status = 'pending' where id = tests.id('org');
+delete from public.join_codes where organization_id = tests.id('org');
 
 -- the onboarding wizard works while pending
 select tests.act_as(tests.id('owner'));

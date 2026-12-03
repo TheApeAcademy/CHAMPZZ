@@ -90,10 +90,10 @@ test("landing shows the live NGN prices from the plans table", async ({ page }) 
   await expect(page.locator("#pricing")).toContainText("₦45,000");
 });
 
-test("the logo reads CHAMPZZ, never just CHAMP", async ({ page }) => {
+test("the logo reads Champzz, never just Champ", async ({ page }) => {
   // The v2 landing uses the "Champions" signature in its header; every other public page keeps the CHAMPZZ logo.
   await page.goto("/features");
   const logos = page.getByRole("img", { name: "Champzz" });
   await expect(logos.first()).toBeVisible();
-  for (const text of await logos.allInnerTexts()) expect(text.replace(/\s/g, "")).toBe("CHAMPZZ");
+  for (const text of await logos.allInnerTexts()) expect(text.replace(/\s/g, "")).toBe("Champzz");
 });

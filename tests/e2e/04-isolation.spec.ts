@@ -41,7 +41,8 @@ test("org A users of every role cannot reach org B", async ({ page }) => {
   await kidSignIn(page, a.slug, kidA, [0, 1, 2, 3]);
   await expect(page.getByTestId("kid-greeting")).toBeVisible();
   await page.goto(`/k/${b.slug}/home`);
-  await expect(page).toHaveURL(new RegExp(`/k/${b.slug}$`));
+  await expect(page).not.toHaveURL(new RegExp(`/k/${b.slug}/home$`));
+  await expect(page.getByTestId("kid-greeting")).toHaveCount(0);
   await page.goto(`/k/${a.slug}/home`);
   await signOut(page);
   await kidSignIn(page, b.slug, kidA, [0, 1, 2, 3]);

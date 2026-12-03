@@ -16,7 +16,9 @@ test("daily visit, points, streak, Welcome trophy, teacher star, Shining Star", 
   await kidSignIn(page, org.slug, username, [0, 1, 2, 3]);
   await expect(page.getByTestId("kid-points")).toHaveText("5 Champ Points");
   await expect(page.getByTestId("kid-streak")).toHaveText("1");
-  await expect(page.getByTestId("kid-trophies")).toHaveText("1");
+  // Christmas Cup 2026 is a seasonal trophy for any visit in December 2026 (migration kids_core)
+  const seasonal = new Date().toISOString().startsWith("2026-12") ? 1 : 0;
+  await expect(page.getByTestId("kid-trophies")).toHaveText(String(1 + seasonal));
   await expect(page.getByTestId("kid-level")).toHaveText("Rookie");
   await page.reload();
   await expect(page.getByTestId("kid-points")).toHaveText("5 Champ Points");
@@ -92,7 +94,7 @@ test("Little Champs mode follows the class age band", async ({ page }) => {
   const { data: cls } = await admin.from("classes").insert({ organization_id: org.id, name: "Tots", age_band: "little" }).select("id").single();
   await admin.from("kids").update({ class_id: cls!.id }).eq("username", username);
   await kidSignIn(page, org.slug, username, [1, 1, 2, 2]);
-  await expect(page.locator("main")).toHaveAttribute("data-mode", "little");
+  await expect(page.locator("[data-mode]")).toHaveAttribute("data-mode", "little");
 });
 
 test("teachers: name tags and Hall per class; a kid cannot open the staff pages", async ({ page }) => {

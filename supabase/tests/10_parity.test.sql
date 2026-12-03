@@ -49,6 +49,10 @@ select lives_ok($$insert into public.club_posts (organization_id, title, body) v
 select lives_ok($$insert into public.club_posts (organization_id, title, body, published) values (tests.id('a'), 'Draft idea', 'Not yet', false)$$, 'and drafts');
 select tests.reset();
 set local role anon;
+select is((select count(*)::int from public.get_clubhouse_posts('pt-a')), 0, 'a private club shows no posts on its public page');
+reset role;
+insert into public.org_branding (organization_id, listed) values (tests.id('a'), true) on conflict (organization_id) do update set listed = true;
+set local role anon;
 select is((select array_agg(title) from public.get_clubhouse_posts('pt-a')), array['Fun day on Saturday'], 'the public Clubhouse shows published posts only');
 select throws_ok($$select * from public.club_posts$$, '42501', null, 'anon cannot read the table directly');
 reset role;

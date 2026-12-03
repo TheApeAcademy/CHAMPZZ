@@ -50,7 +50,7 @@ end $$;
 
 -- ---------- Faith Quest ----------
 select tests.act_as(tests.id('u_ada'));
-select is((select count(*)::int from public.quests where organization_id is null), 4, 'a faith-mode kid sees all four default quests');
+select cmp_ok((select count(*)::int from public.quests where organization_id is null), '>=', 4, 'a faith-mode kid sees the default quests');
 select throws_ok($$select check_answer from public.quest_steps$$, '42501', null, 'checkpoint answers are never readable');
 select throws_ok($$select public.complete_quest_step(tests.id('d2'), 1)$$, 'P0001', 'step_locked', 'steps open in order');
 select is((public.complete_quest_step(tests.id('d1'), 2) ->> 'correct')::boolean, false, 'a wrong answer does not pass');

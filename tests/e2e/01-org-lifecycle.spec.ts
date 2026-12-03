@@ -6,7 +6,7 @@ async function signUpAndCreateOrg(page: import("@playwright/test").Page) {
   const slug = uniq("club");
   await page.goto("/signup");
   await page.getByLabel("Your name").fill("Funmi Founder");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
