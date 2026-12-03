@@ -1,12 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { PASSWORD, WEBHOOK_HASH, admin, createAdult, createPlatformAdmin, signIn, signOut, uniq } from "./helpers";
 
+async function billing(slug: string) {
+  const { data: org } = await admin.from("organizations").select("id, status").eq("slug", slug).single();
+  const { data: sub } = await admin.from("subscriptions").select("provider").eq("organization_id", org!.id).single();
+  const { count } = await admin.from("payments").select("id", { count: "exact", head: true }).eq("organization_id", org!.id);
+  return { id: org!.id, status: org!.status, provider: sub?.provider ?? null, payments: count ?? 0 };
+}
+
 async function signUpAndCreateOrg(page: import("@playwright/test").Page) {
   const email = `${uniq("founder")}@test.champzz.local`;
   const slug = uniq("club");
   await page.goto("/signup");
   await page.getByLabel("Your name").fill("Funmi Founder");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Username").fill(uniq("funmi").replace(/[^a-z0-9_]/g, "_").slice(0, 24));
+  await page.getByLabel("Email (optional)").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL(/\/onboarding$/);
@@ -14,21 +22,25 @@ async function signUpAndCreateOrg(page: import("@playwright/test").Page) {
   await page.getByLabel("Web address").fill(slug);
   await page.getByRole("button", { name: "Create my club" }).click();
   await expect(page).toHaveURL(new RegExp(`/o/${slug}$`));
-  await expect(page.getByTestId("org-status")).toHaveText("pending");
-  await expect(page.getByTestId("join-code")).toHaveCount(0);
+  // Since the 14-day trial: a new club is active at once, has a join code, and can choose a plan any time
+  await expect(page.getByTestId("org-status")).toHaveText("active");
+  await expect(page.getByTestId("trial-banner")).toBeVisible();
+  await expect(page.getByTestId("join-code")).toBeVisible();
   await expect(page.getByTestId("bank-details")).toContainText(slug);
   return { email, slug };
 }
 
-test("sign up -> pending -> active by online payment (hosted checkout and redirect)", async ({ page }) => {
+test("sign up -> trial -> paid by online payment (hosted checkout and redirect)", async ({ page }) => {
   const { slug } = await signUpAndCreateOrg(page);
-  await page.getByText("Starter", { exact: true }).click();
+  await page.getByRole("radio", { name: /^Starter/ }).check();
   await page.getByRole("button", { name: "Pay online" }).click();
   await expect(page.getByRole("heading", { name: "Fake Flutterwave checkout" })).toBeVisible();
   await page.getByRole("button", { name: "Pay now" }).click();
   await expect(page).toHaveURL(new RegExp(`/o/${slug}\\?paid=1$`));
   await expect(page.getByTestId("org-status")).toHaveText("active");
+  await expect(page.getByTestId("trial-banner")).toHaveCount(0);
   await expect(page.getByTestId("join-code")).toHaveText(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  expect(await billing(slug)).toMatchObject({ status: "active", provider: "flutterwave", payments: 1 });
 });
 
 test("online payment by webhook alone: verified, idempotent, forged hash refused", async ({ page, request }) => {
@@ -42,8 +54,7 @@ test("online payment by webhook alone: verified, idempotent, forged hash refused
 
   const forged = await request.post("/api/webhooks/flutterwave", { data: body, headers: { "verif-hash": "wrong" } });
   expect(forged.status()).toBe(401);
-  const { data: before } = await admin.from("organizations").select("status").eq("slug", slug).single();
-  expect(before!.status).toBe("pending");
+  expect(await billing(slug)).toMatchObject({ provider: "trial", payments: 0 });
 
   const ok = await request.post("/api/webhooks/flutterwave", { data: body, headers: { "verif-hash": WEBHOOK_HASH } });
   expect(ok.status()).toBe(200);
@@ -51,10 +62,7 @@ test("online payment by webhook alone: verified, idempotent, forged hash refused
   const again = await request.post("/api/webhooks/flutterwave", { data: body, headers: { "verif-hash": WEBHOOK_HASH } });
   expect((await again.json()).duplicate).toBe(true);
 
-  const { data: org } = await admin.from("organizations").select("id, status").eq("slug", slug).single();
-  expect(org!.status).toBe("active");
-  const { count } = await admin.from("payments").select("id", { count: "exact", head: true }).eq("organization_id", org!.id);
-  expect(count).toBe(1);
+  expect(await billing(slug)).toMatchObject({ status: "active", provider: "flutterwave", payments: 1 });
 
   await page.goto(`/o/${slug}`);
   await expect(page.getByTestId("org-status")).toHaveText("active");
@@ -75,11 +83,10 @@ test("webhook with a mismatched amount does not activate", async ({ page, reques
   });
   expect(res.status()).toBe(200);
   expect((await res.json()).result).toBe("ignored");
-  const { data: after } = await admin.from("organizations").select("status").eq("id", org!.id).single();
-  expect(after!.status).toBe("pending");
+  expect(await billing(slug)).toMatchObject({ id: org!.id, provider: "trial", payments: 0 });
 });
 
-test("sign up -> pending -> active by Super Admin Mark as paid (offline payment)", async ({ page }) => {
+test("sign up -> trial -> paid by Super Admin Mark as paid (offline payment)", async ({ page }) => {
   const { email, slug } = await signUpAndCreateOrg(page);
   await signOut(page);
   const banks = await createPlatformAdmin();
@@ -88,7 +95,7 @@ test("sign up -> pending -> active by Super Admin Mark as paid (offline payment)
   await expect(page.getByTestId("console-orgs")).toContainText(slug);
   const { data: org } = await admin.from("organizations").select("id").eq("slug", slug).single();
   await page.goto(`/console/orgs/${org!.id}`);
-  await expect(page.getByTestId("console-org-status")).toHaveText("pending");
+  await expect(page.getByTestId("console-org-status")).toHaveText("active");
   await page.getByLabel("Plan").selectOption({ label: "Basic (150 kids)" });
   await page.getByLabel("Amount received").fill("45000");
   await page.getByLabel("Note (optional)").fill("Bank transfer seen");

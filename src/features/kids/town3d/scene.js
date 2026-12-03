@@ -1,5 +1,5 @@
 /* eslint-disable */
-// 3D Champ Town scene, from the Claude Design "Champ Town 3D" screen, wrapped so
+// 3D Champ Town scene, from the design "Champ Town 3D" screen, wrapped so
 // it mounts into a page and cleans up after itself. Navigation goes through
 // opts.room(id) / opts.link(designHref), which map onto real Champ Town routes.
 import * as THREE from 'three';

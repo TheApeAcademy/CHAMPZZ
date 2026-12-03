@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 /**
- * Champ Town's full-bleed village map (Claude Design, Champ Town Village).
+ * Champ Town's full-bleed village map (design: Champ Town Village).
  * Each building is a real link into a Champ Town page. x/y is the building's
  * ground point on the map art (bottom-centre of the sprite) in percent, width
  * is a percent of the map width. Art: docs/ASSETS.md.

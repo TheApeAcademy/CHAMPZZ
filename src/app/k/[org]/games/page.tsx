@@ -6,7 +6,7 @@ import { ARENA_STYLE, ArenaIcon } from "@/features/games/components/arena-art";
 
 export const metadata = { title: "Games" };
 
-/** Champ Arena lobby (Claude Design, Champ Arena): Road to Champ, then the six games. */
+/** Champ Arena lobby (design: Champ Arena): Road to Champ, then the six games. */
 export default async function GamesPage({ params }: PageProps<"/k/[org]/games">) {
   const { org } = await params;
   const k = await getKidSnapshot(org);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/ui/logo";
 
-/** The coloured art panel for each Accounts screen (Claude Design, Accounts). */
+/** The coloured art panel for each Accounts screen (design: Accounts). */
 export const AUTH_ART = {
   login: { bg: "#2F5BFF", chip: "Welcome back", title: "Good to see you.", img: "/landing/leader.webp", h: "74%", verse: "Feed my lambs.", ref: "John 21:15" },
   signup: { bg: "#FF5A3C", chip: "Free to start", title: "Bring the whole team.", img: "/landing/teacher.webp", h: "62%", verse: "Let the little children come to me.", ref: "Matthew 19:14" },
