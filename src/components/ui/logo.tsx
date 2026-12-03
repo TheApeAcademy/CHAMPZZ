@@ -1,6 +1,6 @@
 /**
  * Champzz wordmark: the hand-signed script from the landing page and every
- * Claude Design screen, with the Trophy Gold swash and star underneath.
+ * design screen, with the Trophy Gold swash and star underneath.
  * It always reads as the brand name, "Champzz" (docs/DESIGN.md, docs/NAMING.md).
  * `size` is the script's font size in px; the swash scales with it.
  */

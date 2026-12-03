@@ -8,7 +8,7 @@ import { Bell } from "@/features/notifications/components/bell";
 const chip = "inline-flex min-h-11 flex-none items-center rounded-full px-3.5 text-[15px] font-extrabold text-ink hover:bg-[#F3EADA]";
 
 /**
- * Grown-up chrome in the Claude Design language: sticky blurred cream bar with
+ * Grown-up chrome in the Champzz design language: sticky blurred cream bar with
  * the signed wordmark. On phones the links sit in a swipeable row under the logo
  * so nothing wraps or overflows; Sign out always stays visible.
  */

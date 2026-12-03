@@ -1,4 +1,4 @@
-// 3D Champ Town buildings, from the Claude Design 'Champ Town 3D' screen. Procedural three.js models, no external assets.
+// 3D Champ Town buildings, from the design 'Champ Town 3D' screen. Procedural three.js models, no external assets.
 import * as THREE from 'three';
 
 const M = {};

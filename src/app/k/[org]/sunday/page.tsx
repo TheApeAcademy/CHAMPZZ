@@ -18,7 +18,7 @@ const TABS = [
   { label: "Champ Buddy", path: "buddy", icon: "M4 6h16v10H8l-4 4zM9 11h.01M15 11h.01" },
 ];
 
-/** Sunday School hub (Claude Design): every Sunday's lesson by month, plus the other faith rooms. */
+/** Sunday School hub (design): every Sunday's lesson by month, plus the other faith rooms. */
 export default async function SundaySchoolPage({ params, searchParams }: PageProps<"/k/[org]/sunday">) {
   const { org } = await params;
   const { m } = await searchParams;

@@ -1,6 +1,6 @@
 import type { ArenaGame } from "@/features/games/meta";
 
-// Game icons and colours from the Claude Design "Champ Arena" lobby.
+// Game icons and colours from the design "Champ Arena" lobby.
 type P = { d: string; fill: string; stroke?: string; sw?: number; tf?: string; op?: number };
 const I = "#0B1026", C = "#FFF8EC";
 const RR = "M4 0h14a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z";

@@ -1,6 +1,6 @@
 # Champzz launch readiness: full test report
 
-Date: 2026-11-26. Tested by Claude Code on branch `claude/zen-volta-9lkjsc`, using a full local copy of the app: the real database schema, real sign-in, and file storage.
+Date: 2026-11-26. Tested using a full local copy of the app: the real database schema, real sign-in, and file storage.
 
 ## Verdict
 
@@ -166,12 +166,12 @@ Date: 2026-11-26. Tested by Claude Code on branch `claude/zen-volta-9lkjsc`, usi
 |---|---|---|
 | Landing, Features, Safety, Pricing, Privacy, Terms load; no sideways scroll; images load | ✅ | e2e 00, crawl |
 | Footer links, Sign in and Start your club buttons | ✅ | e2e 00 |
-| Landing on phones | ⚠️ | 5 visual issues, handed to Claude Design (`docs/DESIGN-BRIEF-ALL-PAGES.md`) |
+| Landing on phones | ⚠️ | 5 visual issues, logged in the design brief (`docs/DESIGN-BRIEF-ALL-PAGES.md`) |
 | Privacy and Terms | ⚠️ | Marked as drafts pending legal review |
 
 ---
 
-## 3. Fixed today (on branch `claude/zen-volta-9lkjsc`)
+## 3. Fixed today
 
 1. **Forgot password: built from scratch.** Before this, an adult who forgot their password had no way back in.
    - A "Forgot your password?" link on Sign in.

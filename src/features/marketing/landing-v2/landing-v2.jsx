@@ -1,6 +1,6 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
-// Champzz landing v2, ported from the Claude Design file "Champzz Landing v2".
+// Champzz landing v2, ported from the design file "Champzz Landing v2".
 // Markup and motion logic are kept close to the design so future design passes
 // can be diffed against it. Prices: NGN comes from the plans table (ngnPrices
 // prop); the other currencies are still the design's placeholders.

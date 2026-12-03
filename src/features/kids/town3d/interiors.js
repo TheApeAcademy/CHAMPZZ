@@ -1,5 +1,5 @@
 /* eslint-disable */
-// 3D Champ Town interiors and their hotspots, from the Claude Design 'Champ Town 3D' screen.
+// 3D Champ Town interiors and their hotspots, from the design 'Champ Town 3D' screen.
 import * as THREE from 'three';
 import { mat } from './buildings.js';
 

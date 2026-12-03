@@ -13,7 +13,7 @@ const NAV = [
 ] as const;
 
 /**
- * Champ Town frame for every kid room (Claude Design: Sunday School / Arena top
+ * Champ Town frame for every kid room (design: Sunday School / Arena top
  * bar): a "Champ Town" pill back to the village, alerts, sign out, the room,
  * then a dark glass bottom bar sized for small thumbs.
  */

@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-// Shared building blocks in the Claude Design language: ink outlines, solid
+// Shared building blocks in the Champzz design language: ink outlines, solid
 // drop shadows that squash on press, cream inputs, pill buttons. Sizes keep
 // 44px+ touch targets everywhere (DESIGN.md).
 
