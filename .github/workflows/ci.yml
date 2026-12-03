@@ -4,7 +4,7 @@ on:
   pull_request:
   push:
     # The branch Vercel deploys to production. Pull requests cover everything else.
-    branches: [claude/loving-lamport-3obux3]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
