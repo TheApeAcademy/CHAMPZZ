@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       ) : null}
       <ActionForm action={signIn} className="flex flex-col gap-[18px]">
         <input type="hidden" name="next" value={nextPath} />
-        <Field big label="Email" name="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} placeholder="you@yourclub.org" required />
+        <Field big label="Username or email" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="ada_okafor or you@yourclub.org" required />
         <PasswordField label="Password" name="password" autoComplete="current-password" required
           aside={<Link href="/forgot-password" className="text-[15px] font-extrabold text-brand underline">Forgot your password?</Link>} />
         <Submit variant="gold" size="lg">Sign in</Submit>
