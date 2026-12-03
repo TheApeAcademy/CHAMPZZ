@@ -14,6 +14,7 @@ export type WeekReport = {
   work: { title: string; submitted_at: string; grade: number | null; feedback: string | null }[];
   lessons: { id: string; title: string; memory_verse: string | null; talk: string | null; do: string | null; pray: string | null }[];
   certificates_week: { id: string; title: string }[];
+  collectibles_week?: { code: string; name: string; icon: number; color: string; how: "earned" | "award"; how_to: string; note: string | null }[];
 };
 
 /** A kid's week, read through kid_report so the database decides who may see it. */

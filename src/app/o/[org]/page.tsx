@@ -7,7 +7,7 @@ import { Banner, Card, Field, Pill, Select, buttonClass } from "@/components/ui/
 import { Submit } from "@/components/ui/submit";
 import { requireOrgRole } from "@/lib/auth/viewer";
 import { supabaseServer } from "@/lib/supabase/server";
-import { addClass, approveKid, confirmKid, giveStar, regenerateJoinCode, resetKidPin, updateRegistration } from "@/features/org/server/actions";
+import { addClass, approveKid, awardCollectible, confirmKid, giveStar, regenerateJoinCode, resetKidPin, updateRegistration } from "@/features/org/server/actions";
 import { startCheckout } from "@/features/billing/server/actions";
 import { assignTeacher } from "@/features/classlife/server/actions";
 import { StaffNav } from "@/components/staff-nav";
@@ -281,6 +281,19 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
                 ) : null}
                 {k.status === "active" ? (
                   <ActionForm action={giveStar.bind(null, slug, k.id)} className="flex flex-col gap-2"><Submit variant="outline">Give a star</Submit></ActionForm>
+                ) : null}
+                {k.status === "active" ? (
+                  <details className="w-full max-w-sm" data-testid={`award-${k.username}`}>
+                    <summary className="min-h-11 cursor-pointer py-2 text-sm font-extrabold underline">Award an item</summary>
+                    <ActionForm action={awardCollectible.bind(null, slug, k.id)} className="flex flex-col gap-3 pt-2">
+                      <Select label="Item" name="code" defaultValue="bloom">
+                        <option value="bloom">Bloom: being kind</option>
+                        <option value="heart">Big Heart: showing up for a friend</option>
+                      </Select>
+                      <Field label="What did they do? (optional)" name="note" maxLength={140} hint="Your note is shown to the child and their parent." />
+                      <div><Submit variant="outline">Award</Submit></div>
+                    </ActionForm>
+                  </details>
                 ) : null}
                 {k.status === "active" && !k.confirmed_at ? (
                   <ActionForm action={confirmKid.bind(null, slug, k.id)} className="flex flex-col gap-2"><Submit variant="outline">Confirm</Submit></ActionForm>

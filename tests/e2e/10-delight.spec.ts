@@ -36,11 +36,13 @@ test("Faith Quest, private journal, Champ collection", async ({ page }) => {
   await page.getByRole("button", { name: "Mark as answered" }).click();
   await expect(page.getByTestId("journal-list")).toContainText("Answered!");
 
-  // 5 (visit) + 10 (checkpoint) = 15: Spark only
+  // first visit earns Spark; the rest are earned by doing (faith clubs also have Echo, so 13)
   await page.goto(`/k/${org.slug}/collection`);
-  await expect(page.getByTestId("collection-count")).toHaveText("1 of 12 collected");
+  await expect(page.getByTestId("collection-count")).toHaveText("1 of 13 collected");
   await expect(page.locator('[data-code="spark"]')).toHaveAttribute("data-unlocked", "yes");
   await expect(page.locator('[data-code="sunny"]')).toHaveAttribute("data-unlocked", "no");
+  await expect(page.locator('[data-code="sunny"]')).toContainText("Keep a 3 day Fire Streak.");
+  await expect(page.locator('[data-code="echo"]')).toContainText("memory verse");
 });
 
 test("My Stuff: a picture is checked by a grown-up before parents see it", async ({ page }) => {

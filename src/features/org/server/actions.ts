@@ -103,6 +103,28 @@ export async function resetKidPin(slug: string, kidId: string, _prev: ActionStat
   return { ok: "New PIN set. Any lockout is cleared." };
 }
 
+const AWARD_ERRORS: Record<string, string> = {
+  already_owned: "They already have that one. Try the other item.",
+  not_awardable: "That item can only be earned, not given.",
+  award_limit_reached: "That is 10 awards from you today. Try again tomorrow.",
+};
+
+/** A leader gives a kid a leader-only collectible (Bloom, Big Heart) for something only a person can see. */
+export async function awardCollectible(slug: string, kidId: string, _prev: ActionState, data: FormData): Promise<ActionState> {
+  await requireOrgRole(slug, ["org_admin", "teacher"]);
+  const id = uuid.safeParse(kidId);
+  const code = z.enum(["bloom", "heart"]).safeParse(data.get("code"));
+  const note = z.string().trim().max(140, "Keep the note under 140 characters.").safeParse(data.get("note") ?? "");
+  if (!id.success) return { error: "Unknown kid." };
+  if (!code.success) return { error: "Pick an item to award." };
+  if (!note.success) return { error: note.error.issues[0]?.message };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("award_collectible", { p_kid: id.data, p_code: code.data, p_note: note.data || undefined });
+  if (error) return { error: AWARD_ERRORS[error.message] ?? friendlyError(error) };
+  revalidatePath(`/o/${slug}`);
+  return { ok: code.data === "bloom" ? "Bloom awarded!" : "Big Heart awarded!" };
+}
+
 export async function giveStar(slug: string, kidId: string, _prev: ActionState, data: FormData): Promise<ActionState> {
   await requireOrgRole(slug, ["org_admin", "teacher"]);
   const id = uuid.safeParse(kidId);

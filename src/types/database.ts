@@ -339,14 +339,14 @@ isOneToOne: false
                   ]
                 },"collectibles": {
                   Row: {
-                    "blurb": string,"code": string,"color": string,"icon": number,"min_points": number,"name": string,"rarity": string,"sort": number
+                    "awardable": boolean,"blurb": string,"code": string,"color": string,"criteria": Json,"faith": boolean,"how_to": string,"icon": number,"min_points": number,"name": string,"rarity": string,"set_code": string | null,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "blurb": string,"code": string,"color": string,"icon": number,"min_points": number,"name": string,"rarity": string,"sort": number
+                    "awardable"?: boolean,"blurb": string,"code": string,"color": string,"criteria": Json,"faith"?: boolean,"how_to": string,"icon": number,"min_points": number,"name": string,"rarity": string,"set_code"?: string | null,"sort": number
                   }
                   Update: {
-                    "blurb"?: string,"code"?: string,"color"?: string,"icon"?: number,"min_points"?: number,"name"?: string,"rarity"?: string,"sort"?: number
+                    "awardable"?: boolean,"blurb"?: string,"code"?: string,"color"?: string,"criteria"?: Json,"faith"?: boolean,"how_to"?: string,"icon"?: number,"min_points"?: number,"name"?: string,"rarity"?: string,"set_code"?: string | null,"sort"?: number
                   }
                   Relationships: [
                     
@@ -583,6 +583,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "kid_badges_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"kid_collectibles": {
+                  Row: {
+                    "awarded_by": string | null,"code": string,"earned_at": string,"how": string,"kid_id": string,"note": string | null,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "awarded_by"?: string | null,"code": string,"earned_at"?: string,"how": string,"kid_id": string,"note"?: string | null,"organization_id": string
+                  }
+                  Update: {
+                    "awarded_by"?: string | null,"code"?: string,"earned_at"?: string,"how"?: string,"kid_id"?: string,"note"?: string | null,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kid_collectibles_code_fkey"
+      columns: ["code"]
+isOneToOne: false
+      referencedRelation: "collectibles"
+      referencedColumns: ["code"]
+    },{
+      foreignKeyName: "kid_collectibles_organization_id_kid_id_fkey"
       columns: ["organization_id","kid_id"]
 isOneToOne: false
       referencedRelation: "kids"
@@ -1534,6 +1560,9 @@ isOneToOne: false
                            },
 "give_star":
 { Args: { "p_kid": string,"p_note"?: string }; Returns: number
+                           },
+"award_collectible":
+{ Args: { "p_code": string,"p_kid": string,"p_note"?: string }; Returns: undefined
                            },
 "grade_submission":
 { Args: { "p_feedback"?: string,"p_grade": number,"p_submission": string }; Returns: undefined

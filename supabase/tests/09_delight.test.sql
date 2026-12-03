@@ -107,7 +107,7 @@ select tests.reset();
 
 -- ---------- collection ----------
 select tests.act_as(tests.id('u_ada'));
-select is((select count(*)::int from public.collectibles), 12, 'twelve collectibles');
+select is((select count(*)::int from public.collectibles), 13, 'thirteen collectibles');
 select tests.reset();
 
 -- ---------- Champ Buddy ----------

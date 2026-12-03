@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prettyDate, type WeekReport } from "@/features/parents/server/data";
+import { PictureIcon } from "@/features/kids/components/picture-pin";
 
 function Tile({ label, value, id }: { label: string; value: string | number; id: string }) {
   return (
@@ -40,6 +41,22 @@ export function WeekReportView({ r }: { r: WeekReport }) {
             {r.badges_week.map((b) => <li key={b.name} className="rounded-full bg-gold px-3 py-1 text-sm font-extrabold text-ink">{b.name}</li>)}
             {r.certificates_week.map((c) => (
               <li key={c.id}><Link href={`/p/certificates/${c.id}`} className="inline-block rounded-full border-2 border-gold px-3 py-1 text-sm font-extrabold">Certificate: {c.title}</Link></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {(r.collectibles_week ?? []).length > 0 ? (
+        <section>
+          <h2 className="mb-2 text-lg font-extrabold">New in {r.kid.first_name}&apos;s collection</h2>
+          <ul className="flex flex-col gap-2" data-testid="report-collectibles">
+            {(r.collectibles_week ?? []).map((c) => (
+              <li key={c.code} className="flex items-center gap-3 rounded-[14px] border border-line p-3">
+                <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full" style={{ background: `${c.color}22` }}><PictureIcon index={c.icon} size={24} /></span>
+                <span className="text-sm">
+                  <strong>{c.name}</strong>{" "}
+                  {c.how === "award" ? `from a leader${c.note ? `: "${c.note}"` : ""}` : `earned by doing this: ${c.how_to}`}
+                </span>
+              </li>
             ))}
           </ul>
         </section>
