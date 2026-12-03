@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addTeacher, createActiveOrg, kidSignIn, registerViaClubhouse, signIn, signOut } from "./helpers";
+import { addTeacher, admin, createActiveOrg, kidSignIn, registerViaClubhouse, signIn, signOut } from "./helpers";
 
 const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
 const PDF = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
@@ -29,6 +29,12 @@ test("Clubhouse posts: published news is public, drafts are not", async ({ page 
   await expect(page.getByTestId("post-list")).toContainText("Secret draft");
   await signOut(page);
 
+  // New clubs are private: no news on the public page
+  await page.goto(`/c/${org.slug}`);
+  await expect(page.getByText("Fun day this Saturday")).toHaveCount(0);
+
+  // Once the club is listed (public), published news shows and drafts stay hidden
+  await admin.from("org_branding").upsert({ organization_id: org.id, listed: true }, { onConflict: "organization_id" });
   await page.goto(`/c/${org.slug}`);
   await expect(page.getByTestId("clubhouse-posts")).toContainText("Fun day this Saturday");
   await expect(page.getByTestId("clubhouse-posts")).not.toContainText("Secret draft");
