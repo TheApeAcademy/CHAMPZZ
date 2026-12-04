@@ -1681,6 +1681,9 @@ isOneToOne: false
               "locked_until": string,"result": string,"user_id": string
             }[]
                            },
+"svc_signup_allowed":
+{ Args: { "p_ip": string }; Returns: boolean
+                           },
 "svc_lifecycle_tick":
 { Args: { "p_now"?: string }; Returns: number
                            },

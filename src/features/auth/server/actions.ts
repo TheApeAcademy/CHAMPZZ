@@ -1,4 +1,5 @@
 "use server";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -39,6 +40,11 @@ export async function signUp(_prev: ActionState, data: FormData): Promise<Action
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const d = parsed.data;
   const dest = safeNext(d.next) ?? "/onboarding";
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || h.get("x-real-ip") || "unknown";
+  const { data: allowed, error: throttleErr } = await supabaseAdmin().rpc("svc_signup_allowed", { p_ip: ip });
+  if (throttleErr) return { error: "We could not create your account. Please try again." };
+  if (!allowed) return { error: "Lots of accounts were made from this network just now. Please try again later." };
   const supabase = await supabaseServer();
 
   // No email: create a ready-to-use account straight away, no confirmation step.
@@ -63,14 +69,14 @@ export async function signUp(_prev: ActionState, data: FormData): Promise<Action
       emailRedirectTo: `${env().APP_URL}/auth/callback?next=${encodeURIComponent(dest)}`,
     },
   });
+  // Same answer whether or not the email is already registered (no account enumeration).
+  const sent = { ok: `We sent a confirmation link to ${d.email}. Check spam too. Already have an account? Sign in or reset your password.` };
   if (error) {
-    if (error.code === "user_already_exists") return { error: "An account with that email already exists. Sign in instead, or reset your password." };
+    if (error.code === "user_already_exists") return sent;
     if (error.code === "over_email_send_rate_limit") return { error: "Too many emails just now. Wait a minute, then try again." };
     return { error: "We could not create your account. Please try again." };
   }
-  // Supabase hides existing accounts: no identities means the email is already registered and no mail was sent.
-  if (res.user && (res.user.identities?.length ?? 0) === 0) return { error: "An account with that email already exists. Sign in instead, or reset your password." };
-  if (!res.session) return { ok: `We sent a confirmation link to ${d.email}. Check spam too. No email? Use "Resend" below.` };
+  if (!res.session) return sent;
   redirect(dest);
 }
 

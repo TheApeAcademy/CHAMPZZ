@@ -4,7 +4,8 @@
 
 - Project: `champzz`, ref `aoalfbqwjzvkkoawikii`, region eu-west-1, org "TheApeAcademy's Org" (free plan). Created 2026-11-25 on Banks's instruction.
 - To free the free-plan slot, the CCT demo project `mfm-childrens-ministry` was **paused** on Banks's instruction (it can be restored from the Supabase dashboard).
-- Migrations applied through the Supabase connector: `foundation`, `service_wrappers`, `schedule_lifecycle`. The connector stores them under its own timestamps, not the file names in `supabase/migrations/`.
+- Migrations applied through the Supabase connector: `foundation`, `service_wrappers`, `schedule_lifecycle`.
+- `signup_throttle` (20261204000100) applied to production 2026-12-04, before the code that calls it. The connector stores them under its own timestamps, not the file names in `supabase/migrations/`.
 - Verified on 2026-11-25: fingerprints of every function body, policy, column, constraint, table grant, column grant and function grant match the local database that passed the test suites; RLS is on for every table; the daily lifecycle cron job is scheduled.
 - Security advisor: only intended items (the pinned public and signed-in functions, and three deny-all tables).
 
