@@ -1,27 +1,79 @@
+import Link from "next/link";
 import { MarketingPage } from "@/components/marketing";
-import { Banner } from "@/components/ui/primitives";
+import { Contact, LEGAL, LegalDoc } from "@/features/legal/legal";
 
-export const metadata = { title: "Terms" };
+export const metadata = { title: "Terms of Service" };
 
 export default function TermsPage() {
   return (
     <MarketingPage>
-      <article className="mx-auto flex max-w-3xl flex-col gap-5 px-4 py-12 leading-relaxed sm:px-8">
-        <Banner tone="warn">Draft for review. These terms need legal review, and the company details must be filled in, before launch.</Banner>
-        <h1 className="font-display text-4xl font-black italic uppercase">Terms</h1>
-        <h2 className="text-xl font-extrabold">The service</h2>
-        <p>Champzz provides an online platform for kids&apos; clubs, schools and children&apos;s ministries, run by [company legal name to be added].</p>
-        <h2 className="text-xl font-extrabold">Club accounts</h2>
-        <p>The person who creates a club is its Org Admin and is responsible for who they invite and for getting parents&apos; consent where the law requires it.</p>
-        <h2 className="text-xl font-extrabold">Payment</h2>
-        <p>Plans are paid monthly or as agreed. If payment is late the club gets a grace week, then becomes read-only until it pays. We do not delete a club&apos;s data because a payment is late.</p>
-        <h2 className="text-xl font-extrabold">Acceptable use</h2>
-        <p>No harmful, abusive or unlawful content, no attempts to access other clubs&apos; data, and no use that puts children at risk. We may suspend a club that breaks these rules.</p>
-        <h2 className="text-xl font-extrabold">Your content</h2>
-        <p>Clubs own the content they add. They give Champzz permission to store and display it to their members so the service can work.</p>
-        <h2 className="text-xl font-extrabold">Contact</h2>
-        <p>[Contact email to be added].</p>
-      </article>
+      <LegalDoc
+        title="Terms of Service"
+        intro={<>These terms are the agreement between you and {LEGAL.operator} for using Champzz. By creating an account or using Champzz you accept them. If you set Champzz up for a club, you accept them on the club&apos;s behalf.</>}
+      >
+        <h2>1. The service</h2>
+        <p>Champzz is an online platform that helps kids&apos; clubs, schools, churches and children&apos;s ministries, and families, run activities, keep in touch and keep children safe. We may improve, add or change features over time.</p>
+
+        <h2>2. Who can use Champzz</h2>
+        <ul>
+          <li>Adult accounts are for people aged 18 or over.</li>
+          <li>Children may use Champzz only through a club or a parent or guardian, and only with that adult&apos;s permission.</li>
+          <li>You must give accurate information and keep your password or PIN private. You are responsible for what happens under your account. Tell us straight away if you think someone else is using it.</li>
+        </ul>
+
+        <h2>3. Clubs and their leaders</h2>
+        <p>The person who creates a club becomes its Org Admin. The club, through its leaders, is responsible for:</p>
+        <ul>
+          <li>who it invites as leaders and teachers, and making appropriate safeguarding checks on adults who work with children;</li>
+          <li>getting consent from parents or guardians where the law requires it before adding a child;</li>
+          <li>acting on Talk to Someone reports and safeguarding concerns in line with its own policies and the law;</li>
+          <li>the content its members add, and using Champzz in line with our <Link href="/privacy" className="font-bold underline">Privacy Policy</Link>.</li>
+        </ul>
+
+        <h2>4. Free trial, plans and payment</h2>
+        <ul>
+          <li>New clubs get a 14-day free trial. No payment details are needed to start.</li>
+          <li>After the trial, a club pays for its plan in advance, monthly or yearly, at the prices shown on our <Link href="/pricing" className="font-bold underline">pricing page</Link>. Prices include any taxes we are required to charge unless shown otherwise.</li>
+          <li>You can pay online through Flutterwave or by bank transfer to the account shown in Champzz. A bank transfer counts once we have received it and marked it as paid.</li>
+          <li>If a payment is late, the club gets a 7-day grace period. After that the club becomes read-only until it pays: members can still see their information, but cannot add anything new. We do not delete a club&apos;s data because a payment is late.</li>
+          <li>We will tell clubs at least 30 days before any price change that affects them.</li>
+        </ul>
+
+        <h2>5. Cancelling and refunds</h2>
+        <p>A club can stop paying at any time. Its plan simply runs to the end of the period already paid for. Payments are not refunded for unused time, except where the law gives you a right to a refund, or where we have made a mistake, such as charging twice. To close a club&apos;s account and have its data deleted, contact us (see section 13).</p>
+
+        <h2>6. Acceptable use</h2>
+        <p>You must not:</p>
+        <ul>
+          <li>post anything harmful, abusive, hateful, sexual, violent or otherwise unsuitable for children, or anything unlawful;</li>
+          <li>contact a child for any reason unrelated to the club&apos;s activities, or ask a child for personal details;</li>
+          <li>try to access another club&apos;s data or another person&apos;s account, or get around Champzz&apos;s security or limits;</li>
+          <li>create accounts or clubs in bulk or by automated means, or use Champzz to send spam;</li>
+          <li>copy, resell or reverse-engineer Champzz.</li>
+        </ul>
+        <p>We may remove content, and suspend or close accounts or clubs, that break these rules or put children at risk. Where we believe a child is in danger we may contact the relevant authorities.</p>
+
+        <h2>7. Your content</h2>
+        <p>Clubs and their members own the content they add. You give us permission to store, process and show it to the people it is meant for, only so Champzz can work. You must have the right to share anything you upload.</p>
+
+        <h2>8. Champ Buddy (AI helper)</h2>
+        <p>Champ Buddy is an optional AI helper for children. Its answers are generated by a computer and can be wrong or incomplete. It is not a teacher, counsellor or medical adviser, and it is not a replacement for a trusted adult. Parents and clubs can turn it off at any time.</p>
+
+        <h2>9. Availability</h2>
+        <p>We work hard to keep Champzz running and secure, but we cannot promise it will always be available or free of errors. We may need to pause it briefly for maintenance or updates.</p>
+
+        <h2>10. Liability</h2>
+        <p>Nothing in these terms limits liability that cannot be limited by law, including for death or personal injury caused by negligence, or for fraud. Otherwise, we are not responsible for indirect or unforeseeable loss, and our total liability to a club in any 12 months is limited to the amount the club paid us in that period. If you are a consumer in the EU, you keep all the rights your local consumer law gives you.</p>
+
+        <h2>11. Ending these terms</h2>
+        <p>You can stop using Champzz at any time. We may suspend or end access for serious or repeated breaches of these terms, and we will give notice where it is reasonable to do so. Sections that by their nature should continue, such as liability, still apply afterwards.</p>
+
+        <h2>12. Changes and governing law</h2>
+        <p>We may update these terms. If a change is important we will tell club leaders before it takes effect. If you keep using Champzz after that, you accept the new terms. These terms are governed by the laws of the Federal Republic of Nigeria, and the courts of Lagos State have jurisdiction. If you are a consumer living in the EU, you may also bring a claim in the courts where you live, and your local mandatory consumer protections still apply.</p>
+
+        <h2>13. Contact us</h2>
+        <p>Questions about these terms? Contact <Contact />.</p>
+      </LegalDoc>
     </MarketingPage>
   );
 }
