@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { addTeacher, createActiveOrg, kidSignIn, registerViaClubhouse, signIn, signOut } from "./helpers";
 
 const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-const FAKE = "http://localhost:3999/anthropic/last";
+const FAKE = "http://localhost:3999/gemini/last";
 
 async function newKid(page: Page, slug: string, code: string, name: string, pin: number[]) {
   const parent = await registerViaClubhouse(page, slug, code, name, pin);
@@ -125,12 +125,11 @@ test("Champ Buddy: Pro plan, club switch and parent consent; names never sent; d
   await page.getByRole("button", { name: "Send" }).click();
   await expect(page.getByTestId("buddy-thread")).toContainText("Rainbows happen when sunlight shines");
   const sent = await (await page.request.get(FAKE)).json();
-  expect(sent.body.model).toBe("claude-opus-5-5");
-  expect(sent.body.fallbacks).toBe("default");
-  expect(sent.body.output_config.effort).toBe("low");
-  expect(sent.body.system).toContain("Champ Buddy");
+  expect(sent.url).toContain("/models/gemini-flash-latest:generateContent");
+  expect(sent.headers["x-goog-api-key"]).toBe("gemini-ci-fake");
+  expect(JSON.stringify(sent.body.systemInstruction)).toContain("Champ Buddy");
   // the system prompt and everything we add never carry the child's name, username or club
-  expect(JSON.stringify(sent.body.system)).not.toContain("Kemi");
+  expect(JSON.stringify(sent.body.systemInstruction)).not.toContain("Kemi");
   expect(JSON.stringify(sent.body)).not.toContain(username);
   expect(JSON.stringify(sent.body)).not.toContain(org.slug);
 

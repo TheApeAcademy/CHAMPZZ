@@ -37,17 +37,15 @@ function pay(txRef) {
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    // A stand-in for the Anthropic Messages API (Champ Buddy tests only).
+    // A stand-in for the Gemini generateContent API (Champ Buddy tests only).
     // It records the last request so tests can check what was (and was not) sent.
-    if (url.pathname === "/anthropic/v1/messages" && req.method === "POST") {
+    if (url.pathname.startsWith("/gemini/v1beta/models/") && req.method === "POST") {
       lastAnthropic = { url: req.url, headers: req.headers, body: JSON.parse(await readBody(req)) };
       return json(res, 200, {
-        id: "msg_fake_1", type: "message", role: "assistant", model: lastAnthropic.body.model,
-        content: [{ type: "text", text: "Great question, Champ! Rainbows happen when sunlight shines through raindrops." }],
-        stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 12 },
+        candidates: [{ content: { role: "model", parts: [{ text: "Great question, Champ! Rainbows happen when sunlight shines through raindrops." }] }, finishReason: "STOP" }],
       });
     }
-    if (url.pathname === "/anthropic/last") return json(res, 200, lastAnthropic ?? {});
+    if (url.pathname === "/gemini/last") return json(res, 200, lastAnthropic ?? {});
     if (req.method === "POST" && url.pathname === "/v3/payments") {
       if (req.headers.authorization !== `Bearer ${KEY}`) return json(res, 401, { status: "error" });
       const body = JSON.parse((await readBody(req)) || "{}");

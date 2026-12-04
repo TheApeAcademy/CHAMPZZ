@@ -22,8 +22,15 @@ export function villageSpots(faith: boolean, home: boolean): VillageSpot[] {
     { key: "home", label: "My House", path: "my-champ", image: `${ART}/village-home-brickbuilding.webp`, x: 33, y: 76, width: 40, tilt: 2 },
     { key: "hall", label: "Hall of Champs", path: "hall", image: `${ART}/feature-leaderboard.webp`, x: 79, y: 84, width: 15, tilt: 5 },
   ];
+  if (!home) return all;
   // Kids at home have no club: no class, teacher or Talk to Someone inbox.
-  return home ? all.filter((s) => !["class", "messages", "talk"].includes(s.key)) : all;
+  // Put rooms they can use on those plots so the top of the map is not empty.
+  const homeSpots: VillageSpot[] = [
+    { key: "trophies", label: "Trophies", path: "trophies", image: `${ART}/feature-achievements.webp`, x: 30, y: 17, width: 20, tilt: -4 },
+    { key: "road", label: "Road to Champ", path: "road", image: `${ART}/feature-quiz.webp`, x: 75, y: 16, width: 19, tilt: 4 },
+    { key: "journal", label: "My Journal", path: "journal", image: `${ART}/village-ears-hearttree.webp`, x: 14, y: 25, width: 13, tilt: -5 },
+  ];
+  return [...homeSpots, ...all.filter((s) => !["class", "messages", "talk"].includes(s.key))];
 }
 
 export function VillageMap({ slug, spots, avatar }: { slug: string; spots: VillageSpot[]; avatar: ReactNode }) {

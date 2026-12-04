@@ -1,18 +1,21 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 
 /**
- * Champ Buddy: a friendly helper for children, on Claude.
+ * Champ Buddy: a friendly helper for children, on Google Gemini.
  *
  * Privacy: the child's name, club and any identifiers are never sent. Buddy
  * calls everyone "Champ". Messages that look like a child in distress, or
  * that contain contact details, never reach the model at all (see screen()).
  */
 
-export const BUDDY_MODEL = "claude-opus-5-5";
+// "gemini-flash-latest" is Google's always-current Flash model, available on the free tier.
+// Override with GEMINI_MODEL if you want to pin one.
+export function buddyModel(): string {
+  return process.env.GEMINI_MODEL || "gemini-flash-latest";
+}
 
 export function buddyConfigured(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return Boolean(process.env.GEMINI_API_KEY);
 }
 
 const DISTRESS = [
@@ -55,39 +58,51 @@ function systemPrompt(faith: boolean): string {
 
 export type BuddyTurn = { role: "kid" | "buddy"; body: string };
 
-/** One reply from Claude, given recent history (oldest first). */
+const BUSY = "Lots of champs are chatting right now. Try again in a minute!";
+const RESTING = "Champ Buddy is having a little rest. Please try again soon.";
+const REFUSED = "Let's talk about something else! What's something fun you did this week?";
+
+/** One reply from Gemini, given recent history (oldest first). */
 export async function askBuddy(history: BuddyTurn[], text: string, faith: boolean): Promise<string> {
-  // Explicit key and address: never pick up other Anthropic settings that happen
-  // to be in the server's environment. CHAMPZZ_ANTHROPIC_BASE_URL is for local tests only.
-  const client = new Anthropic({
-    apiKey: process.env.ANTHROPIC_API_KEY,
-    baseURL: process.env.CHAMPZZ_ANTHROPIC_BASE_URL || "https://api.anthropic.com",
-  });
-  const messages: Anthropic.Beta.BetaMessageParam[] = [];
+  const contents: { role: "user" | "model"; parts: { text: string }[] }[] = [];
   for (const t of history) {
-    if (messages.length === 0 && t.role === "buddy") continue; // the conversation must start with the child
-    messages.push({ role: t.role === "kid" ? "user" : "assistant", content: t.body });
+    if (contents.length === 0 && t.role === "buddy") continue; // the conversation must start with the child
+    contents.push({ role: t.role === "kid" ? "user" : "model", parts: [{ text: t.body }] });
   }
-  messages.push({ role: "user", content: text });
+  contents.push({ role: "user", parts: [{ text }] });
+  // CHAMPZZ_GEMINI_BASE_URL is for local tests only.
+  const base = process.env.CHAMPZZ_GEMINI_BASE_URL || "https://generativelanguage.googleapis.com";
+  const block = "BLOCK_LOW_AND_ABOVE";
+  let res: Response;
   try {
-    const res = await client.beta.messages.create({
-      model: BUDDY_MODEL,
-      max_tokens: 2048,
-      // Low effort keeps replies quick for a chat; the server-side fallback
-      // re-runs a request on another model if this one declines.
-      output_config: { effort: "low" },
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      system: systemPrompt(faith),
-      messages,
+    res = await fetch(`${base}/v1beta/models/${encodeURIComponent(buddyModel())}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY ?? "" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt(faith) }] },
+        contents,
+        generationConfig: { maxOutputTokens: 1024, temperature: 0.7 },
+        safetySettings: ["HARM_CATEGORY_HARASSMENT", "HARM_CATEGORY_HATE_SPEECH", "HARM_CATEGORY_SEXUALLY_EXPLICIT", "HARM_CATEGORY_DANGEROUS_CONTENT"]
+          .map((category) => ({ category, threshold: block })),
+      }),
+      signal: AbortSignal.timeout(30_000),
     });
-    if (res.stop_reason === "refusal") return "Let's talk about something else! What's something fun you did this week?";
-    const reply = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("\n").trim();
-    return reply || "Hmm, I'm not sure what to say. Can you ask me another way?";
-  } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) return "Lots of champs are chatting right now. Try again in a minute!";
-    if (err instanceof Anthropic.APIError) console.error("champ-buddy: api error", err.status ?? "connection");
-    if (err instanceof Anthropic.APIError) return "Champ Buddy is having a little rest. Please try again soon.";
-    throw err;
+  } catch {
+    console.error("champ-buddy: api error", "connection");
+    return RESTING;
   }
+  if (res.status === 429) return BUSY;
+  if (!res.ok) {
+    console.error("champ-buddy: api error", res.status);
+    return RESTING;
+  }
+  type GeminiResponse = {
+    promptFeedback?: { blockReason?: string };
+    candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+  };
+  const data = (await res.json()) as GeminiResponse;
+  const c = data.candidates?.[0];
+  if (data.promptFeedback?.blockReason || !c || c.finishReason === "SAFETY" || c.finishReason === "PROHIBITED_CONTENT") return REFUSED;
+  const reply = (c.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+  return reply || "Hmm, I'm not sure what to say. Can you ask me another way?";
 }

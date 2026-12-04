@@ -37,7 +37,7 @@ export default async function KidHomePage({ params }: PageProps<"/k/[org]/home">
   const rooms = ROOMS.filter((t) => (!("faithOnly" in t) || k.org.faithMode) && (!("club" in t) || !k.home));
   const dock = [
     ...spots.map((s) => ({ key: s.key, label: s.key === "games" ? "Games: The Arena" : s.label, path: s.path, img: s.image })),
-    { key: "trophies", label: "Trophies", path: "trophies", img: `${ART}/feature-achievements.webp` },
+    ...(spots.some((s) => s.key === "trophies") ? [] : [{ key: "trophies", label: "Trophies", path: "trophies", img: `${ART}/feature-achievements.webp` }]),
   ];
 
   return (
