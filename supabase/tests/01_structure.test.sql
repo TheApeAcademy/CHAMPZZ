@@ -17,7 +17,7 @@ select is(
   (select array_agg(t.table_name::text order by t.table_name) from information_schema.tables t
    where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
      and t.table_name not in ('organizations', 'levels', 'platform_admins', 'profiles', 'currency_settings', 'plans', 'plan_prices',
-                              'plan_features', 'billing_events', 'audit_log', 'kid_login_attempts', 'collectibles')
+                              'plan_features', 'billing_events', 'audit_log', 'kid_login_attempts', 'signup_attempts', 'collectibles')
      and not exists (select 1 from information_schema.columns c
                      where c.table_schema = 'public' and c.table_name = t.table_name and c.column_name = 'organization_id')),
   null,
