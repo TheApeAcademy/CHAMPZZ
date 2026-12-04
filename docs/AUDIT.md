@@ -1,6 +1,6 @@
 # CCT Audit
 
-Phase 1 deliverable for Champzz. Source audited: the CCT repo (branch `claude/quirky-gauss-2q4f0s`, head `a4565a1`, 108 commits, about 38,400 lines of TypeScript, CSS and SQL). CCT was not modified.
+Phase 1 deliverable for Champzz. Source audited: the CCT repo (head `a4565a1`, 108 commits, about 38,400 lines of TypeScript, CSS and SQL). CCT was not modified.
 
 ## 0. How this audit was done, and its limits
 
