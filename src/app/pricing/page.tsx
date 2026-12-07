@@ -1,11 +1,17 @@
 import { MarketingPage, Section } from "@/components/marketing";
 import { PricingCards } from "@/components/pricing-cards";
+import Link from "next/link";
 import { getPublicPlans } from "@/features/marketing/plans";
+import { CURRENCIES, isCurrency, visitorCurrency } from "@/lib/geo";
 
 export const metadata = { title: "Pricing", description: "Simple monthly plans priced by the number of kids." };
 
-export default async function PricingPage() {
-  const plans = await getPublicPlans();
+const NAMES = { NGN: "₦ Naira", GBP: "£ Pounds", EUR: "€ Euros", USD: "$ Dollars" } as const;
+
+export default async function PricingPage({ searchParams }: PageProps<"/pricing">) {
+  const asked = (await searchParams).currency;
+  const currency = isCurrency(asked) ? asked : await visitorCurrency();
+  const plans = await getPublicPlans(currency);
   return (
     <MarketingPage>
       <section className="bg-ink px-4 py-14 text-cream sm:px-8">
@@ -15,7 +21,15 @@ export default async function PricingPage() {
           <p className="max-w-2xl text-lg text-[#E4E1D6]">Priced by the number of kids in your club. No setup fee.</p>
         </div>
       </section>
-      <Section eyebrow="Plans" title="Pick your size" lead="Prices in Naira. Plans in pounds, dollars, euros and Canadian dollars are on the way." tone="cream">
+      <Section eyebrow="Plans" title="Pick your size" lead="Monthly prices in your currency. Pay in naira, pounds, euros or dollars." tone="cream">
+        <nav aria-label="Currency" className="mb-5 flex flex-wrap gap-2" data-testid="currency-switch">
+          {CURRENCIES.map((c) => (
+            <Link key={c} href={`/pricing?currency=${c}`} scroll={false} aria-current={c === currency ? "true" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-black ${c === currency ? "border-ink bg-ink text-cream" : "border-line bg-surface text-ink"}`}>
+              {NAMES[c]}
+            </Link>
+          ))}
+        </nav>
         <PricingCards plans={plans} />
       </Section>
       <Section eyebrow="How paying works" title="No surprises" tone="white">

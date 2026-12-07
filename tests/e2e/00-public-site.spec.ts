@@ -47,6 +47,16 @@ test("pricing comes from the database: Starter, Basic, Pro and Network", async (
   await expect(cards).toContainText("Network");
 });
 
+test("pricing switches between naira, pounds, euros and dollars", async ({ page }) => {
+  await page.goto("/pricing");
+  const sw = page.getByTestId("currency-switch");
+  for (const [label, prices] of [["£ Pounds", ["£20", "£45", "£85"]], ["€ Euros", ["€20", "€45", "€85"]], ["$ Dollars", ["$20", "$45", "$85"]], ["₦ Naira", ["₦20,000", "₦45,000", "₦85,000"]]] as const) {
+    await sw.getByRole("link", { name: label }).click();
+    await expect(sw.getByRole("link", { name: label })).toHaveAttribute("aria-current", "true");
+    for (const p of prices) await expect(page.getByTestId("pricing-cards")).toContainText(p);
+  }
+});
+
 test("features page tags exactly the unfinished features as Coming soon", async ({ page }) => {
   await page.goto("/features");
   const soon = FEATURES.filter((f) => f.status === "soon").length;

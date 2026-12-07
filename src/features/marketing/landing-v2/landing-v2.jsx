@@ -2,22 +2,22 @@
 /* eslint-disable @next/next/no-img-element */
 // Champzz landing v2, ported from the design file "Champzz Landing v2".
 // Markup and motion logic are kept close to the design so future design passes
-// can be diffed against it. Prices: NGN comes from the plans table (ngnPrices
-// prop); the other currencies are still the design's placeholders.
+// can be diffed against it. Prices: NGN, GBP, EUR and USD come from the plans
+// table (prices prop); the switcher opens on the visitor's currency.
 import { Component, Fragment, createElement, createRef } from "react";
 import "./landing-v2.css";
 import { LandingGuide } from "@/features/marketing/guide/guide";
 import { ZebraishCard } from "@/features/marketing/zebraish-card";
 
 
-/** @extends {Component<{ ngnPrices?: number[]; faithMode?: boolean; motionOff?: boolean }, any>} */
+/** @extends {Component<{ prices?: Partial<Record<'NGN'|'GBP'|'EUR'|'USD', number[]>>; currency?: string; faithMode?: boolean; motionOff?: boolean }, any>} */
 export default class LandingV2 extends Component {
-  state = { level: 0, cur: 'NGN', priceT: 1, checked: false, code: '4827', faq: 0, ready: false, q: { left: 15, picked: null, status: 'idle', removed: [] }, halfUsed: false,
+  state = { level: 0, cur: this.props.currency ?? 'NGN', priceT: 1, checked: false, code: '4827', faq: 0, ready: false, q: { left: 15, picked: null, status: 'idle', removed: [] }, halfUsed: false,
     faith: this.props.faithMode ?? true, cutoutOk: false, place: 0, pw: [], pwStatus: 'idle', clubC: 0, motto: 'Shine bright, play fair', chapter: '', readDone: false };
   root = createRef();
-  // Stand-in for the live pricing endpoint. Only NGN is confirmed; other currencies are placeholders.
-  PRICING = this.livePricing({ NGN: { sym: '₦', p: [20000, 45000, 85000] }, GBP: { sym: '£', p: [20, 45, 85] }, USD: { sym: '$', p: [20, 45, 85] }, EUR: { sym: '€', p: [20, 45, 85] }, CAD: { sym: 'C$', p: [20, 45, 85] } });
-  livePricing(table) { const p = this.props.ngnPrices; if (Array.isArray(p) && p.length === 3) table.NGN = { ...table.NGN, p }; return table; }
+  // Live prices from the plans table (prices prop); these defaults only show if the database is unreachable.
+  PRICING = this.livePricing({ NGN: { sym: '₦', p: [20000, 45000, 85000] }, GBP: { sym: '£', p: [20, 45, 85] }, EUR: { sym: '€', p: [20, 45, 85] }, USD: { sym: '$', p: [20, 45, 85] } });
+  livePricing(table) { const live = this.props.prices || {}; for (const k of Object.keys(table)) { const p = live[k]; if (Array.isArray(p) && p.length === 3) table[k] = { ...table[k], p }; } return table; }
   PW = [['Flame', '/placeholders/landing/icons-streak-flame.webp'], ['Rocket', '/placeholders/landing/village-game-rocket.webp'], ['Book', '/placeholders/landing/village-bible-book.webp'], ['Trophy', '/placeholders/landing/feature-leaderboard.webp'], ['House', '/placeholders/landing/village-home-brickbuilding.webp'], ['Heart tree', '/placeholders/landing/village-ears-hearttree.webp'], ['Church', '/placeholders/landing/icons-sunday-school-church.webp'], ['Stone', '/placeholders/landing/stone-render.webp'], ['Question marks', '/placeholders/landing/feature-quiz.webp']];
   PW_KEY = [0, 1, 3, 5];
 
