@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { signOut } from "@/features/auth/server/actions";
 import { Bell } from "@/features/notifications/components/bell";
 import { ChampAvatar } from "@/features/kids/components/champ-avatar";
 import { VillageMap, villageSpots } from "@/features/kids/components/village-map";
@@ -44,6 +45,11 @@ export default async function KidHomePage({ params }: PageProps<"/k/[org]/home">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3-1-5 0-8z" /></svg><span data-testid="kid-streak">{k.streak}</span>
           </span>
           {viewer.kind === "kid" ? <Bell userId={viewer.userId} href={`/k/${org}/alerts`} className={`!min-h-10 !min-w-10 rounded-full ${glass}`} /> : null}
+          <form action={signOut}>
+            <button type="submit" aria-label="Sign out" title="Sign out" className={`grid h-10 w-10 place-items-center rounded-full text-[#C9CBE0] ${glass}`}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg>
+            </button>
+          </form>
         </div>
       </header>
 

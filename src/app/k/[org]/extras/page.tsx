@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { signOut } from "@/features/auth/server/actions";
 import { KidShell } from "@/features/kids/components/kid-shell";
 import { getKidSnapshot } from "@/features/kids/server/data";
 
@@ -66,7 +65,6 @@ export default async function KidExtrasPage({ params }: PageProps<"/k/[org]/extr
         })}
       </section>
 
-      <form action={signOut}><button type="submit" className="min-h-11 px-1 text-sm font-black text-muted underline">Sign out</button></form>
     </KidShell>
   );
 }
