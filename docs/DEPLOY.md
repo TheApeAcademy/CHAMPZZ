@@ -14,7 +14,7 @@
 
 - Project `champzz` (`prj_k2VijS5DpBEZ2A8ky5x6c1k1EEDs`) in team "TheApeAcademy's projects", linked to GitHub `TheApeAcademy/CHAMPZZ`, functions in `dub1` (Dublin, next to the database), Node 22.
 - Address: `https://champzz.vercel.app`. Vercel deploys the `main` branch to production, so every push to `main` deploys to that address.
-- Vercel Authentication protects every non-custom-domain address, so only signed-in team members can open it for now.
+- Vercel Authentication now covers preview deployments only (changed 2026-12-07 on Banks's instruction, before church outreach). `champzz.vercel.app` is public.
 - Set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OFFLINE_BANK_NAME`, `OFFLINE_ACCOUNT_NUMBER`, `OFFLINE_ACCOUNT_NAME`, `ENABLE_TEST_HOOKS=0`.
 - Derived automatically until a domain exists: `APP_URL` (the deployment address) and `KID_EMAIL_DOMAIN` (`kids.champzz.vercel.app`). `KID_AUTH_SECRET` is derived from `SUPABASE_SECRET_KEY` when unset.
 
