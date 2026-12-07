@@ -13,7 +13,7 @@ test("Talk to Someone: anonymous concern, urgent alert, reply, escalation", asyn
   const { username } = await newKid(page, org.slug, org.joinCode, "Ada", [0, 1, 2, 3]);
 
   await kidSignIn(page, org.slug, username, [0, 1, 2, 3]);
-  await page.getByTestId("talk-tile").click();
+  await page.getByTestId("village-map").getByRole("link", { name: "Ears for You" }).click();
   await page.getByLabel("What would you like to tell us?").fill("Someone at school is being mean to me");
   await page.getByLabel(/Don.t show my name/).check();
   await page.getByRole("button", { name: "Send" }).click();

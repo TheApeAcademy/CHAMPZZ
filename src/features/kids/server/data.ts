@@ -41,7 +41,7 @@ export async function requireKid(slug: string) {
   return viewer;
 }
 
-export async function getKidSnapshot(slug: string, opts: { recordVisit?: boolean; clubOnly?: boolean } = {}): Promise<KidSnapshot> {
+export async function getKidSnapshot(slug: string, opts: { recordVisit?: boolean; clubOnly?: string } = {}): Promise<KidSnapshot> {
   const viewer = await requireKid(slug);
   const supabase = await supabaseServer();
   if (opts.recordVisit) await supabase.rpc("record_my_visit");
@@ -58,7 +58,9 @@ export async function getKidSnapshot(slug: string, opts: { recordVisit?: boolean
   ]);
   if (!kid) redirect(`/login?kid=1`);
   const home = kid.organizations.kind === "home";
-  if (home && opts.clubOnly) redirect(`/k/${encodeURIComponent(slug)}/home`);
+  // Every kid can open every room. Rooms that come with a church or club show
+  // kids at home how to unlock them instead.
+  if (home && opts.clubOnly) redirect(`/k/${encodeURIComponent(slug)}/find-club?room=${opts.clubOnly}`);
 
   const all = levels ?? [];
   const points = stats?.points_total ?? 0;
