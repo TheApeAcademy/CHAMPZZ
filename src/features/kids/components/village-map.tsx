@@ -15,7 +15,7 @@ export function villageSpots(faith: boolean, home: boolean): VillageSpot[] {
   const all: VillageSpot[] = [
     { key: "class", label: "My Class", path: "class", image: `${ART}/village-class-house1.webp`, x: 34, y: 18, width: 30, tilt: -4 },
     { key: "messages", label: "My Teacher", path: "messages", image: `${ART}/village-messages-teacherhome.webp`, x: 75, y: 17, width: 27, tilt: 4 },
-    { key: "talk", label: "Talk to Someone", path: "talk", image: `${ART}/village-ears-hearttree.webp`, x: 14, y: 25, width: 13, tilt: -5 },
+    { key: "talk", label: "Ears for You", path: "talk", image: `${ART}/village-ears-hearttree.webp`, x: 14, y: 25, width: 13, tilt: -5 },
     { key: "games", label: "The Arena", path: "games", image: `${ART}/village-game-rocket.webp`, x: 73, y: 31, width: 16, tilt: -5 },
     { key: "card", label: "Champ Card", path: "card", image: `${ART}/village-profile-card.webp`, x: 38, y: 48, width: 16, tilt: -6 },
     { key: "quest", label: faith ? "Sunday School" : "Quest", path: faith ? "sunday" : "quest", image: `${ART}/village-bible-book.webp`, x: 81, y: 59, width: 22, tilt: 3 },
@@ -23,20 +23,17 @@ export function villageSpots(faith: boolean, home: boolean): VillageSpot[] {
     { key: "hall", label: "Hall of Champs", path: "hall", image: `${ART}/feature-leaderboard.webp`, x: 79, y: 84, width: 15, tilt: 5 },
   ];
   if (!home) return all;
-  // Kids at home have no club: no class, teacher or Talk to Someone inbox.
-  // Put rooms they can use on those plots so the top of the map is not empty.
-  const homeSpots: VillageSpot[] = [
-    { key: "trophies", label: "Trophies", path: "trophies", image: `${ART}/feature-achievements.webp`, x: 30, y: 17, width: 20, tilt: -4 },
-    { key: "road", label: "Road to Champ", path: "road", image: `${ART}/feature-quiz.webp`, x: 75, y: 16, width: 19, tilt: 4 },
-    { key: "journal", label: "My Journal", path: "journal", image: `${ART}/village-ears-hearttree.webp`, x: 14, y: 25, width: 13, tilt: -5 },
-  ];
-  return [...homeSpots, ...all.filter((s) => !["class", "messages", "talk"].includes(s.key))];
+  // Kids at home have no club yet. The village keeps its layout (school, teacher,
+  // Ears for You tree in their places); those three open a page that explains
+  // they come with a church or club, instead of a class or inbox nobody reads.
+  const clubRooms: Record<string, string> = { class: "class", messages: "teacher", talk: "ears" };
+  return all.map((s) => (s.key in clubRooms ? { ...s, path: `find-club?room=${clubRooms[s.key]}` } : s));
 }
 
 export function VillageMap({ slug, spots, avatar }: { slug: string; spots: VillageSpot[]; avatar: ReactNode }) {
   const house = spots.find((s) => s.key === "home");
   return (
-    <section aria-label="Champ Town map" data-testid="village-map" className="relative mx-auto w-full max-w-[920px] shadow-[0_0_120px_40px_rgba(11,16,38,.4)]" style={{ aspectRatio: "24 / 43" }}>
+    <section aria-label="Champ Town map" data-testid="village-map" className="relative w-full" style={{ aspectRatio: "24 / 43" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`${ART}/kids-village-map.webp`} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" draggable={false} fetchPriority="high" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[60] overflow-hidden">
@@ -53,7 +50,7 @@ export function VillageMap({ slug, spots, avatar }: { slug: string; spots: Villa
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={s.image} alt="" className="w-full object-contain drop-shadow-[0_8px_10px_rgba(0,0,0,.4)]" draggable={false} loading="lazy" />
           </Link>
-          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-ink bg-[#FFF8EC] px-2.5 py-1 text-[clamp(9px,2.6vw,12px)] font-black uppercase tracking-[.06em] text-ink shadow-[0_4px_0_var(--ink)]">
+          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-ink bg-[#FFF8EC] px-2.5 py-1 text-[clamp(10px,1.6vw,18px)] font-black uppercase tracking-[.06em] text-ink shadow-[0_4px_0_var(--ink)]">
             {s.label}
           </span>
         </div>

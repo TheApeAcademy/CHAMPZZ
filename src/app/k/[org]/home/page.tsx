@@ -104,7 +104,7 @@ export default async function KidHomePage({ params }: PageProps<"/k/[org]/home">
           ) : (
             <Link href={`/k/${org}/talk`} className="flex items-center gap-3 rounded-[22px] border-[2.5px] border-ink bg-[#E8F5EE] p-4 text-ink shadow-[0_5px_0_var(--ink)]" data-testid="talk-tile">
               <Image src={`${ART}/village-ears-hearttree.webp`} alt="" width={52} height={52} className="h-[52px] w-[52px] flex-none object-contain" />
-              <span><span className="block font-black">Talk to Someone</span><span className="text-sm">Worried or upset? Tell a trusted adult. You can stay anonymous.</span></span>
+              <span><span className="block font-black">Ears for You</span><span className="text-sm">Worried or upset? Tell a trusted adult. You can stay anonymous.</span></span>
             </Link>
           )}
 
