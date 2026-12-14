@@ -1,5 +1,7 @@
 -- Team invites and roles, check-in and pickup codes, certificates, seasons, insights, motto.
 begin;
+-- These tests cover the paid path; Champzz runs free by default (see 20261214000100).
+update app.settings set payments_enabled = true;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

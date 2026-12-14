@@ -8,7 +8,6 @@ const NAV = [
   { href: "/guide", label: "Guide" },
   { href: "/features", label: "Features" },
   { href: "/safety", label: "Safety" },
-  { href: "/pricing", label: "Pricing" },
 ];
 
 export function SiteHeader({ dark = false }: { dark?: boolean }) {
@@ -22,7 +21,7 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
             <Link key={n.href} href={n.href} className={`hidden min-h-11 items-center rounded-full px-3 font-extrabold md:inline-flex ${fg}`}>{n.label}</Link>
           ))}
           <Link href="/login" className={`inline-flex min-h-11 items-center rounded-full px-2.5 font-extrabold sm:px-3 ${fg}`}>Sign in</Link>
-          <Link href="/signup" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-4 text-sm font-black text-cream sm:text-[15px]">Start your club</Link>
+          <Link href="/signup" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-ink px-4 text-sm font-black text-cream sm:text-[15px]">Get started free</Link>
         </nav>
       </div>
     </header>
@@ -35,15 +34,14 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-4">
         <div className="flex flex-col gap-3 sm:col-span-2">
           <Logo size={40} tone="cream" />
-          <p className="max-w-sm text-sm text-[#D8D4C8]">Lessons, games and safe community for kids&apos; clubs and children&apos;s ministries.</p>
+          <p className="max-w-sm text-sm text-[#D8D4C8]">Lessons, games and safe community for kids&apos; clubs and children&apos;s ministries. Champzz is completely free. No cards, no catch.</p>
         </div>
         <nav aria-label="Product" className="flex flex-col gap-2 text-sm">
           <p className="font-extrabold text-gold">Product</p>
           <Link href="/guide" className="underline-offset-2 hover:underline">How it works</Link>
           <Link href="/features" className="underline-offset-2 hover:underline">Features</Link>
-          <Link href="/pricing" className="underline-offset-2 hover:underline">Pricing</Link>
           <Link href="/safety" className="underline-offset-2 hover:underline">Safety</Link>
-          <Link href="/signup" className="underline-offset-2 hover:underline">Start your club</Link>
+          <Link href="/signup" className="underline-offset-2 hover:underline">Get started free</Link>
         </nav>
         <nav aria-label="Legal" className="flex flex-col gap-2 text-sm">
           <p className="font-extrabold text-gold">Legal</p>

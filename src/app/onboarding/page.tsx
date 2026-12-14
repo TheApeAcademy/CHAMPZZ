@@ -19,10 +19,11 @@ export default async function OnboardingPage() {
   const currency = currencyForCountry(seen || "NG");
   return (
     <AuthFrame art="onboarding">
-      <AuthTitle eyebrow="14 days free · up to 15 kids" title="Set up your club" lead="Your club works straight away with a free trial. Choose a plan any time from your club page." />
+      <AuthTitle eyebrow="Free for every church & ministry" title="Set up your church or club" lead="Champzz is completely free. No cards, no catch. Name your club, then add your kids." />
       <ActionForm action={createOrganization} className="flex flex-col gap-[18px]">
         <ClubSetupFields />
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+        <input type="hidden" name="currency" value={currency} />
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Select big label="Country" name="country" defaultValue={country}>
             <option value="NG">Nigeria</option>
             <option value="GB">United Kingdom</option>
@@ -38,14 +39,8 @@ export default async function OnboardingPage() {
             <option value="America/Toronto">Toronto</option>
             <option value="Europe/Madrid">Madrid</option>
           </Select>
-          <Select big label="Billing currency" name="currency" defaultValue={currency}>
-            <option value="NGN">NGN</option>
-            <option value="GBP">GBP</option>
-            <option value="USD">USD</option>
-            <option value="EUR">EUR</option>
-          </Select>
         </div>
-        <Submit variant="gold" size="lg">Create my club</Submit>
+        <Submit variant="gold" size="lg">Create my club, free</Submit>
       </ActionForm>
     </AuthFrame>
   );

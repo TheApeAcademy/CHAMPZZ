@@ -13,6 +13,7 @@ import { assignTeacher } from "@/features/classlife/server/actions";
 import { StaffNav } from "@/components/staff-nav";
 import { PicturePin } from "@/features/kids/components/picture-pin";
 import { env } from "@/lib/env";
+import { PAYMENTS_ENABLED } from "@/config/payments";
 
 export const metadata = { title: "Your club" };
 
@@ -37,10 +38,10 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
       .neq("status", "archived")
       .order("created_at", { ascending: false }),
     supabase.from("join_codes").select("code").eq("organization_id", org.id).eq("active", true).maybeSingle(),
-    isAdmin
+    isAdmin && PAYMENTS_ENABLED
       ? supabase.from("subscriptions").select("current_period_end, grace_until, kid_limit_override, provider, plans(name, kid_limit)").eq("organization_id", org.id).maybeSingle()
       : Promise.resolve({ data: null }),
-    isAdmin
+    isAdmin && PAYMENTS_ENABLED
       ? supabase.from("plan_prices").select("id, currency, billing_interval, amount_minor, plans!inner(name, kid_limit, sort, active)").eq("active", true)
       : Promise.resolve({ data: null }),
   ]);
@@ -68,7 +69,7 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
   // "Pastor Femi Adeyemi" -> "Pastor Femi"; "Ada Okafor" -> "Ada".
   const firstName = nameParts.length === 0 ? "there" : /^(pastor|pst|rev|revd|mr|mrs|ms|miss|dr|bro|sis|deacon|deaconess|elder|minister)\.?$/i.test(nameParts[0]!) && nameParts[1] ? `${nameParts[0]} ${nameParts[1]}` : nameParts[0]!;
   const e = env();
-  const bank = e.OFFLINE_BANK_NAME && e.OFFLINE_ACCOUNT_NUMBER && e.OFFLINE_ACCOUNT_NAME
+  const bank = PAYMENTS_ENABLED && e.OFFLINE_BANK_NAME && e.OFFLINE_ACCOUNT_NUMBER && e.OFFLINE_ACCOUNT_NAME
     ? { name: e.OFFLINE_BANK_NAME, number: e.OFFLINE_ACCOUNT_NUMBER, accountName: e.OFFLINE_ACCOUNT_NAME }
     : null;
 
@@ -76,7 +77,7 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
   const limit = sub ? (sub.kid_limit_override ?? sub.plans?.kid_limit ?? 0) : 0;
   const trial = sub?.provider === "trial" && org.status === "active";
   const trialDays = trial ? daysUntil(sub!.current_period_end) : 0;
-  const needsPlan = org.status !== "active" || trial;
+  const needsPlan = PAYMENTS_ENABLED && (org.status !== "active" || trial);
   const payable = (prices ?? [])
     .filter((p) => p.currency === details.billing_currency && p.plans.active)
     .sort((a, b) => a.plans.sort - b.plans.sort);
@@ -122,14 +123,14 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
       ) : null}
 
       {paid === "1" && org.status === "active" ? <Banner tone="ok">Payment received. Your club is active.</Banner> : null}
-      {org.status === "pending" ? (
+      {PAYMENTS_ENABLED && org.status === "pending" ? (
         <Banner tone="warn">Your club is set up but not active yet. Choose a plan to unlock teachers, parents and kids.</Banner>
       ) : null}
       {trial && isAdmin ? (
         <Banner tone="info"><span data-testid="trial-banner">Free trial: {trialDays} {trialDays === 1 ? "day" : "days"} left, up to {limit} kids. Everything works now. Choose a plan below any time to keep going.</span></Banner>
       ) : null}
-      {org.status === "grace" ? <Banner tone="warn">Your plan has ended. Everything still works for a few days. Renew now to avoid read-only mode.</Banner> : null}
-      {org.status === "read_only" ? <Banner tone="error">Your club is read-only. Nothing has been deleted. Renew to switch everything back on.</Banner> : null}
+      {PAYMENTS_ENABLED && org.status === "grace" ? <Banner tone="warn">Your plan has ended. Everything still works for a few days. Renew now to avoid read-only mode.</Banner> : null}
+      {PAYMENTS_ENABLED && org.status === "read_only" ? <Banner tone="error">Your club is read-only. Nothing has been deleted. Renew to switch everything back on.</Banner> : null}
 
       {isAdmin && needsPlan && org.status !== "suspended" ? (
         <Card>
@@ -207,6 +208,13 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
               </form>
             ) : null}
           </Card>
+        ) : null}
+        {isAdmin && !PAYMENTS_ENABLED ? (
+          <section className="flex min-w-0 flex-col gap-1 rounded-[22px] bg-ink p-5 text-cream" data-testid="free-card">
+            <p className="text-sm font-bold text-[#C9CBE0]">Price</p>
+            <p className="font-display text-[30px] font-extrabold leading-tight">Free</p>
+            <p className="text-sm text-[#C9CBE0]">Champzz is completely free. No cards, no catch.</p>
+          </section>
         ) : null}
         {isAdmin && sub ? (
           <section className="flex min-w-0 flex-col gap-1 rounded-[22px] bg-ink p-5 text-cream">

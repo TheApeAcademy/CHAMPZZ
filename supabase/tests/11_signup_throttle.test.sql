@@ -1,5 +1,7 @@
 -- Adult sign-up throttle (CHZ-SEC-003).
 begin;
+-- These tests cover the paid path; Champzz runs free by default (see 20261214000100).
+update app.settings set payments_enabled = true;
 create extension if not exists pgtap with schema extensions;
 select plan(4);
 

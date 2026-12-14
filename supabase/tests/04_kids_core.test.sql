@@ -1,5 +1,7 @@
 -- Champ Points, Fire Streak, Trophies, Hall of Champs, stars, My Champ.
 begin;
+-- These tests cover the paid path; Champzz runs free by default (see 20261214000100).
+update app.settings set payments_enabled = true;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

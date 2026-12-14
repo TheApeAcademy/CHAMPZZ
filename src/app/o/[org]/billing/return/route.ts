@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { flutterwave } from "@/lib/billing/flutterwave";
 import { settleTransaction } from "@/lib/billing/apply";
+import { PAYMENTS_ENABLED } from "@/config/payments";
 import { env } from "@/lib/env";
 
 // Flutterwave sends the customer back here with ?status&tx_ref&transaction_id.
@@ -10,6 +11,7 @@ import { env } from "@/lib/env";
 export async function GET(request: NextRequest, ctx: RouteContext<"/o/[org]/billing/return">) {
   const { org } = await ctx.params;
   const base = `${env().APP_URL}/o/${encodeURIComponent(org)}`;
+  if (!PAYMENTS_ENABLED) return NextResponse.redirect(base, 303);
   const txId = request.nextUrl.searchParams.get("transaction_id");
   if (!txId || !/^[0-9]{1,20}$/.test(txId)) return NextResponse.redirect(`${base}?paid=0`, 303);
   try {

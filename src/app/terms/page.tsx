@@ -30,17 +30,14 @@ export default function TermsPage() {
           <li>the content its members add, and using Champzz in line with our <Link href="/privacy" className="font-bold underline">Privacy Policy</Link>.</li>
         </ul>
 
-        <h2>4. Free trial, plans and payment</h2>
+        <h2>4. Price</h2>
         <ul>
-          <li>New clubs get a 14-day free trial. No payment details are needed to start.</li>
-          <li>After the trial, a club pays for its plan in advance, monthly or yearly, at the prices shown on our <Link href="/pricing" className="font-bold underline">pricing page</Link>. Prices include any taxes we are required to charge unless shown otherwise.</li>
-          <li>You can pay online through Flutterwave or by bank transfer to the account shown in Champzz. A bank transfer counts once we have received it and marked it as paid.</li>
-          <li>If a payment is late, the club gets a 7-day grace period. After that the club becomes read-only until it pays: members can still see their information, but cannot add anything new. We do not delete a club&apos;s data because a payment is late.</li>
-          <li>We will tell clubs at least 30 days before any price change that affects them.</li>
+          <li>Champzz is completely free. No cards, no catch. Every club gets every feature, with no kid limits and no trial period.</li>
+          <li>If we ever introduce paid options, we will tell clubs at least 30 days before and nothing a club already uses will be taken away without notice.</li>
         </ul>
 
-        <h2>5. Cancelling and refunds</h2>
-        <p>A club can stop paying at any time. Its plan simply runs to the end of the period already paid for. Payments are not refunded for unused time, except where the law gives you a right to a refund, or where we have made a mistake, such as charging twice. To close a club&apos;s account and have its data deleted, contact us (see section 13).</p>
+        <h2>5. Closing your account</h2>
+        <p>To close a club&apos;s account and have its data deleted, contact us (see section 13).</p>
 
         <h2>6. Acceptable use</h2>
         <p>You must not:</p>

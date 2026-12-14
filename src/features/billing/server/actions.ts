@@ -7,8 +7,10 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { flutterwave } from "@/lib/billing/flutterwave";
 import { env } from "@/lib/env";
 import type { ActionState } from "@/components/ui/action-form";
+import { PAYMENTS_ENABLED } from "@/config/payments";
 
 export async function startCheckout(slug: string, _prev: ActionState, data: FormData): Promise<ActionState> {
+  if (!PAYMENTS_ENABLED) return { error: "Champzz is free. There is nothing to pay." };
   const { viewer, org } = await requireOrgRole(slug, ["org_admin"]);
   const parsed = z.object({ priceId: z.uuid() }).safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: "Pick a plan." };

@@ -44,7 +44,7 @@ export const FEATURES: Feature[] = [
   { key: "clubhouse", audience: "leaders", status: "live", name: "Your Clubhouse", blurb: "Your club's own page where families join with your code. Your name, your link.", art: "cabin" },
   { key: "joincode", audience: "leaders", status: "live", name: "Join codes you control", blurb: "Share one code with families. Leaked? Make a new one and the old one stops working instantly." },
   { key: "joining", audience: "leaders", status: "live", name: "Open or approval joining", blurb: "Let verified parents add kids straight away, or approve every kid yourself." },
-  { key: "billing", audience: "leaders", status: "live", name: "Simple billing", blurb: "Monthly plans by club size. Pay online or by bank transfer." },
+  { key: "billing", audience: "leaders", status: "live", name: "Free for everyone", blurb: "Champzz is completely free. No cards, no catch. Every feature, no kid limits." },
   { key: "brand", audience: "leaders", status: "live", name: "Your logo and colours", blurb: "Champzz wears your club's colours inside your space." },
   { key: "faith", audience: "leaders", status: "live", name: "Faith mode", blurb: "On for churches and ministries, off for clubs and schools. Bible plans, verses and Bible games follow the switch." },
   { key: "team", audience: "leaders", status: "live", name: "Team invites", blurb: "Invite teachers by email and choose who can do what." },

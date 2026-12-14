@@ -23,7 +23,7 @@ export default function PrivacyPage() {
           <li>Name, username, email address (optional for username accounts) and password. Passwords are stored only in scrambled (hashed) form.</li>
           <li>The clubs you belong to and your role in them.</li>
           <li>Messages, posts, lessons, events and other content you add.</li>
-          <li>For club leaders: club name, settings, plan and payment records. Card payments are handled by Flutterwave; we never see or store full card details.</li>
+          <li>For club leaders: club name and settings. Champzz is free, so we collect no payment or card details.</li>
         </ul>
         <h3>Children</h3>
         <ul>
@@ -70,7 +70,6 @@ export default function PrivacyPage() {
         <ul>
           <li><strong>Supabase</strong>: database, sign-in and file storage, hosted in the European Union (Ireland).</li>
           <li><strong>Vercel</strong>: runs and delivers the website.</li>
-          <li><strong>Flutterwave</strong>: card and online payments for clubs.</li>
           <li><strong>Resend</strong>: sends account emails such as confirmations and password resets.</li>
           <li><strong>Google (Gemini)</strong>: Champ Buddy replies, only for children whose parent turned it on, and without names.</li>
         </ul>

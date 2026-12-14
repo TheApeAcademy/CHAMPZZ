@@ -1,11 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { flutterwave } from "@/lib/billing/flutterwave";
 import { settleTransaction } from "@/lib/billing/apply";
+import { PAYMENTS_ENABLED } from "@/config/payments";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 // 1. authenticate (verif-hash, constant-time)  2. record the event once
 // 3. re-verify with Flutterwave and apply       4. mark processed
 export async function POST(request: NextRequest) {
+  if (!PAYMENTS_ENABLED) return new NextResponse(null, { status: 404 });
   const raw = await request.text();
   if (raw.length > 100_000) return new NextResponse(null, { status: 413 });
   const event = flutterwave.authenticateWebhook(raw, request.headers);

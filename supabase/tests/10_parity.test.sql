@@ -1,5 +1,7 @@
 -- Clubhouse posts, reading plans, the Digital Bank and Record-a-verse.
 begin;
+-- These tests cover the paid path; Champzz runs free by default (see 20261214000100).
+update app.settings set payments_enabled = true;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
 

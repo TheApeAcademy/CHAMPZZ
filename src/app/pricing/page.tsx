@@ -2,6 +2,8 @@ import { MarketingPage, Section } from "@/components/marketing";
 import { PricingCards } from "@/components/pricing-cards";
 import Link from "next/link";
 import { getPublicPlans } from "@/features/marketing/plans";
+import { redirect } from "next/navigation";
+import { PAYMENTS_ENABLED } from "@/config/payments";
 import { CURRENCIES, isCurrency, visitorCurrency } from "@/lib/geo";
 
 export const metadata = { title: "Pricing", description: "Simple monthly plans priced by the number of kids." };
@@ -9,6 +11,8 @@ export const metadata = { title: "Pricing", description: "Simple monthly plans p
 const NAMES = { NGN: "₦ Naira", GBP: "£ Pounds", EUR: "€ Euros", USD: "$ Dollars" } as const;
 
 export default async function PricingPage({ searchParams }: PageProps<"/pricing">) {
+  // Champzz is free: the pricing page is parked until payments come back.
+  if (!PAYMENTS_ENABLED) redirect("/#free");
   const asked = (await searchParams).currency;
   const currency = isCurrency(asked) ? asked : await visitorCurrency();
   const plans = await getPublicPlans(currency);

@@ -78,7 +78,7 @@ export default async function SettingsPage({ params }: PageProps<"/o/[org]/setti
             <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="enabled" defaultChecked={Boolean(o?.ai_enabled)} className="h-5 w-5" /> Switch on Champ Buddy for our club</label>
             <Submit variant="outline">Save</Submit>
           </ActionForm>
-        ) : <p className="rounded-[12px] bg-[#FCEBC4] p-3 text-sm font-bold text-[#5A3F00]" data-testid="buddy-plan">Champ Buddy comes with the Pro plan and up.</p>}
+        ) : <p className="rounded-[12px] bg-[#FCEBC4] p-3 text-sm font-bold text-[#5A3F00]" data-testid="buddy-plan">Champ Buddy is not available for this club right now.</p>}
       </Card>
     </AdultShell>
   );

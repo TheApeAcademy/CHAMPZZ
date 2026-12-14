@@ -9,8 +9,8 @@ const LIVE = [
   { t: "Picture PINs that lock", d: "Kids sign in with 4 pictures. Five wrong tries locks the account for 15 minutes, longer each time, until a teacher resets it. Usernames are made up, never the child's real name." },
   { t: "Consent on record", d: "A parent or guardian gives consent for every child, and we keep a dated record of it, including optional choices like photos." },
   { t: "Collect the minimum", d: "A first name and a surname initial. No child email, phone number or full birthday." },
-  { t: "Everything sensitive is logged", d: "Payments, PIN resets, approvals, suspensions and code changes go into an audit log that nobody can edit." },
-  { t: "Late payment never deletes data", d: "A club that stops paying goes read-only. Nothing is deleted on expiry. Kids' personal data is removed after a year of inactivity, with notices first." },
+  { t: "Everything sensitive is logged", d: "PIN resets, approvals, suspensions and code changes go into an audit log that nobody can edit." },
+  { t: "Your data stays yours", d: "Nothing is deleted behind your back. Kids' personal data is removed after a year of inactivity, with notices first." },
 ];
 
 const SOON = [

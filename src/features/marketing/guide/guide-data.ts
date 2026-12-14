@@ -33,7 +33,7 @@ export const GUIDE: GuideRole[] = [
       { title: "Add classes and teachers", body: "Make a class for each age group. Send each teacher an invite link by WhatsApp, text or email.", where: "Staff HQ › Team", art: `${A}/teacher-isometric.webp` },
       { title: "Share your join code", body: "Parents type your join code on your Clubhouse page to add their child. You can pause joining or approve every child.", where: "Staff HQ › Overview", art: `${A}/feature-class.webp` },
       { title: "Post news and events", body: "Your Clubhouse page is your club's front door: news, events, your motto and the Add your child form.", where: "Clubhouse posts", art: `${A}/kids-village-map.webp` },
-      { title: "Watch it grow", body: "See who came on Sunday, who has not been seen in 3 weeks, and the points kids earn. Choose a plan when you are ready.", where: "Insights", art: `${A}/feature-leaderboard.webp` },
+      { title: "Watch it grow", body: "See who came on Sunday, who has not been seen in 3 weeks, and the points kids earn.", where: "Insights", art: `${A}/feature-leaderboard.webp` },
     ],
     tip: "Everything is set up for you to run on Sunday morning from your phone.",
   },

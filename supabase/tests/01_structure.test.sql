@@ -1,6 +1,8 @@
 -- Structural guarantees: these fail the build if a future migration forgets
 -- RLS, forgets organization_id, or quietly exposes a function or a write path.
 begin;
+-- These tests cover the paid path; Champzz runs free by default (see 20261214000100).
+update app.settings set payments_enabled = true;
 create extension if not exists pgtap with schema extensions;
 select plan(9);
 
