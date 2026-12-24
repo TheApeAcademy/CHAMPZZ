@@ -19,7 +19,9 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   // kids
   { key: "pin", audience: "kids", status: "live", name: "Picture PIN sign-in", blurb: "No email, no password to forget. Kids tap 4 pictures. Too many wrong tries and the account locks until a teacher helps.", art: "card" },
-  { key: "town", audience: "kids", status: "live", name: "Champ Town", blurb: "A bright home base that grows with them. Little Champs mode for ages 4 to 8 with big buttons and fewer words.", art: "house" },
+  { key: "town", audience: "kids", status: "live", name: "Champ Town", blurb: "A 3D town to walk around, with a flat map for smaller phones. Little Champs mode for ages 4 to 8 with big buttons and fewer words.", art: "house" },
+  { key: "house", audience: "kids", status: "live", name: "My House", blurb: "The start of every day: a desk, a noticeboard with news from their teacher, a calendar, and shelves for verses and trophies.", art: "house" },
+  { key: "bible", audience: "kids", status: "live", name: "The Bible, made for kids", blurb: "The whole Bible with highlights, saved verses, private notes, easy word meanings, and reading plans that never punish a missed day.", faithOnly: true, art: "bible" },
   { key: "road", audience: "kids", status: "live", name: "Road to Champ", blurb: "The quiz show. Climb from Rookie to Champ with power-ups and a shot clock. Teams or solo, on one big screen, even offline.", art: "quiz" },
   { key: "arena", audience: "kids", status: "live", name: "The Arena", blurb: "Six games: Verse Scramble, Memory Match, Who Am I?, Word Search, Jigsaw and Ark Catch. Clubs add their own content.", art: "arena" },
   { key: "quest", audience: "kids", status: "live", name: "Faith Quest", blurb: "Bite-size lessons with checkpoints. Called Quest in clubs that switch faith content off.", faithOnly: false, art: "bible" },
@@ -38,6 +40,7 @@ export const FEATURES: Feature[] = [
   { key: "checkin", audience: "teachers", status: "live", name: "Check-in and pickup codes", blurb: "Secure check-in and check-out with guardian pickup codes and printable name tags.", art: "school" },
   { key: "attendance", audience: "teachers", status: "live", name: "Attendance", blurb: "Mark the register on a phone and see trends over the term." },
   { key: "lessons", audience: "teachers", status: "live", name: "Lessons and assignments", blurb: "Publish lessons, set work, mark it and send feedback." },
+  { key: "announce", audience: "teachers", status: "live", name: "Class announcements", blurb: "Tell a class or the whole club something once. Children see it on their noticeboard and parents are told." },
   { key: "host", audience: "teachers", status: "live", name: "Host Road to Champ", blurb: "Run the quiz show for the whole room from one screen.", art: "quiz" },
   { key: "certs", audience: "teachers", status: "live", name: "Certificates", blurb: "Printable, club-branded certificates for finished plans and levels.", art: "trophy" },
   // leaders
@@ -54,6 +57,7 @@ export const FEATURES: Feature[] = [
   { key: "addchild", audience: "parents", status: "live", name: "Add your child safely", blurb: "Sign in, enter the club's code, give consent. We only ask for a first name and a surname initial.", art: "heart-tree" },
   { key: "mykids", audience: "parents", status: "live", name: "My kids", blurb: "See each child's username and status in one place." },
   { key: "report", audience: "parents", status: "live", name: "Weekly report", blurb: "What they learned, their streak and their new trophies, every week.", art: "rocket" },
+  { key: "updates", audience: "parents", status: "live", name: "Updates you choose", blurb: "Hear when they finish a reading, get class work or have it marked. Switch off what you do not want." },
   { key: "takehome", audience: "parents", status: "live", name: "Take-Home", blurb: "A short talk, do and pray (or reflect) card to carry the lesson home." },
   { key: "calendar", audience: "parents", status: "live", name: "Club calendar", blurb: "Events you can add to your own phone calendar." },
 ];

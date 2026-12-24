@@ -100,16 +100,53 @@ export async function gradeSubmission(slug: string, assignmentId: string, submis
   return { ok: "Marked. The kid has been told." };
 }
 
+/** Hands work in, or keeps it as a private draft when the child taps "Save for later". */
 export async function submitWork(slug: string, assignmentId: string, _prev: ActionState, data: FormData): Promise<ActionState> {
   const viewer = await getViewer();
   if (viewer.kind !== "kid" || viewer.org.slug !== slug) return { error: "Please sign in again." };
   const text = z.string().trim().min(1, "Write your answer first.").max(4000).safeParse(data.get("body"));
   if (!text.success || !uuid.safeParse(assignmentId).success) return { error: "Write your answer first." };
   const supabase = await supabaseServer();
+  if (data.get("save") === "draft") {
+    const { error } = await supabase.from("work_drafts").upsert({ organization_id: viewer.org.id, assignment_id: assignmentId, kid_id: viewer.kid.id, body: text.data, updated_at: new Date().toISOString() });
+    if (error) return { error: friendlyError(error) };
+    revalidatePath(`/k/${slug}/class`);
+    return { ok: "Saved for later. Only you can see it until you hand it in." };
+  }
   const { error } = await supabase.rpc("submit_assignment", { p_assignment: assignmentId, p_body: text.data });
   if (error) return { error: error.message === "already_graded" ? "Your teacher has already marked this." : friendlyError(error) };
   revalidatePath(`/k/${slug}/class`);
   return { ok: "Handed in! +10 Champ Points." };
+}
+
+/** The child has read their feedback, so the work is completed. */
+export async function finishWork(slug: string, assignmentId: string): Promise<void> {
+  const viewer = await getViewer();
+  if (viewer.kind !== "kid" || viewer.org.slug !== slug || !uuid.safeParse(assignmentId).success) return;
+  const supabase = await supabaseServer();
+  await supabase.rpc("finish_work", { p_assignment: assignmentId });
+  revalidatePath(`/k/${slug}/class`);
+}
+
+const announcementSchema = z.object({ title: z.string().trim().min(1, "Give it a title.").max(100), body: z.string().trim().min(1, "Write the message.").max(1000), classId: optionalClass });
+
+export async function announce(slug: string, _prev: ActionState, data: FormData): Promise<ActionState> {
+  const { viewer, org } = await requireOrgRole(slug, ["org_admin", "teacher"]);
+  const p = announcementSchema.safeParse(Object.fromEntries(data));
+  if (!p.success) return { error: p.error.issues[0]?.message };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from("announcements").insert({ organization_id: org.id, class_id: p.data.classId, title: p.data.title, body: p.data.body, created_by: viewer.userId });
+  if (error) return { error: friendlyError(error) };
+  revalidatePath(`/o/${slug}/messages`);
+  return { ok: "Sent. Children see it on their noticeboard, and parents get it too." };
+}
+
+export async function removeAnnouncement(slug: string, id: string): Promise<void> {
+  const { org } = await requireOrgRole(slug, ["org_admin", "teacher"]);
+  if (!uuid.safeParse(id).success) return;
+  const supabase = await supabaseServer();
+  await supabase.from("announcements").delete().eq("id", id).eq("organization_id", org.id);
+  revalidatePath(`/o/${slug}/messages`);
 }
 
 const eventSchema = z.object({

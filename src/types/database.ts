@@ -65,6 +65,32 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"announcements": {
+                  Row: {
+                    "body": string,"class_id": string | null,"created_at": string,"created_by": string | null,"id": string,"organization_id": string,"title": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"organization_id": string,"title": string
+                  }
+                  Update: {
+                    "body"?: string,"class_id"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"organization_id"?: string,"title"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "announcements_organization_id_class_id_fkey"
+      columns: ["organization_id","class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "announcements_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"arena_content": {
                   Row: {
                     "created_at": string,"created_by": string | null,"data": NonNullable<Json>,"faith": boolean,"game": string,"id": string,"organization_id": string | null,"title": string
@@ -189,6 +215,46 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "organizations"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"bible_marks": {
+                  Row: {
+                    "book": number,"chapter": number,"color": string | null,"kid_id": string,"note": string | null,"organization_id": string,"saved": boolean,"updated_at": string,"verse": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book": number,"chapter": number,"color"?: string | null,"kid_id": string,"note"?: string | null,"organization_id": string,"saved"?: boolean,"updated_at"?: string,"verse": number
+                  }
+                  Update: {
+                    "book"?: number,"chapter"?: number,"color"?: string | null,"kid_id"?: string,"note"?: string | null,"organization_id"?: string,"saved"?: boolean,"updated_at"?: string,"verse"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bible_marks_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"bible_places": {
+                  Row: {
+                    "book": number,"chapter": number,"kid_id": string,"organization_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "book": number,"chapter": number,"kid_id": string,"organization_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "book"?: number,"chapter"?: number,"kid_id"?: string,"organization_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bible_places_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
     }
                   ]
                 },"billing_events": {
@@ -339,14 +405,14 @@ isOneToOne: false
                   ]
                 },"collectibles": {
                   Row: {
-                    "awardable": boolean,"blurb": string,"code": string,"color": string,"criteria": Json,"faith": boolean,"how_to": string,"icon": number,"min_points": number,"name": string,"rarity": string,"set_code": string | null,"sort": number
+                    "awardable": boolean,"blurb": string,"code": string,"color": string,"criteria": NonNullable<Json>,"faith": boolean,"how_to": string,"icon": number,"min_points": number,"name": string,"rarity": string,"set_code": string | null,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "awardable"?: boolean,"blurb": string,"code": string,"color": string,"criteria": Json,"faith"?: boolean,"how_to": string,"icon": number,"min_points": number,"name": string,"rarity": string,"set_code"?: string | null,"sort": number
+                    "awardable"?: boolean,"blurb": string,"code": string,"color": string,"criteria": NonNullable<Json>,"faith"?: boolean,"how_to": string,"icon": number,"min_points": number,"name": string,"rarity": string,"set_code"?: string | null,"sort": number
                   }
                   Update: {
-                    "awardable"?: boolean,"blurb"?: string,"code"?: string,"color"?: string,"criteria"?: Json,"faith"?: boolean,"how_to"?: string,"icon"?: number,"min_points"?: number,"name"?: string,"rarity"?: string,"set_code"?: string | null,"sort"?: number
+                    "awardable"?: boolean,"blurb"?: string,"code"?: string,"color"?: string,"criteria"?: NonNullable<Json>,"faith"?: boolean,"how_to"?: string,"icon"?: number,"min_points"?: number,"name"?: string,"rarity"?: string,"set_code"?: string | null,"sort"?: number
                   }
                   Relationships: [
                     
@@ -503,6 +569,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"family_updates": {
+                  Row: {
+                    "news": boolean,"reading": boolean,"updated_at": string,"user_id": string,"work": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "news"?: boolean,"reading"?: boolean,"updated_at"?: string,"user_id": string,"work"?: boolean
+                  }
+                  Update: {
+                    "news"?: boolean,"reading"?: boolean,"updated_at"?: string,"user_id"?: string,"work"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"guardians": {
                   Row: {
                     "created_at": string,"kid_id": string,"organization_id": string,"relationship": string,"user_id": string
@@ -561,6 +641,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "kids"
       referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"kid_approvals": {
+                  Row: {
+                    "code": string,"created_at": string,"expires_at": string,"ip": string | null,"kid_id": string,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"expires_at"?: string,"ip"?: string | null,"kid_id": string,"organization_id": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"expires_at"?: string,"ip"?: string | null,"kid_id"?: string,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kid_approvals_kid_id_fkey"
+      columns: ["kid_id"]
+isOneToOne: true
+      referencedRelation: "kids"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "kid_approvals_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
     }
                   ]
                 },"kid_badges": {
@@ -1315,16 +1421,30 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"submissions": {
+                },"signup_attempts": {
                   Row: {
-                    "assignment_id": string,"body": string,"feedback": string | null,"grade": number | null,"graded_at": string | null,"graded_by": string | null,"id": string,"kid_id": string,"organization_id": string,"submitted_at": string
+                    "at": string,"id": number,"ip": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assignment_id": string,"body": string,"feedback"?: string | null,"grade"?: number | null,"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"kid_id": string,"organization_id": string,"submitted_at"?: string
+                    "at"?: string,"id"?: never,"ip": string
                   }
                   Update: {
-                    "assignment_id"?: string,"body"?: string,"feedback"?: string | null,"grade"?: number | null,"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"kid_id"?: string,"organization_id"?: string,"submitted_at"?: string
+                    "at"?: string,"id"?: never,"ip"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"submissions": {
+                  Row: {
+                    "assignment_id": string,"body": string,"completed_at": string | null,"feedback": string | null,"grade": number | null,"graded_at": string | null,"graded_by": string | null,"id": string,"kid_id": string,"organization_id": string,"submitted_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_id": string,"body": string,"completed_at"?: string | null,"feedback"?: string | null,"grade"?: number | null,"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"kid_id": string,"organization_id": string,"submitted_at"?: string
+                  }
+                  Update: {
+                    "assignment_id"?: string,"body"?: string,"completed_at"?: string | null,"feedback"?: string | null,"grade"?: number | null,"graded_at"?: string | null,"graded_by"?: string | null,"id"?: string,"kid_id"?: string,"organization_id"?: string,"submitted_at"?: string
                   }
                   Relationships: [
                     {
@@ -1370,6 +1490,26 @@ isOneToOne: true
       columns: ["plan_id"]
 isOneToOne: false
       referencedRelation: "plans"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"teacher_requests": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"id": string,"note": string | null,"organization_id": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"note"?: string | null,"organization_id": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"note"?: string | null,"organization_id"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teacher_requests_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
       referencedColumns: ["id"]
     }
                   ]
@@ -1445,6 +1585,32 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"work_drafts": {
+                  Row: {
+                    "assignment_id": string,"body": string,"kid_id": string,"organization_id": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assignment_id": string,"body": string,"kid_id": string,"organization_id": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "assignment_id"?: string,"body"?: string,"kid_id"?: string,"organization_id"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "work_drafts_organization_id_assignment_id_fkey"
+      columns: ["organization_id","assignment_id"]
+isOneToOne: false
+      referencedRelation: "assignments"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "work_drafts_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 }
           }
           Views: {
@@ -1465,6 +1631,9 @@ isOneToOne: false
                            },
 "archive_kid":
 { Args: { "p_kid": string,"p_reason": string }; Returns: undefined
+                           },
+"award_collectible":
+{ Args: { "p_code": string,"p_kid": string,"p_note"?: string }; Returns: undefined
                            },
 "change_member_role":
 { Args: { "p_membership": string,"p_role": string }; Returns: undefined
@@ -1498,11 +1667,17 @@ isOneToOne: false
 "create_team_invite":
 { Args: { "p_email"?: string,"p_org": string,"p_role": string }; Returns: string
                            },
-"follow_club":
-{ Args: { "p_follow": boolean,"p_slug": string }; Returns: boolean
+"decide_teacher_request":
+{ Args: { "p_approve": boolean,"p_request": string }; Returns: undefined
                            },
 "finish_arena_game":
 { Args: { "p_game": string,"p_score": number }; Returns: number
+                           },
+"finish_work":
+{ Args: { "p_assignment": string }; Returns: undefined
+                           },
+"follow_club":
+{ Args: { "p_follow": boolean,"p_slug": string }; Returns: boolean
                            },
 "get_clubhouse":
 { Args: { "p_slug": string }; Returns: {
@@ -1514,55 +1689,8 @@ isOneToOne: false
               "body": string,"created_at": string,"id": string,"title": string
             }[]
                            },
-"list_clubs":
-{ Args: { "p_query"?: string }; Returns: {
-              "city": string,"country": string,"demo": boolean,"faith_mode": boolean,"joinable": boolean,"kind": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"tagline": string
-            }[]
-                           },
-"my_feed":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "body": string,"club_name": string,"club_slug": string,"created_at": string,"logo_path": string,"post_id": string,"primary_color": string,"title": string
-            }[]
-                           },
-"decide_teacher_request":
-{ Args: { "p_approve": boolean,"p_request": string }; Returns: undefined
-                           },
-"request_to_teach":
-{ Args: { "p_note"?: string,"p_slug": string }; Returns: string
-                           },
-"teacher_requests_for":
-{ Args: { "p_org": string }; Returns: {
-              "created_at": string,"email": string,"full_name": string,"id": string,"note": string
-            }[]
-                           },
-"svc_kid_club_for_username":
-{ Args: { "p_username": string }; Returns: string
-                           },
-"svc_register_home_kid":
-{ Args: { "p_faith": boolean,"p_first_name": string,"p_last_initial": string,"p_parent": string,"p_pin": string,"p_policy_version": string,"p_scopes": Json }; Returns: {
-              "kid_id": string,"organization_id": string,"username": string
-            }[]
-                           },
-"svc_start_kid_signup":
-{ Args: { "p_first_name": string,"p_ip": string,"p_pin": string }; Returns: {
-              "code": string,"kid_id": string,"username": string
-            }[]
-                           },
-"svc_kid_approval_lookup":
-{ Args: { "p_code": string }; Returns: {
-              "first_name": string,"kid_id": string,"username": string
-            }[]
-                           },
-"svc_approve_kid_signup":
-{ Args: { "p_code": string,"p_faith": boolean,"p_parent": string,"p_policy_version": string,"p_scopes": Json }; Returns: {
-              "kid_id": string,"organization_id": string,"username": string
-            }[]
-                           },
 "give_star":
 { Args: { "p_kid": string,"p_note"?: string }; Returns: number
-                           },
-"award_collectible":
-{ Args: { "p_code": string,"p_kid": string,"p_note"?: string }; Returns: undefined
                            },
 "grade_submission":
 { Args: { "p_feedback"?: string,"p_grade": number,"p_submission": string }; Returns: undefined
@@ -1577,6 +1705,11 @@ isOneToOne: false
                            },
 "kid_report":
 { Args: { "p_kid": string,"p_week"?: string }; Returns: Json
+                           },
+"list_clubs":
+{ Args: { "p_query"?: string }; Returns: {
+              "city": string,"country": string,"demo": boolean,"faith_mode": boolean,"joinable": boolean,"kind": string,"logo_path": string,"name": string,"primary_color": string,"slug": string,"tagline": string
+            }[]
                            },
 "mark_as_paid":
 { Args: { "p_amount_minor": number,"p_currency": string,"p_interval": string,"p_method": string,"p_note"?: string,"p_org": string,"p_period_end": string,"p_plan": string }; Returns: string
@@ -1600,6 +1733,11 @@ isOneToOne: false
               "body": string,"created_at": string,"id": string,"is_anonymous": boolean,"replies": number,"status": string
             }[]
                            },
+"my_feed":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "body": string,"club_name": string,"club_slug": string,"created_at": string,"logo_path": string,"post_id": string,"primary_color": string,"title": string
+            }[]
+                           },
 "my_pickup_codes":
 { Args: Record<PropertyKey, never>; Returns: {
               "attendance_id": string,"checked_in_at": string,"club": string,"day": string,"first_name": string,"kid_id": string,"pickup_code": string
@@ -1616,6 +1754,9 @@ isOneToOne: false
                            },
 "reply_to_concern":
 { Args: { "p_body": string,"p_concern": string }; Returns: undefined
+                           },
+"request_to_teach":
+{ Args: { "p_note"?: string,"p_slug": string }; Returns: string
                            },
 "reset_kid_pin":
 { Args: { "p_kid": string,"p_pin": string }; Returns: undefined
@@ -1670,25 +1811,40 @@ isOneToOne: false
 "svc_apply_payment":
 { Args: { "p_amount_minor": number,"p_approved_by"?: string,"p_currency": string,"p_interval": string,"p_method": string,"p_note"?: string,"p_org": string,"p_period_end": string,"p_plan": string,"p_provider": string,"p_ref": string }; Returns: string
                            },
+"svc_approve_kid_signup":
+{ Args: { "p_code": string,"p_faith": boolean,"p_parent": string,"p_policy_version": string,"p_scopes": Json }; Returns: {
+              "kid_id": string,"organization_id": string,"username": string
+            }[]
+                           },
 "svc_attach_kid_user":
 { Args: { "p_kid": string,"p_user": string }; Returns: undefined
                            },
 "svc_discard_kid":
 { Args: { "p_kid": string }; Returns: undefined
                            },
+"svc_kid_approval_lookup":
+{ Args: { "p_code": string }; Returns: {
+              "first_name": string,"kid_id": string,"username": string
+            }[]
+                           },
+"svc_kid_club_for_username":
+{ Args: { "p_username": string }; Returns: string
+                           },
 "svc_kid_verify_pin":
 { Args: { "p_ip": string,"p_pin": string,"p_slug": string,"p_username": string }; Returns: {
               "locked_until": string,"result": string,"user_id": string
             }[]
-                           },
-"svc_signup_allowed":
-{ Args: { "p_ip": string }; Returns: boolean
                            },
 "svc_lifecycle_tick":
 { Args: { "p_now"?: string }; Returns: number
                            },
 "svc_log_ai":
 { Args: { "p_flagged": boolean,"p_kid": string,"p_kid_text": string,"p_reply": string }; Returns: undefined
+                           },
+"svc_register_home_kid":
+{ Args: { "p_faith": boolean,"p_first_name": string,"p_last_initial": string,"p_parent": string,"p_pin": string,"p_policy_version": string,"p_scopes": Json }; Returns: {
+              "kid_id": string,"organization_id": string,"username": string
+            }[]
                            },
 "svc_register_kid":
 { Args: { "p_class_id": string,"p_first_name": string,"p_join_code": string,"p_last_initial": string,"p_parent": string,"p_pin": string,"p_policy_version": string,"p_scopes": Json }; Returns: {
@@ -1700,6 +1856,19 @@ isOneToOne: false
                            },
 "svc_register_verse":
 { Args: { "p_kid": string,"p_lesson"?: string,"p_path": string }; Returns: string
+                           },
+"svc_signup_allowed":
+{ Args: { "p_ip": string }; Returns: boolean
+                           },
+"svc_start_kid_signup":
+{ Args: { "p_first_name": string,"p_ip": string,"p_pin": string }; Returns: {
+              "code": string,"kid_id": string,"username": string
+            }[]
+                           },
+"teacher_requests_for":
+{ Args: { "p_org": string }; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"note": string
+            }[]
                            },
 "team_members":
 { Args: { "p_org": string }; Returns: {

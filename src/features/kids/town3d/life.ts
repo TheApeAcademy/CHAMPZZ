@@ -4,11 +4,11 @@ import type { AvatarConfig } from "@/features/kids/avatar";
 // friends are made up: a kid never meets another real child in the town.
 
 export type PlaceId = "home" | "class" | "messages" | "ears" | "game" | "profile" | "bible" | "leaderboard";
-export type OverlayKind = "tablet" | "draw" | "breathe" | "brush" | "piano" | "xylo" | "guitar" | "drums" | "kind";
+export type OverlayKind = "tablet" | "draw" | "breathe" | "brush" | "piano" | "xylo" | "guitar" | "drums" | "kind" | "desk" | "notices" | "calendar" | "books";
 export type DayKey = "sleep" | "brush" | "eat" | "class" | "read" | "play" | "garden" | "friend" | "kind" | "explore";
 
 export const DOORS: Record<PlaceId, { label: string; about: string }> = {
-  home: { label: "My House", about: "Your bed, kitchen, toys and desk" },
+  home: { label: "My House", about: "Your desk, noticeboard and bed" },
   class: { label: "My Class", about: "Lessons and the reading corner" },
   messages: { label: "My Teacher", about: "Letters, a fire and a jigsaw" },
   ears: { label: "Ears for You", about: "A quiet place to talk to someone" },
@@ -22,6 +22,7 @@ export const DOORS: Record<PlaceId, { label: string; about: string }> = {
 export const placeLabel = (id: PlaceId, faith: boolean) => (id === "bible" && faith ? "Sunday School" : DOORS[id].label);
 
 export const ACTIONS: Record<string, string> = {
+  "house:desk": "Sit at my desk", "house:notices": "Read my noticeboard", "house:calendar": "Look at my calendar", "house:books": "My bookshelf",
   exit: "Go outside", sit: "Sit down", "act:sit": "Sit down", "act:desk": "Sit at a desk", "act:sleep": "Go to sleep", "act:lamp": "Touch the lamp", "act:fire": "Warm up", "act:tablet": "Use my tablet",
   "act:draw": "Draw a picture", "act:breathe": "Slow breathing", "act:brush": "Brush my teeth", "act:piano": "Play the piano", "act:xylo": "Play the xylophone", "act:guitar": "Play the guitar", "act:drums": "Play the drums",
   "act:cook": "Make pancakes", "act:snack": "Get a snack", "act:popcorn": "Get popcorn", "act:cocoa": "Make cocoa", "act:tv": "Watch TV", "act:toys": "Open the toy box", "act:paint": "Paint the walls", "act:globe": "Spin the globe", "act:fish": "Feed the fish", "act:post": "Post a kind note",

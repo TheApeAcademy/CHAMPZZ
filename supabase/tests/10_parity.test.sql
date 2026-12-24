@@ -67,7 +67,7 @@ select tests.reset();
 
 -- ---------- reading plans ----------
 select tests.act_as(tests.id('u_ada'));
-select is((select count(*)::int from public.reading_plans), 2, 'a faith-mode kid sees the default plans');
+select is((select count(*)::int from public.reading_plans), 6, 'a faith-mode kid sees the default plans');
 do $$
 declare d uuid;
 begin

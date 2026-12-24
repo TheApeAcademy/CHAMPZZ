@@ -28,9 +28,9 @@ export type KidSnapshot = {
   levels: Level[];
 };
 
-function dayBefore(iso: string): string {
+function daysBefore(iso: string, n: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - 1);
+  d.setUTCDate(d.getUTCDate() - n);
   return d.toISOString().slice(0, 10);
 }
 
@@ -69,7 +69,8 @@ export async function getKidSnapshot(slug: string, opts: { recordVisit?: boolean
   const tz = kid.organizations.timezone;
   const today = todayIn(tz);
   const last = stats?.last_active_day ?? null;
-  const streak = last && (last === today || last === dayBefore(today)) ? stats!.streak_current : 0;
+  // one rest day never breaks a streak (app.record_activity uses the same rule)
+  const streak = last && last >= daysBefore(today, 2) ? stats!.streak_current : 0;
 
   return {
     kidId: kid.id,

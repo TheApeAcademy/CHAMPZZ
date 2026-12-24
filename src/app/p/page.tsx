@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/ui/action-form";
 import { Submit } from "@/components/ui/submit";
 import { PicturePin } from "@/features/kids/components/picture-pin";
 import { addHomeKid } from "@/features/registration/server/actions";
+import { saveFamilyUpdates } from "@/features/parents/server/actions";
 import { requireAdult } from "@/lib/auth/viewer";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -25,10 +26,12 @@ export default async function ParentPage({ searchParams }: PageProps<"/p">) {
     .gte("starts_at", upcomingSince())
     .order("starts_at")
     .limit(20);
-  const [{ data: pickups }, { data: certs }, { data: files }] = await Promise.all([
+  const [{ data: pickups }, { data: certs }, { data: files }, { data: news }, { data: wants }] = await Promise.all([
     supabase.rpc("my_pickup_codes"),
     supabase.from("certificates").select("id, title, issued_at, kids!inner(first_name)").order("issued_at", { ascending: false }).limit(20),
     supabase.from("media_items").select("id, title, organizations!inner(name)").eq("audience", "families").order("created_at", { ascending: false }).limit(20),
+    supabase.from("announcements").select("id, title, body, created_at, organizations!inner(name)").order("created_at", { ascending: false }).limit(5),
+    supabase.from("family_updates").select("reading, work, news").eq("user_id", viewer.userId).maybeSingle(),
   ]);
 
   return (
@@ -74,6 +77,26 @@ export default async function ParentPage({ searchParams }: PageProps<"/p">) {
         ))}
         {(links ?? []).length === 0 ? <p className="text-sm text-muted">No kids yet. Add one below, or open your club&apos;s Clubhouse page to add them to a club.</p> : null}
       </div>
+      {(links ?? []).length ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {(news ?? []).length ? (
+            <Card>
+              <h2 className="mb-2 text-lg font-extrabold">From the club</h2>
+              <ul className="flex flex-col gap-3" data-testid="parent-news">{(news ?? []).map((n) => <li key={n.id}><p className="font-extrabold">{n.title}</p><p className="whitespace-pre-wrap text-sm">{n.body}</p><p className="text-xs font-bold text-muted">{n.organizations.name}</p></li>)}</ul>
+            </Card>
+          ) : null}
+          <Card>
+            <h2 className="mb-1 text-lg font-extrabold">What we tell you about</h2>
+            <p className="mb-3 text-sm text-muted">Check-in, pickup and safety messages always reach you.</p>
+            <ActionForm action={saveFamilyUpdates} className="flex flex-col gap-1">
+              {([["reading", "Bible readings they finish"], ["work", "Class work given, handed in and marked"], ["news", "News from the club"]] as const).map(([key, label]) => (
+                <label key={key} className="flex min-h-11 items-center gap-3 font-bold"><input type="checkbox" name={key} defaultChecked={wants?.[key] ?? true} className="h-6 w-6" /> {label}</label>
+              ))}
+              <div className="mt-2"><Submit variant="outline">Save</Submit></div>
+            </ActionForm>
+          </Card>
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
           <h2 className="mb-1 text-lg font-extrabold">Add a child at home</h2>

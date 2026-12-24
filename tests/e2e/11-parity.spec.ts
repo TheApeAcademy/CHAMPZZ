@@ -46,6 +46,7 @@ test("Reading plan: tick off every day, earn a certificate", async ({ page }) =>
   await kidSignIn(page, org.slug, username, [0, 1, 2, 3]);
   await page.goto(`/k/${org.slug}/reading`);
   const plan = page.getByTestId("plan-Brave hearts: 5 Psalms");
+  await plan.locator("summary").click();
   for (let i = 0; i < 5; i++) {
     await plan.getByRole("button", { name: "I read it" }).first().click();
     await expect(plan).toContainText(`(${i + 1} of 5)`);

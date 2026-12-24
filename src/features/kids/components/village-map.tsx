@@ -18,7 +18,7 @@ export function villageSpots(faith: boolean, home: boolean): VillageSpot[] {
     { key: "games", label: "The Arena", path: "games", image: `${ART}/arena.webp`, x: 63.1, y: 30, w: 18.5, h: 12.1 },
     { key: "card", label: "Champ Card", path: "card", image: `${ART}/card.webp`, x: 26.8, y: 42.1, w: 17.6, h: 8.9 },
     { key: "quest", label: faith ? "Sunday School" : "Quest", path: faith ? "sunday" : "quest", image: faith ? `${ART}/chapel.webp` : `${ART}/book.webp`, x: 72.3, y: 47.5, w: 14, h: 12.7 },
-    { key: "home", label: "My House", path: "my-champ", image: `${ART}/house.webp`, x: 24, y: 63.6, w: 19.2, h: 10.2 },
+    { key: "home", label: "My House", path: "house", image: `${ART}/house.webp`, x: 24, y: 63.6, w: 19.2, h: 10.2 },
     { key: "hall", label: "Hall of Champs", path: "hall", image: `${ART}/hall.webp`, x: 67.2, y: 68.7, w: 19.9, h: 10.9 },
   ];
   // Kids at home see the whole village too. Rooms that come with a church or

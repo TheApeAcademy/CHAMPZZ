@@ -6,6 +6,7 @@ import type { AvatarConfig } from "@/features/kids/avatar";
 import { Champ, Puppy, floatGeometry, nameOf, readParts, type Pose } from "./champ3d";
 import { SUN_DIR, makeMaterials, makeSky, skyAt, uniforms, type Materials } from "./look";
 import { Sound } from "./sound";
+import { QUALITY, learnSlower, type Quality } from "./quality";
 import { ACTIONS, DOORS, FRIENDS, WALLS, friendLine, placeLabel, type DayKey, type OverlayKind, type PlaceId } from "./life";
 
 // Champ Town at run time. Geometry comes from Blender (tools/town); this file
@@ -20,7 +21,7 @@ type Data = Record<string, Area>;
 export type TownState = { phase: "loading" | "ready" | "failed"; progress: number; place: PlaceId | null; action: string | null; busy: boolean; seated: boolean };
 export type TownOptions = {
   name: string; avatar: AvatarConfig; faith: boolean; points: number; level: string; muted: boolean; calm: boolean;
-  onState: (s: TownState) => void; onToast: (text: string) => void; onRoute: (path: string) => void; onOverlay: (k: OverlayKind) => void; onDid: (k: DayKey) => void;
+  quality: Quality; onState: (s: TownState) => void; onToast: (text: string) => void; onRoute: (path: string) => void; onOverlay: (k: OverlayKind) => void; onDid: (k: DayKey) => void;
 };
 type Scene = { scene: THREE.Scene; solids: Solid[]; spots: Spot[]; bounds: [number, number, number] | null; paint?: THREE.MeshBasicMaterial };
 type Friend = { champ: Champ; name: string; at: number; dir: number; wait: number; el: HTMLElement; said: number; line: number };
@@ -63,13 +64,16 @@ export class Town {
   private hourShift = 0; private state: TownState = { phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false };
 
   private swings: { pivot: THREE.Group; amp: number; t: number }[] = []; private ducks: { o: THREE.Object3D; a: number; r: number; call: number }[] = []; private ball!: THREE.Object3D; private ballV = new THREE.Vector3(); private goals = 0;
-  private drift: { o: THREE.Object3D; v: number; bob: number }[] = []; private far: THREE.InstancedMesh[] = []; private pools!: THREE.InstancedMesh; private bits!: THREE.InstancedMesh; private bit: { p: THREE.Vector3; v: THREE.Vector3; life: number; s: number; g: number }[] = []; private bitN = 0;
+  private drift: { o: THREE.Object3D; v: number; bob: number }[] = []; private far: { mesh: THREE.InstancedMesh; reach: number }[] = []; private pools!: THREE.InstancedMesh; private bits!: THREE.InstancedMesh; private bit: { p: THREE.Vector3; v: THREE.Vector3; life: number; s: number; g: number }[] = []; private bitN = 0;
   private marker!: THREE.Mesh; private plant = new THREE.Group(); private spin: { o: THREE.Object3D; v: number }[] = []; private tv: { ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture } | null = null; private prop: THREE.Object3D | null = null;
   private doorEls: { el: HTMLButtonElement; spot: Spot }[] = []; private ro: ResizeObserver; private off: (() => void)[] = []; private hoops = 0; private hopOff = false;
 
+  private q: (typeof QUALITY)[Quality];
+
   constructor(private host: HTMLElement, private o: TownOptions) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    this.ratio = Math.min(window.devicePixelRatio || 1, matchMedia("(pointer: coarse)").matches ? 1.75 : 2);
+    this.q = QUALITY[o.quality]; this.fog.near = this.q.fog[0]; this.fog.far = this.q.fog[1];
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.q.smooth, powerPreference: "high-performance" });
+    this.ratio = Math.min(window.devicePixelRatio || 1, this.q.ratio);
     this.renderer.setPixelRatio(this.ratio);
     const c = this.renderer.domElement; c.setAttribute("aria-label", "Champ Town in 3D. Use the Places button to go anywhere without walking."); c.setAttribute("role", "img"); c.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
     host.appendChild(c);
@@ -83,10 +87,10 @@ export class Town {
   private set(p: Partial<TownState>) { const n = { ...this.state, ...p }; if (JSON.stringify(n) !== JSON.stringify(this.state)) { this.state = n; this.o.onState(n); } }
   private async start() {
     let done = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { this.set({ progress: ++done / 4 }); return v; });
-    const small = window.innerWidth * this.ratio < 1500 || (navigator as { deviceMemory?: number }).deviceMemory! <= 2;
+    const small = window.innerWidth * this.ratio < 1500 || this.q.lite;
     const [data, town, champ, ground] = await Promise.all([
       tick(fetch("/town/town.json").then((r) => { if (!r.ok) throw new Error(`town.json ${r.status}`); return r.json() as Promise<Data>; })),
-      tick(this.loader.loadAsync("/town/town.glb")), tick(this.loader.loadAsync("/town/champ.glb")),
+      tick(this.loader.loadAsync(`/town/town${this.q.lite ? "-lite" : ""}.glb`)), tick(this.loader.loadAsync("/town/champ.glb")),
       tick(new THREE.TextureLoader().loadAsync(`/town/ground${small ? "-small" : ""}.webp`)),
     ]);
     if (this.dead) return;
@@ -136,9 +140,9 @@ export class Town {
     const g = t.spots.find((s) => s.id === "garden"); if (g) { this.plant.position.set(g.x, 0, g.z - 1.15); scene.add(this.plant); this.drawPlant(); }
     const live = t.spots.filter((s) => !s.only || s.only !== keep);
     this.outside = { scene, solids: [...t.solids], spots: live, bounds: null };
-    FRIENDS.forEach((f, i) => {
+    FRIENDS.slice(0, this.q.friends).forEach((f, i, all) => {
       const c = new Champ(this.parts, f.avatar), el = document.createElement("div"); el.className = "absolute left-0 top-0 hidden w-max max-w-[190px] rounded-2xl border-2 border-ink bg-[#FFFDF7] px-3 py-1.5 text-[13px] font-extrabold leading-snug text-ink shadow-[0_3px_0_var(--ink)]"; this.labels.appendChild(el);
-      scene.add(c.root); this.blob(c.root, 0.42, scene); this.friends.push({ champ: c, name: f.name, at: Math.floor(((i + 0.5) / FRIENDS.length) * (t.path!.length - 1)), dir: i % 2 ? 1 : -1, wait: 0, el, said: 0, line: i });
+      scene.add(c.root); this.blob(c.root, 0.42, scene); this.friends.push({ champ: c, name: f.name, at: Math.floor(((i + 0.5) / all.length) * (t.path!.length - 1)), dir: i % 2 ? 1 : -1, wait: 0, el, said: 0, line: i });
       const p = t.path![this.friends[i]!.at]!; c.root.position.set(p[0]! + 0.9, 0, p[1]!);
     });
     for (const s of live.filter((q) => q.id.startsWith("door:"))) {
@@ -159,7 +163,7 @@ export class Town {
         for (const items of cells.values()) {
           const im = new THREE.InstancedMesh(geo, mat, items.length);
           items.forEach((i, n) => im.setMatrixAt(n, m4.compose(new THREE.Vector3(i[0], i[1], i[2]), q.setFromAxisAngle(up, i[3]!), new THREE.Vector3(i[4], i[4], i[4]))));
-          im.computeBoundingSphere(); scene.add(im); if (light) this.far.push(im);
+          im.computeBoundingSphere(); scene.add(im); this.far.push({ mesh: im, reach: light ? this.q.small : this.q.fog[1] });
         }
       }
     }
@@ -295,6 +299,7 @@ export class Town {
       }
       case "act:lamp": case "act:fire": this.puff(at, ["#FFE07A", "#FF9A3C"], 10, 1.4, -0.5); this.sound.play("pop"); return say(id === "act:lamp" ? "Click. Cosy light." : "Warm toes. That feels good.");
       case "act:tablet": this.sound.play("ding"); return this.o.onOverlay("tablet");
+      case "house:desk": case "house:notices": case "house:calendar": case "house:books": this.sound.play("pop"); return this.o.onOverlay(id.slice(6) as OverlayKind);
       case "act:draw": return this.o.onOverlay("draw"); case "act:breathe": return this.o.onOverlay("breathe"); case "act:brush": return this.o.onOverlay("brush");
       case "act:piano": this.sit(s, "sit"); return this.o.onOverlay("piano"); case "act:xylo": return this.o.onOverlay("xylo"); case "act:guitar": return this.o.onOverlay("guitar"); case "act:drums": return this.o.onOverlay("drums");
       case "act:cook": this.sound.play("sizzle"); this.puff(at, ["#ffffff", "#e9eef5"], 14, 1.2, -1); this.after(1.5, () => { this.sound.play("ding"); this.eat("#F0B45A", "Pancakes! You made breakfast."); }); return;
@@ -369,9 +374,9 @@ export class Town {
     const b = this.here.bounds; if (b) { this.pos.x = THREE.MathUtils.clamp(this.pos.x, -b[0] + R, b[0] - R); this.pos.z = THREE.MathUtils.clamp(this.pos.z, -b[1] + R, b[1] - R); } else { this.pos.x = THREE.MathUtils.clamp(this.pos.x, -33, 33); this.pos.z = THREE.MathUtils.clamp(this.pos.z, -53.3, 60.4); }
   }
   private frame = (now: number) => {
-    if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000; this.last = now; this.tick(Math.min(raw, 0.05));
+    if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000; if (raw < this.q.gap) return; this.last = now; this.tick(Math.min(raw, 0.05));
     // Drop resolution, never frames, on a phone that is struggling.
-    if (raw < 0.25) this.slow = this.slow * 0.97 + raw * 0.03; if (this.clock > 3 && this.slow > 0.03 && this.ratio > 0.8) { this.ratio = Math.max(0.8, this.ratio * 0.82); this.renderer.setPixelRatio(this.ratio); this.resize(); this.slow = 0.02; }
+    if (raw < 0.25) this.slow = this.slow * 0.97 + raw * 0.03; if (this.clock > 3 && this.slow > (this.q.gap ? 0.045 : 0.03) && this.ratio > 0.8) { learnSlower(this.o.quality); this.ratio = Math.max(0.8, this.ratio * 0.82); this.renderer.setPixelRatio(this.ratio); this.resize(); this.slow = 0.02; }
   };
   /** One step of town life. Public so tests can run time without waiting for it. */
   tick(dt: number) { this.clock += dt; uniforms.uTime.value = this.clock; for (const t of this.timers.filter((q) => q.at <= this.clock)) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } this.move(dt); this.aim(dt); this.life(dt); this.notice(); this.renderer.render(this.here.scene, this.camera); }
@@ -408,7 +413,7 @@ export class Town {
     const tv = this.here.scene.getObjectByName("tv"); if (tv?.visible && this.tv) { drawTv(this.tv.ctx, this.clock); this.tv.tex.needsUpdate = true; }
     this.labels.style.display = outside && !this.busy ? "" : "none"; if (!outside) return;
     uniforms.uNight.value = sk.night; this.sky.set(sk.top, sk.low); this.fog.color.copy(sk.low); this.sun.color.copy(sk.sun); this.sun.intensity = sk.sunI; this.hemi.intensity = sk.hemi; this.hemi.color.copy(sk.top).lerp(WHITE, sk.night > 0.5 ? 0.35 : 0.72); this.sky.mesh.position.copy(this.camera.position); (this.pools.material as THREE.MeshBasicMaterial).opacity = sk.night * 0.55; CLOUD.color.copy(sk.low).lerp(WHITE, 0.75 - sk.night * 0.45);
-    for (const m of this.far) m.visible = m.boundingSphere!.center.distanceTo(this.pos) < m.boundingSphere!.radius + 30;
+    for (const { mesh: m, reach } of this.far) m.visible = m.boundingSphere!.center.distanceTo(this.pos) < m.boundingSphere!.radius + reach;
     for (const s of this.swings) { s.t += dt; if (!this.ride) s.amp += (0.05 - s.amp) * dt; s.pivot.rotation.x = Math.sin(s.t * 2.05) * s.amp; }
     for (const c of this.drift) { c.o.position.x += c.v * dt; if (Math.abs(c.o.position.x) > 95) c.o.position.x = -Math.sign(c.v) * 95; if (c.bob) c.o.position.y += Math.sin(this.clock * 0.4 + c.v * 9) * dt * 0.3; }
     const [px, pz, rx, rz] = this.marks.pond; this.ducks.forEach((d, i) => { const near = d.call > this.clock; d.a += dt * (0.12 + i * 0.02); const tx = near ? this.pos.x + (px - this.pos.x) * (0.34 + i * 0.07) : px + Math.cos(d.a) * rx * d.r, tz = near ? this.pos.z + (pz - this.pos.z) * (0.3 + i * 0.07) + (i - 2) * 0.5 : pz + Math.sin(d.a) * rz * d.r, o = d.o, dx = tx - o.position.x, dz = tz - o.position.z, l = Math.hypot(dx, dz), s = Math.min(l, (near ? 1.7 : 0.5) * dt); if (l > 0.05) { o.position.x += (dx / l) * s; o.position.z += (dz / l) * s; o.rotation.y += Math.atan2(Math.sin(Math.atan2(dx, dz) - o.rotation.y), Math.cos(Math.atan2(dx, dz) - o.rotation.y)) * dt * 3; } o.position.y = 0.12 + Math.sin(this.clock * 2 + i) * 0.025; });

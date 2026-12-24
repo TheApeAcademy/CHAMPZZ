@@ -113,9 +113,23 @@ def home():
     # desk with tablet
     with at(-1.5, 0, -5.45):
         box(2.2, .07, .85, 0, .74, 0, WOODL, b=.02); [box(.07, .74, .75, s * 1.02, 0, 0, WOOD, b=.02) for s in (-1, 1)]; box(.5, .5, .7, .75, .2, 0, WOOD, b=.02); [box(.42, .19, .03, .75, .26 + i * .22, .36, WOODL, b=.01) for i in (0, 1)]
-        box(.72, .5, .04, -.15, .84, -.1, INK, b=.02, rx=-.28); box(.64, .42, .02, -.15, .875, -.075, '#6FA8FF', b=0, rx=-.28, mat='glow'); prop('penholder', .55, .81, .05, .4, s=.8); [box(.3, .04, .22, -.8, .81 + i * .04, .05, c, b=.005, ry=i * .2) for i, c in enumerate((CORAL, BLUE, GOLD))]; solid(2.2, .85, h=.8); spot('act:tablet', -.1, .5, 1.1, 0, 1.1)
+        box(.72, .5, .04, -.15, .84, -.1, INK, b=.02, rx=-.28); box(.64, .42, .02, -.15, .875, -.075, '#6FA8FF', b=0, rx=-.28, mat='glow'); prop('penholder', .55, .81, .05, .4, s=.8); [box(.3, .04, .22, -.8, .81 + i * .04, .05, c, b=.005, ry=i * .2) for i, c in enumerate((CORAL, BLUE, GOLD))]; solid(2.2, .85, h=.8); spot('house:desk', -.1, .5, 1.1, 0, 1.1)
     chair(-1.6, -4.55, math.pi, CORAL); framed(-2.1, 2.3, -5.93, 1, .8, art='star'); framed(-.8, 2.45, -5.93, .8, 1, art='hills', frame=CORAL)
-    bookcase(1, -5.75, 1.7, 2.5, 0, WOOD); spot('go:journal', 1, -5.1, 1.6, 0, 1.1, label='My journal')
+    bookcase(1, -5.75, 1.7, 2.5, 0, WOOD); spot('house:books', 1, -5.1, 1.6, 0, 1.1)
+    # an open book on the desk
+    with at(-2.28, .815, -5.3, ry=.18): box(.44, .025, .3, 0, 0, 0, '#5B3B8C', b=.008); [box(.2, .035, .27, sx * .103, .02, 0, '#FFFDF5', b=.012, rz=-sx * .1) for sx in (-1, 1)]; [box(.14, .002, .012, sx * .103, .064, -.09 + i * .04, '#A9A6B8', b=0, rz=-sx * .1) for sx in (-1, 1) for i in range(5)]; box(.03, .004, .33, .0, .058, .02, CORAL, b=0)
+    # noticeboard: teacher's news, homework, reminders
+    with at(-3.38, 1.75, -5.95):
+        box(1.42, 1.12, .07, 0, -.56, 0, WOOD, b=.025); box(1.28, .98, .03, 0, -.49, .035, '#D9A86C', b=0)
+        for x, y, w, h, c, r, pin in ((-.38, .2, .42, .36, '#FFE08A', .07, CORAL), (.12, .24, .38, .3, '#C3DAFF', -.06, GOLD), (-.36, -.24, .36, .34, '#FFFDF5', -.05, BLUE), (.1, -.2, .44, .4, '#B9F0D2', .05, CORAL), (.47, .02, .24, .52, '#FFCFE0', .02, BLUE)):
+            with at(x, y, .056, rz=r): box(w, h, .008, 0, -h / 2, 0, c, b=0); [box(w * (.62 if k % 2 else .74), .02, .004, 0, h * .18 - k * .07, .006, '#6B6F86', b=0) for k in range(3)]; sph(.026, 0, h / 2 - .03, .02, pin, sub=1)
+        text('NEWS', .13, 0, .64, .03, CORAL, .03); spot('house:notices', 0, .85, -.1, 0, .95)
+    # calendar: this month, with a ring round a day
+    with at(2.43, 1.8, -5.95):
+        box(.84, 1.06, .03, 0, -.53, 0, '#FFFDF5', b=.008); box(.84, .24, .036, 0, .29, .002, BLUE, b=.008); text('MY DAYS', .11, 0, .41, .022, CREAM, .012); [cyl(.022, .022, .09, sx * .24, .5, .0, INK, 8) for sx in (-1, 1)]
+        for r in range(5):
+            for c in range(7): box(.082, .1, .006, -.33 + c * .11, .13 - r * .13, .016, '#FFE08A' if c == 6 else '#E9E4D4', b=0)
+        poly(star_pts(), .012, .0, -.1 + .02, .028, GOLD, b=0, s=.055); poly(star_pts(), .012, -.22, -.21, .028, CORAL, b=0, s=.055); spot('house:calendar', 0, .85, -.15, 0, .75)
     # kitchen
     with at(5.2, 0, -5.55):
         for i in range(5):
@@ -135,7 +149,7 @@ def home():
     rug(3.9, 2.4, 3.9, 2.8, '#5B7FE8', CREAM); sofa(3.9, 3.9, math.pi, CORAL, 2.9)
     with at(3.9, 0, 1.9): box(1.3, .06, .7, 0, .36, 0, WOODL, b=.03); [cyl(.04, .03, .36, a * .52, 0, b * .24, WOODD, 6) for a in (-1, 1) for b in (-1, 1)]; prop('gamepad', .25, .42, 0, .4, s=.7); [box(.28, .035, .2, -.3, .42 + i * .035, 0, c, b=.004, ry=.2 * i) for i, c in enumerate((MINT, GOLD))]; solid(1.3, .7, h=.45)
     with at(7.15, 0, 2.2, ry=-math.pi / 2): box(2, .5, .45, 0, 0, 0, WOOD, b=.03); [box(.6, .32, .02, s * .62, .09, .235, WOODL, b=.01) for s in (-1, 0, 1)]; box(1.75, 1.05, .08, 0, .62, -.02, INK, b=.03); box(1.62, .92, .02, 0, .685, .035, '#7FB6FF', b=0, mat='glow'); poly(star_pts(), .012, 0, 1.15, .05, GOLD, b=0, s=.26, mat='glow'); solid(2, .5, h=1.7); spot('act:tv', 0, .9, 1.4, 0, 1.4)
-    potplant(6.9, 5.3, s=1.25); potplant(-2.7, -5.5, s=1.05, pot=BLUE, kind=1); solid(.6, .6, 6.9, 5.3, 1)
+    potplant(6.9, 5.3, s=1.25); potplant(-3.4, -5.62, s=.72, pot=BLUE, kind=1); solid(.6, .6, 6.9, 5.3, 1)
     # play corner
     rug(-4.6, 3.4, 4, 3, '#7EDDB4', GOLD); 
     with at(-6.9, 0, 2.6, ry=math.pi / 2): box(1.1, .55, .6, 0, 0, 0, GOLD, b=.05); box(1.16, .1, .66, 0, .52, -.12, CORAL, b=.04, rx=-.5); [sph(.13, -.35 + i * .23, .58, .08, c, sub=1) for i, c in enumerate((BLUE, PINK, MINT, LAV))]; text('TOYS', .26, 0, .28, .31, BLUE, .02); solid(1.1, .6, h=.6); spot('act:toys', 0, .7, .8, 0, 1.1)

@@ -7,6 +7,7 @@ import type { NextConfig } from "next";
 // database (RLS) is the only source of truth for who sees what.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: { "/bible/search": ["./public/bible/*.json"] },
   turbopack: {
     rules: {
       "*.css": {
@@ -27,8 +28,8 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // The 3D town is a few megabytes: do not fetch it again on every visit.
-        source: "/:dir(town|art)/:file*",
+        // The 3D town is a few megabytes, and Bible text never changes: do not fetch it again on every visit.
+        source: "/:dir(town|art|bible)/:file(.*\\..*)",
         headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" }],
       },
     ];

@@ -51,6 +51,7 @@ export async function markReadingDay(slug: string, dayId: string): Promise<void>
   const supabase = await supabaseServer();
   await supabase.rpc("mark_reading_day", { p_day: dayId });
   revalidatePath(`/k/${slug}/reading`);
+  revalidatePath(`/k/${slug}/bible`);
 }
 
 // ---------- Digital Bank ----------

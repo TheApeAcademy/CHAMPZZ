@@ -1,8 +1,8 @@
 // Compress Blender's output into public/town.  node pack.mjs <work folder>
 import { NodeIO } from "@gltf-transform/core";
 import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
-import { reorder, quantize, meshopt } from "@gltf-transform/functions";
-import { MeshoptEncoder } from "meshoptimizer";
+import { reorder, quantize, meshopt, weld, prune } from "@gltf-transform/functions";
+import { MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
 import sharp from "sharp";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ import path from "node:path";
 const work = process.argv[2];
 const out = path.resolve(import.meta.dirname, "../../public/town");
 fs.mkdirSync(out, { recursive: true });
-await MeshoptEncoder.ready;
+await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 const names = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard"];
 const data = {};
@@ -20,6 +20,24 @@ for (const n of names) {
   fs.writeFileSync(`${out}/${n}.glb`, await io.writeBinary(doc));
   if (fs.existsSync(`${work}/${n}.json`)) data[n] = JSON.parse(fs.readFileSync(`${work}/${n}.json`));
   console.log(n, Math.round(fs.statSync(`${out}/${n}.glb`).size / 1024) + " KB");
+}
+// The same town with far fewer triangles, for budget phones (quality.ts decides who gets it).
+{
+  const doc = await io.read(`${work}/town.glb`);
+  await doc.transform(weld());
+  // Permissive lets it join faces across hard edges: every bevelled box has them, so nothing shrinks without it.
+  let was = 0, now = 0; const seen = new Set();
+  for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
+    const idx = p.getIndices(); if (seen.has(idx)) continue; seen.add(idx);
+    const from = new Uint32Array(idx.getArray()), pos = p.getAttribute("POSITION"), P = new Float32Array(pos.getArray()), N = p.getAttribute("NORMAL"), C = p.getAttribute("COLOR_0"), n = pos.getCount(), A = new Float32Array(n * 6), e = [];
+    for (let i = 0; i < n; i++) { N.getElement(i, e); A.set(e.slice(0, 3), i * 6); C.getElement(i, e); A.set(e.slice(0, 3), i * 6 + 3); }
+    const [to] = MeshoptSimplifier.simplifyWithAttributes(from, P, 3, A, 6, [0.25, 0.25, 0.25, 1, 1, 1], null, Math.floor((from.length / 3) * 0.35) * 3, 0.05, ["Permissive", "ErrorAbsolute"]);
+    idx.setArray(new Uint32Array(to)); was += from.length / 3; now += to.length / 3;
+  }
+  console.log(`town-lite: ${was} triangles down to ${now}`);
+  await doc.transform(prune(), reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeNormal: 8 }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 8 }));
+  fs.writeFileSync(`${out}/town-lite.glb`, await io.writeBinary(doc));
+  console.log("town-lite", Math.round(fs.statSync(`${out}/town-lite.glb`).size / 1024) + " KB");
 }
 fs.writeFileSync(`${out}/town.json`, JSON.stringify(data));
 for (const [name, w, q] of [["ground", 2448, 72], ["ground-small", 1224, 70]]) {

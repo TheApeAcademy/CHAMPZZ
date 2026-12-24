@@ -1,28 +1,13 @@
 "use client";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Sheet } from "@/components/ui/sheet";
 import type { Sound } from "./sound";
+import { Calendar, Desk, Noticeboard } from "@/features/kids/components/house-panels";
+import { getHouse } from "@/features/kids/server/house";
+import type { House } from "@/features/kids/house";
 import type { OverlayKind } from "./life";
 
 // Things a kid does up close: draw, breathe, brush teeth, play an instrument.
-
-export function Sheet({ title, onClose, children, wide = false, dark = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; dark?: boolean }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => { const d = ref.current; if (d && !d.open) d.showModal(); return () => d?.close(); }, []);
-  return (
-    <dialog ref={ref} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === ref.current) onClose(); }} aria-label={title}
-      className={`m-auto max-h-[calc(100dvh-24px)] w-[calc(100vw-24px)] ${wide ? "max-w-3xl" : "max-w-md"} overflow-y-auto rounded-[28px] border-[3px] border-ink p-0 shadow-[0_8px_0_var(--ink)] backdrop:bg-[rgba(11,16,38,.55)] ${dark ? "bg-ink text-cream" : "bg-[#FFFDF7] text-ink"}`}>
-      <div className="flex flex-col gap-4 p-5">
-        <div className="flex items-center gap-3">
-          <h2 className="mr-auto font-display text-[30px] font-black uppercase italic leading-none [font-stretch:72%]">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className={`grid h-11 w-11 flex-none place-items-center rounded-full border-[2.5px] ${dark ? "border-white/40" : "border-ink"}`}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
-          </button>
-        </div>
-        {children}
-      </div>
-    </dialog>
-  );
-}
 
 const big = "min-h-12 rounded-full border-[2.5px] border-ink bg-gold px-5 text-[16px] font-black text-ink shadow-[0_4px_0_var(--ink)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--ink)]";
 const COLOURS = ["#0B1026", "#FF5A3C", "#F2B33D", "#1E8F5A", "#2F5BFF", "#8A4FFF", "#FF7AB6", "#8D5524", "#FFFFFF"];
@@ -103,7 +88,25 @@ function Music({ kind, sound }: { kind: "piano" | "xylo" | "guitar" | "drums"; s
 
 const KIND = ["Say thank you to someone who helped you today.", "Tell a friend one thing you like about them.", "Ask someone new to play with you.", "Help tidy up without being asked.", "Draw a picture for somebody at home.", "Give someone the biggest smile you have.", "Let someone else go first."];
 
-export function Overlay({ kind, sound, faith, home, go, close, done }: { kind: OverlayKind; sound: Sound; faith: boolean; home: boolean; go: (path: string) => void; close: () => void; done: (k: "brush" | "kind") => void }) {
+/** The noticeboard, calendar, desk and shelf show what is true right now, so they load when opened. */
+function HouseSheet({ kind, slug, go, close, tablet }: { kind: "desk" | "notices" | "calendar" | "books"; slug: string; go: (path: string) => void; close: () => void; tablet: () => void }) {
+  const [house, setHouse] = useState<House | "failed" | null>(null), base = `/k/${encodeURIComponent(slug)}`;
+  useEffect(() => { let live = true; getHouse(slug).then((h) => { if (live) setHouse(h ?? "failed"); }).catch(() => { if (live) setHouse("failed"); }); return () => { live = false; }; }, [slug]);
+  const title = { desk: "My desk", notices: "My noticeboard", calendar: "My calendar", books: "My bookshelf" }[kind];
+  if (!house || house === "failed") return <Sheet title={title} onClose={close}><p className="text-lg font-bold">{house ? "This did not load. Close it and try again." : "One moment"}</p></Sheet>;
+  const shelf = [...(house.faith ? [["My verses and notes", "bible?open=mine", "#C3DAFF"], ["Reading plans", "reading", "#FFE08A"]] : []), ["My journal", "journal", "#E4DBFF"], ["My story quests", "quests", "#B9F0D2"]] as const;
+  return (
+    <Sheet title={title} onClose={close} wide={kind === "notices"}>
+      {kind === "notices" ? <Noticeboard house={house} base={base} /> : kind === "calendar" ? <Calendar house={house} base={base} /> : kind === "desk" ? <><Desk house={house} base={base} /><button type="button" className={big} onClick={tablet}>Use my tablet</button></> : (
+        <ul className="grid grid-cols-2 gap-3">{shelf.map(([l, p, c]) => <li key={p}><button type="button" onClick={() => go(p)} className="flex min-h-28 w-full items-end rounded-[16px] border-2 border-l-[10px] border-ink p-3 text-left text-lg font-black leading-tight" style={{ background: c }}>{l}</button></li>)}</ul>
+      )}
+    </Sheet>
+  );
+}
+
+export function Overlay({ slug, kind: opened, sound, faith, home, go, close, done }: { slug: string; kind: OverlayKind; sound: Sound; faith: boolean; home: boolean; go: (path: string) => void; close: () => void; done: (k: "brush" | "kind") => void }) {
+  const [tablet, setTablet] = useState(false), kind = tablet ? "tablet" : opened;
+  if (kind === "desk" || kind === "notices" || kind === "calendar" || kind === "books") return <HouseSheet key={kind} kind={kind} slug={slug} go={go} close={close} tablet={() => setTablet(true)} />;
   if (kind === "draw") return <Sheet title="My drawing" onClose={close} wide><Draw /></Sheet>;
   if (kind === "breathe") return <Sheet title="Slow breathing" onClose={close}><Breathe talk={() => go("talk")} /></Sheet>;
   if (kind === "brush") return <Sheet title="Brush time" onClose={close}><Brush sound={sound} done={() => done("brush")} /></Sheet>;
@@ -114,7 +117,7 @@ export function Overlay({ kind, sound, faith, home, go, close, done }: { kind: O
     </Sheet>
   );
   if (kind === "tablet") {
-    const apps = [["Messages", "messages", "#2F5BFF"], ["My journal", "journal", "#8A4FFF"], ["Games", "games", "#FF5A3C"], ["Trophies", "trophies", "#F2B33D"], ["My cards", "collection", "#1E8F5A"], ["Events", "events", "#00A3C4"], ["My Champ", "my-champ", "#FF7AB6"], [faith ? "Verse" : "Quest", faith ? "verse" : "quest", "#5B3B8C"]].filter(([, p]) => !home || !["messages", "events"].includes(p!));
+    const apps = [["Messages", "messages", "#2F5BFF"], ["My journal", "journal", "#8A4FFF"], ["Games", "games", "#FF5A3C"], ["Trophies", "trophies", "#F2B33D"], ["My cards", "collection", "#1E8F5A"], ["Events", "events", "#00A3C4"], ["My Champ", "my-champ", "#FF7AB6"], ...(faith ? [["Bible", "bible", "#0E7C86"]] : []), [faith ? "Verse" : "Quest", faith ? "verse" : "quest", "#5B3B8C"]].filter(([, p]) => !home || !["messages", "events"].includes(p!));
     return (
       <Sheet title="My tablet" onClose={close} dark>
         <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">

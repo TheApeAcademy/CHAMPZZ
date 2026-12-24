@@ -12,3 +12,8 @@ export function daysUntil(iso: string): number {
 export function todayIn(tz: string): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 }
+
+/** "Sunday 27 December" from a plain date (YYYY-MM-DD). */
+export function longDate(date: string): string {
+  return new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(date));
+}

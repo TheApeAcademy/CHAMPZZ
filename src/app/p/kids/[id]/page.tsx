@@ -6,8 +6,10 @@ import { requireAdult } from "@/lib/auth/viewer";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ChampAvatar } from "@/features/kids/components/champ-avatar";
 import { parseAvatar } from "@/features/kids/avatar";
+import { longDate } from "@/lib/time";
 import { getWeekReport } from "@/features/parents/server/data";
 import { signedUploadUrls } from "@/lib/uploads";
+import { STATUS_STYLE, workStatus } from "@/features/classlife/status";
 import { setBuddyConsent } from "@/features/delight/server/actions";
 
 export const metadata = { title: "Progress" };
@@ -24,7 +26,7 @@ export default async function KidProgressPage({ params }: PageProps<"/p/kids/[id
     supabase.from("kids").select("avatar, username").eq("id", id).single(),
     supabase.from("kid_badges").select("earned_at, badges!inner(name)").eq("kid_id", id).order("earned_at", { ascending: false }),
     supabase.from("certificates").select("id, title, issued_at").eq("kid_id", id).order("issued_at", { ascending: false }),
-    supabase.from("submissions").select("id, submitted_at, grade, feedback, assignments!inner(title)").eq("kid_id", id).order("submitted_at", { ascending: false }).limit(10),
+    supabase.from("submissions").select("assignment_id, grade, feedback, graded_at, completed_at").eq("kid_id", id).order("submitted_at", { ascending: false }).limit(100),
     supabase.from("attendance").select("day, checked_in_at, checked_out_at").eq("kid_id", id).order("day", { ascending: false }).limit(10),
   ]);
   const [{ data: consent }, { data: chats }, { data: stuff }] = await Promise.all([
@@ -32,6 +34,11 @@ export default async function KidProgressPage({ params }: PageProps<"/p/kids/[id
     supabase.from("ai_messages").select("id, role, body, flagged, created_at").eq("kid_id", id).order("id", { ascending: false }).limit(20),
     supabase.from("kid_uploads").select("id, path, caption").eq("kid_id", id).eq("status", "approved").order("created_at", { ascending: false }).limit(12),
   ]);
+  const [{ data: set }, { data: read }] = await Promise.all([
+    supabase.from("kids").select("class_id, organization_id").eq("id", id).single().then(async ({ data: k }) => k ? supabase.from("assignments").select("id, title, due_date, status").eq("organization_id", k.organization_id).or(k.class_id ? `class_id.is.null,class_id.eq.${k.class_id}` : "class_id.is.null").in("status", ["published", "closed"]).order("created_at", { ascending: false }).limit(12) : { data: null }),
+    supabase.from("reading_progress").select("read_at, reading_plan_days!inner(id, reference, day, reading_plans!inner(title))").eq("kid_id", id).order("read_at", { ascending: false }).limit(8),
+  ]);
+  const handed = new Map((work ?? []).map((w) => [w.assignment_id, w]));
   const buddyYes = Boolean(consent?.granted_at && !consent.withdrawn_at);
   const stuffUrls = await signedUploadUrls((stuff ?? []).map((s) => s.path));
   const name = `${r.kid.first_name}${r.kid.last_initial ? ` ${r.kid.last_initial}.` : ""}`;
@@ -83,12 +90,27 @@ export default async function KidProgressPage({ params }: PageProps<"/p/kids/[id
         <Card>
           <h2 className="mb-2 text-lg font-extrabold">Class work</h2>
           <ul className="flex flex-col gap-2" data-testid="progress-work">
-            {(work ?? []).map((w) => (
-              <li key={w.id} className="text-sm"><strong>{w.assignments.title}</strong>: {w.grade !== null ? `${w.grade}/100` : "waiting for a mark"}{w.feedback ? `. "${w.feedback}"` : ""}</li>
-            ))}
-            {(work ?? []).length === 0 ? <li className="text-sm text-muted">Nothing handed in yet.</li> : null}
+            {(set ?? []).map((a) => {
+              const w = handed.get(a.id), step = workStatus(a, w);
+              return (
+                <li key={a.id} className="flex items-start justify-between gap-2 text-sm">
+                  <span><strong>{a.title}</strong>{w && w.grade !== null ? `: ${w.grade}/100` : a.due_date ? `, due ${longDate(a.due_date)}` : ""}{w?.feedback ? `. "${w.feedback}"` : ""}</span>
+                  <span className={`flex-none rounded-full px-2.5 py-0.5 text-xs font-extrabold text-ink ${STATUS_STYLE[step]}`}>{step === "New" ? "To do" : step}</span>
+                </li>
+              );
+            })}
+            {(set ?? []).length === 0 ? <li className="text-sm text-muted">No class work yet.</li> : null}
           </ul>
         </Card>
+        {(read ?? []).length ? (
+          <Card>
+            <h2 className="mb-1 text-lg font-extrabold">Bible reading</h2>
+            <p className="mb-2 text-sm text-muted">Their notes and highlights stay private to them.</p>
+            <ul className="flex flex-col gap-1 text-sm" data-testid="progress-reading">
+              {(read ?? []).map((x) => <li key={x.reading_plan_days.id}><strong>{x.reading_plan_days.reference}</strong> · {x.reading_plan_days.reading_plans.title}, day {x.reading_plan_days.day}</li>)}
+            </ul>
+          </Card>
+        ) : null}
         <Card>
           <h2 className="mb-2 text-lg font-extrabold">Recent visits</h2>
           <ul className="flex flex-col gap-1 text-sm" data-testid="progress-visits">

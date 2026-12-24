@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         <ul>
           <li>First name and surname initial, a made-up username and a picture PIN (stored hashed).</li>
           <li>Their club and class, attendance and check-in records, points, trophies, streaks and game scores.</li>
-          <li>What they create: journal entries, uploads (checked by a teacher before anyone else sees them), verse recordings, quiz answers and messages with their teacher.</li>
+          <li>What they create: journal entries and Bible notes and highlights (only the child can read these in the app), uploads (checked by a teacher before anyone else sees them), verse recordings, quiz answers and messages with their teacher.</li>
           <li>&quot;Talk to Someone&quot; reports, where a child tells a trusted adult they are worried. These are safeguarding records and are treated with extra care.</li>
           <li>Champ Buddy chats, only where the child&apos;s parent or guardian has turned Champ Buddy on.</li>
           <li>The consent their parent or guardian has given.</li>

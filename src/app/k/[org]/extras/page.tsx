@@ -12,7 +12,8 @@ const ART = "/art";
 // `club` rooms come with a church or club: kids at home see them locked.
 const ROOMS = [
   { title: "Road to Champ", path: "road", bg: "linear-gradient(155deg,#2A2F4A,#0B1026)", ink: "#F2B33D", img: "quiz" },
-  { title: "Reading plans", path: "reading", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "bible", faithOnly: true, club: true },
+  { title: "Bible", path: "bible", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "bible", faithOnly: true },
+  { title: "Reading plans", path: "reading", bg: "linear-gradient(155deg,#8FB0FF,#2F5BFF)", ink: "#fff", img: "book", faithOnly: true },
   { title: "Record-a-verse", path: "verse", bg: "linear-gradient(155deg,#FF8FB3,#B3263E)", ink: "#fff", img: "book", faithOnly: true, club: true },
   { title: "Champ Buddy", path: "buddy", bg: "linear-gradient(155deg,#7EE0B5,#1E8F5A)", ink: "#0B1026", img: "puppy", club: true },
   { title: "My Journal", path: "journal", bg: "linear-gradient(155deg,#FFB4A3,#FF5A3C)", ink: "#0B1026", img: "heart-tree" },

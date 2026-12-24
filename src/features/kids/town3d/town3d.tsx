@@ -5,8 +5,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AvatarConfig } from "@/features/kids/avatar";
 import type { Town, TownState } from "./world";
 import { DOORS, MY_DAY, placeLabel, type DayKey, type OverlayKind, type PlaceId } from "./life";
-import { Overlay, Sheet } from "./overlays";
+import { Sheet } from "@/components/ui/sheet";
+import { Overlay } from "./overlays";
 import type { Sound } from "./sound";
+import { getChoice, pickQuality, setChoice, type Choice } from "./quality";
 
 const OUTDOORS = [["gate", "The town gate"], ["square", "The fountain"], ["playground", "The playground"], ["pond", "The duck pond"], ["garden", "The garden"], ["pitch", "The football pitch"], ["campfire", "The campfire"]] as const;
 const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
@@ -18,6 +20,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
   const host = useRef<HTMLDivElement>(null), town = useRef<Town | null>(null), router = useRouter();
   const [s, setS] = useState<TownState>({ phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false });
   const [sheet, setSheet] = useState<"places" | "day" | "help" | null>(null), [overlay, setOverlay] = useState<{ kind: OverlayKind; sound: Sound } | null>(null), [toast, setToast] = useState<{ n: number; text: string } | null>(null);
+  const [quality, setQuality] = useState<Choice | null>(null), [run, setRun] = useState(0);
   const [muted, setMuted] = useState(false), [done, setDone] = useState<DayKey[]>([]);
   const base = `/k/${encodeURIComponent(slug)}`;
   const say = useCallback((text: string) => setToast((t) => ({ n: (t?.n ?? 0) + 1, text })), []);
@@ -31,14 +34,14 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
     let dead = false, quiet = false;
     try { quiet = localStorage.getItem("cz-town-muted") === "1"; const d = JSON.parse(localStorage.getItem("cz-town-day") ?? "null"); queueMicrotask(() => { if (dead) return; setMuted(quiet); if (d?.date === today()) setDone(d.done); if (!localStorage.getItem("cz-town-helped")) setSheet("help"); }); } catch { /* private mode */ }
     import("./world").then(({ Town }) => {
-      if (dead || !host.current) return;
-      town.current = new Town(host.current, { name: firstName, avatar, faith, points, level, muted: quiet, calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: setS, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff });
+      if (dead || !host.current) return; setQuality(getChoice());
+      town.current = new Town(host.current, { name: firstName, avatar, faith, points, level, muted: quiet, quality: pickQuality(), calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: setS, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff });
       if (process.env.NODE_ENV !== "production" || location.hostname === "localhost") (window as unknown as { __town?: Town }).__town = town.current;
     }).catch(() => { if (!dead) setS((q) => ({ ...q, phase: "failed" })); });
     return () => { dead = true; town.current?.dispose(); town.current = null; };
-    // The town is built once per visit; a changed Champ shows next time it opens.
+    // The town is built once per visit, and again when the pictures setting changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [run]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3600); return () => clearTimeout(t); }, [toast]);
   const closeHelp = () => { setSheet(null); try { localStorage.setItem("cz-town-helped", "1"); } catch { /* private mode */ } };
   const visit = (p: Parameters<Town["visit"]>[0]) => { setSheet(null); void town.current?.visit(p); };
@@ -94,6 +97,11 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
           </ul>
           <h3 className="text-lg font-black">Outside</h3>
           <ul className="flex flex-wrap gap-2">{OUTDOORS.map(([id, l]) => <li key={id}><button type="button" onClick={() => visit(id)} className="min-h-11 rounded-full border-2 border-ink bg-white px-4 text-[15px] font-extrabold active:bg-gold">{l}</button></li>)}</ul>
+          <h3 className="text-lg font-black">Pictures</h3>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Pictures">
+            {([["auto", "Choose for me"], ["low", "Smoothest"], ["medium", "Balanced"], ["high", "Prettiest"]] as const).map(([id, l]) => <button key={id} type="button" aria-pressed={quality === id} onClick={() => { setChoice(id); setSheet(null); setS((q) => ({ ...q, phase: "loading", progress: 0 })); setRun((n) => n + 1); }} className={`min-h-11 rounded-full border-2 border-ink px-4 text-[15px] font-extrabold active:bg-gold ${quality === id ? "bg-gold" : "bg-white"}`}>{l}</button>)}
+          </div>
+          <p className="text-sm font-bold text-muted">Is the town slow? Try Smoothest, or use the map.</p>
         </Sheet>
       ) : null}
       {sheet === "day" ? (
@@ -118,7 +126,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
           <button type="button" onClick={closeHelp} className="min-h-12 rounded-full border-[2.5px] border-ink bg-gold px-5 text-[17px] font-black shadow-[0_4px_0_var(--ink)]">Let me in</button>
         </Sheet>
       ) : null}
-      {overlay ? <Overlay {...overlay} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
+      {overlay ? <Overlay {...overlay} slug={slug} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
     </div>
   );
 }
