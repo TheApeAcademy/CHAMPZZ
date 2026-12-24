@@ -104,8 +104,14 @@ function HouseSheet({ kind, slug, go, close, tablet }: { kind: "desk" | "notices
   );
 }
 
-export function Overlay({ slug, kind: opened, sound, faith, home, go, close, done }: { slug: string; kind: OverlayKind; sound: Sound; faith: boolean; home: boolean; go: (path: string) => void; close: () => void; done: (k: "brush" | "kind") => void }) {
+export function Overlay({ slug, kind: opened, sound, faith, home, tour = false, go, close, done }: { slug: string; tour?: boolean; kind: OverlayKind; sound: Sound; faith: boolean; home: boolean; go: (path: string) => void; close: () => void; done: (k: "brush" | "kind") => void }) {
   const [tablet, setTablet] = useState(false), kind = tablet ? "tablet" : opened;
+  if (tour && (kind === "notices" || kind === "calendar" || kind === "books" || kind === "desk")) return (
+    <Sheet title={{ desk: "My desk", notices: "My noticeboard", calendar: "My calendar", books: "My bookshelf" }[kind]} onClose={close}>
+      <p className="text-[17px] font-bold">{{ desk: "Your Bible place, homework and notes wait for you here.", notices: "News from your teacher and your club goes up here.", calendar: "Club events and homework days show here.", books: "Your saved verses, reading plans and journal live here." }[kind]}</p>
+      <button type="button" className={big} onClick={() => go("house")}>Make it mine</button>
+    </Sheet>
+  );
   if (kind === "desk" || kind === "notices" || kind === "calendar" || kind === "books") return <HouseSheet key={kind} kind={kind} slug={slug} go={go} close={close} tablet={() => setTablet(true)} />;
   if (kind === "draw") return <Sheet title="My drawing" onClose={close} wide><Draw /></Sheet>;
   if (kind === "breathe") return <Sheet title="Slow breathing" onClose={close}><Breathe talk={() => go("talk")} /></Sheet>;

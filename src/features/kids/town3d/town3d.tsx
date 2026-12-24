@@ -16,19 +16,19 @@ const chip = "pointer-events-auto inline-flex min-h-11 items-center gap-2 whites
 const Icon = ({ d, size = 20 }: { d: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
 /** Champ Town in 3D: walk about as your own Champ. three.js and the town load only when this page opens. */
-export function Town3D({ slug, firstName, avatar, faith, home, points, level }: { slug: string; firstName: string; avatar: AvatarConfig; faith: boolean; home: boolean; points: number; level: string }) {
+export function Town3D({ slug, firstName, avatar, faith, home, points, level, tour = false }: { slug: string; firstName: string; avatar: AvatarConfig; faith: boolean; home: boolean; points: number; level: string; /** Public look-around with no account: rooms that need one offer to make it. */ tour?: boolean }) {
   const host = useRef<HTMLDivElement>(null), town = useRef<Town | null>(null), router = useRouter();
   const [s, setS] = useState<TownState>({ phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false });
   const [sheet, setSheet] = useState<"places" | "day" | "help" | null>(null), [overlay, setOverlay] = useState<{ kind: OverlayKind; sound: Sound } | null>(null), [toast, setToast] = useState<{ n: number; text: string } | null>(null);
   const [quality, setQuality] = useState<Choice | null>(null), [run, setRun] = useState(0);
   const [muted, setMuted] = useState(false), [done, setDone] = useState<DayKey[]>([]);
-  const base = `/k/${encodeURIComponent(slug)}`;
+  const base = `/k/${encodeURIComponent(slug)}`, [joining, setJoining] = useState(false);
   const say = useCallback((text: string) => setToast((t) => ({ n: (t?.n ?? 0) + 1, text })), []);
   const tickOff = useCallback((k: DayKey) => setDone((d) => {
     if (d.includes(k) || !MY_DAY.some((m) => m.key === k)) return d;
     const n = [...d, k]; try { localStorage.setItem("cz-town-day", JSON.stringify({ date: today(), done: n })); } catch { /* private mode */ } return n;
   }), []);
-  const go = useCallback((path: string) => router.push(`${base}/${path}`), [router, base]);
+  const go = useCallback((path: string) => { if (tour) { setOverlay(null); setJoining(true); } else router.push(`${base}/${path}`); }, [router, base, tour]);
 
   useEffect(() => {
     let dead = false, quiet = false;
@@ -63,8 +63,8 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
               </>
             ) : (
               <>
-                <p className="text-lg font-extrabold">The 3D town could not open on this device. Everything in it is on the map too.</p>
-                <Link href={`${base}/home`} className={chip}>Go to the map</Link>
+                <p className="text-lg font-extrabold">The 3D town could not open on this device. {tour ? "Try a newer phone, tablet or laptop." : "Everything in it is on the map too."}</p>
+                <Link href={tour ? "/" : `${base}/home`} className={chip}>{tour ? "Back to Champzz" : "Go to the map"}</Link>
               </>
             )}
           </div>
@@ -72,7 +72,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
       ) : null}
 
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]">
-        <Link href={`${base}/home`} className={chip} aria-label="Back to the map"><Icon d="M15 18l-6-6 6-6" /><span>Map</span></Link>
+        <Link href={tour ? "/" : `${base}/home`} className={chip} aria-label={tour ? "Back to Champzz" : "Back to the map"}><Icon d="M15 18l-6-6 6-6" /><span>{tour ? "Exit" : "Map"}</span></Link>
         <span className="flex-1" />
         <button type="button" className={chip} onClick={() => setSheet("places")} disabled={s.phase !== "ready"}><Icon d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" /><span className="max-[359px]:sr-only">Places</span></button>
         <button type="button" className={chip} onClick={() => setSheet("day")}><Icon d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /><span className="max-[359px]:sr-only">My day</span></button>
@@ -101,7 +101,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
           <div className="flex flex-wrap gap-2" role="group" aria-label="Pictures">
             {([["auto", "Choose for me"], ["low", "Smoothest"], ["medium", "Balanced"], ["high", "Prettiest"]] as const).map(([id, l]) => <button key={id} type="button" aria-pressed={quality === id} onClick={() => { setChoice(id); setSheet(null); setS((q) => ({ ...q, phase: "loading", progress: 0 })); setRun((n) => n + 1); }} className={`min-h-11 rounded-full border-2 border-ink px-4 text-[15px] font-extrabold active:bg-gold ${quality === id ? "bg-gold" : "bg-white"}`}>{l}</button>)}
           </div>
-          <p className="text-sm font-bold text-muted">Is the town slow? Try Smoothest, or use the map.</p>
+          <p className="text-sm font-bold text-muted">Is the town slow? Try Smoothest{tour ? "" : ", or use the map"}.</p>
         </Sheet>
       ) : null}
       {sheet === "day" ? (
@@ -117,7 +117,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
         </Sheet>
       ) : null}
       {sheet === "help" && s.phase === "ready" ? (
-        <Sheet title={`Welcome, ${firstName}`} onClose={closeHelp}>
+        <Sheet title={tour ? "Welcome to Champ Town" : `Welcome, ${firstName}`} onClose={closeHelp}>
           <ul className="flex flex-col gap-3 text-[17px] font-bold">
             <li>Tap anywhere to walk there. Tap a door to go in.</li>
             <li>Drag to look around.<span className="hidden [@media(pointer:fine)]:inline"> Arrow keys walk, space jumps, E uses things.</span></li>
@@ -126,7 +126,13 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level }: 
           <button type="button" onClick={closeHelp} className="min-h-12 rounded-full border-[2.5px] border-ink bg-gold px-5 text-[17px] font-black shadow-[0_4px_0_var(--ink)]">Let me in</button>
         </Sheet>
       ) : null}
-      {overlay ? <Overlay {...overlay} slug={slug} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
+      {joining ? (
+        <Sheet title="Make it yours" onClose={() => setJoining(false)}>
+          <p className="text-[17px] font-bold">You are looking around. This part opens when you have your own Champzz account, with your own Champ, house and trophies.</p>
+          <Link href="/start" className="inline-flex min-h-12 items-center justify-center rounded-full border-[2.5px] border-ink bg-gold px-5 text-[17px] font-black shadow-[0_4px_0_var(--ink)]">Create my account</Link>
+        </Sheet>
+      ) : null}
+      {overlay ? <Overlay {...overlay} tour={tour} slug={slug} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
     </div>
   );
 }
