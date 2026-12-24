@@ -1,23 +1,19 @@
-import { Art, MarketingPage, Section, SoonChip } from "@/components/marketing";
+import { Art, MarketingPage, Section } from "@/components/marketing";
 
 export const metadata = { title: "Safety", description: "How Champzz keeps children and their data safe." };
 
 const LIVE = [
   { t: "Every club is walled off", d: "Each club's data lives behind rules enforced inside the database. Our automated tests try, for every kind of user, to read and change another club's records on every table. Every attempt must fail before we ship." },
   { t: "Nothing about a child is public", d: "No page that a stranger can open shows a child's name, photo, profile or scores. A club's public Clubhouse page shows the club, never its kids." },
-  { t: "A forwarded code is not enough", d: "Joining needs a signed-in parent with a verified email, and each parent can add a limited number of kids. A sudden rush of sign-ups pauses joining by itself and tells the club leader." },
-  { t: "Picture PINs that lock", d: "Kids sign in with 4 pictures. Five wrong tries locks the account for 15 minutes, longer each time, until a teacher resets it. Usernames are made up, never the child's real name." },
-  { t: "Consent on record", d: "A parent or guardian gives consent for every child, and we keep a dated record of it, including optional choices like photos." },
-  { t: "Collect the minimum", d: "A first name and a surname initial. No child email, phone number or full birthday." },
+  { t: "A forwarded code is not enough", d: "A child who uses a club's code themselves waits until a leader who knows them lets them in. Parents can only add a few children each, and a sudden rush of sign-ups pauses joining by itself." },
+  { t: "Picture PINs that lock", d: "Kids sign in with 4 pictures. Five wrong tries locks the account for 15 minutes, longer each time, until it is reset by a teacher, a grown-up on the account or the child's own get-back-in code. Usernames are made up, never the child's real name." },
+  { t: "Under 13s on their own share less", d: "A child can make an account with just their age and 4 pictures. If they are under 13, writing, recording and uploading stay closed until a parent, guardian or club says yes, and we keep a dated record of that yes." },
+  { t: "Collect the minimum", d: "Children who sign up themselves give us no name at all, and we keep an age group, not an age. Clubs and parents add a first name and a surname initial. No child email, phone number or birthday." },
   { t: "Everything sensitive is logged", d: "PIN resets, approvals, suspensions and code changes go into an audit log that nobody can edit." },
-  { t: "Your data stays yours", d: "Nothing is deleted behind your back. Kids' personal data is removed after a year of inactivity, with notices first." },
-];
-
-const SOON = [
+  { t: "Delete means delete", d: "Children, parents and club leaders can each delete an account themselves, and the data goes straight away. Accounts children made on their own are cleared after a year without a visit. Safeguarding records stay with the club." },
   { t: "Talk to Someone", d: "A child can tell a trusted adult something is wrong. If they choose to stay anonymous, the database hides who they are even from the adults reading it, and serious messages escalate to the club's safeguarding lead." },
   { t: "No hidden one-to-one channels", d: "Messages between adults and children are visible to the club's leaders, by default." },
-  { t: "Photo checks", d: "A child's new profile picture waits for a teacher to approve it before anyone else sees it." },
-  { t: "Text screening", d: "Profile text is checked for phone numbers, emails, social media handles and abusive words before it is saved." },
+  { t: "Pictures are checked", d: "Anything a child uploads waits for a teacher to look at it before their family sees it." },
 ];
 
 export default function SafetyPage() {
@@ -36,13 +32,8 @@ export default function SafetyPage() {
           {LIVE.map((x) => <div key={x.t} className="rounded-[20px] border border-line bg-surface p-5"><p className="font-extrabold">{x.t}</p><p className="mt-1 text-muted">{x.d}</p></div>)}
         </div>
       </Section>
-      <Section eyebrow="Arriving with the next releases" title="More safeguarding on the way" tone="white">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {SOON.map((x) => <div key={x.t} className="rounded-[20px] border border-line bg-cream p-5"><p className="font-extrabold">{x.t}<SoonChip /></p><p className="mt-1 text-muted">{x.d}</p></div>)}
-        </div>
-      </Section>
       <Section eyebrow="Privacy law" title="Designed for the rules that protect children" tone="cream">
-        <p className="max-w-3xl text-muted">Champzz is designed around Nigeria&apos;s Data Protection Act and built to be ready for the UK and EU GDPR and the US COPPA rules: consent records, minimum data, data export, and deletion. This describes how the product is designed; it is not a legal certification.</p>
+        <p className="max-w-3xl text-muted">Champzz is designed around Nigeria&apos;s Data Protection Act and built to be ready for the UK and EU GDPR and the US COPPA rules: minimum data, consent records, data export and deletion. This describes how the product is designed; it is not a legal certification.</p>
       </Section>
     </MarketingPage>
   );

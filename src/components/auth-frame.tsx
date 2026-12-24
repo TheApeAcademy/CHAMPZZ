@@ -6,7 +6,7 @@ import { Logo } from "@/components/ui/logo";
 /** The coloured art panel for each Accounts screen (design: Accounts). */
 export const AUTH_ART = {
   login: { bg: "#2F5BFF", chip: "Welcome back", title: "Good to see you.", img: "/landing/leader.webp", h: "74%", verse: "Feed my lambs.", ref: "John 21:15" },
-  signup: { bg: "#FF5A3C", chip: "Free to start", title: "Bring the whole team.", img: "/landing/teacher.webp", h: "62%", verse: "Let the little children come to me.", ref: "Matthew 19:14" },
+  signup: { bg: "#FF5A3C", chip: "Free to start", title: "Bring the whole team.", img: "/landing/teacher-wave.webp", h: "62%", verse: "Let the little children come to me.", ref: "Matthew 19:14" },
   forgot: { bg: "#0B1026", chip: "No stress", title: "It happens to everyone.", img: null, h: "0", verse: "His mercies are new every morning.", ref: "Lamentations 3:23" },
   reset: { bg: "#2F5BFF", chip: "Fresh start", title: "New password, same you.", img: null, h: "0", verse: "Behold, I make all things new.", ref: "Revelation 21:5" },
   onboarding: { bg: "#1E8F5A", chip: "Your club", title: "Your club, your colours.", img: "/landing/ellie-paint.webp", h: "46%", verse: "Unless the Lord builds the house, they labour in vain.", ref: "Psalm 127:1" },
@@ -35,7 +35,7 @@ export function AuthFrame({ art, children, right }: { art: AuthArtKey; children:
         <aside aria-hidden="true" className="relative flex min-h-[210px] min-w-0 md:h-[clamp(300px,44vw,640px)] flex-[1_1_380px] flex-col justify-start gap-4 self-start overflow-hidden rounded-[clamp(28px,4vw,40px)] border-4 border-ink p-[clamp(20px,3vw,36px)] shadow-[0_10px_0_var(--ink)]" style={{ background: a.bg }}>
           <div className="cz-dots absolute inset-0" />
           <span className="relative z-[2] self-start rounded-full bg-ink px-3.5 py-1.5 text-[13px] font-black uppercase tracking-[.1em] text-cream">{a.chip}</span>
-          <h2 className="cz-rise relative z-[2] m-0 max-w-[9ch] font-display text-[clamp(38px,11vw,112px)] md:text-[clamp(52px,7.4vw,112px)] font-black uppercase leading-[.86] text-cream [font-stretch:62%] [font-variation-settings:'wdth'_62] [text-shadow:2px_2px_0_#EADFC9,4px_4px_0_#D6C7AA,6px_6px_0_#BBAA88,9px_9px_0_#0B1026]">
+          <h2 className="cz-rise relative z-[2] m-0 max-w-[11ch] font-display text-[clamp(38px,11vw,112px)] md:text-[clamp(52px,7.4vw,112px)] font-black uppercase leading-[.86] text-cream [font-stretch:62%] [font-variation-settings:'wdth'_62] [text-shadow:2px_2px_0_#EADFC9,4px_4px_0_#D6C7AA,6px_6px_0_#BBAA88,9px_9px_0_#0B1026]">
             {a.title}
           </h2>
           {a.img ? (

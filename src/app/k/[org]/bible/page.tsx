@@ -22,11 +22,12 @@ export default async function BiblePage({ params, searchParams }: PageProps<"/k/
     </KidShell>
   );
   const supabase = await supabaseServer(), dayId = z.uuid().safeParse(q.day);
-  const [{ data: marks }, { data: place }, { data: day }, { data: done }] = await Promise.all([
+  const [{ data: marks }, { data: place }, { data: day }, { data: done }, { data: acct }] = await Promise.all([
     supabase.from("bible_marks").select("book, chapter, verse, color, saved, note").eq("kid_id", k.kidId).limit(1000),
     supabase.from("bible_places").select("book, chapter").eq("kid_id", k.kidId).maybeSingle(),
     dayId.success ? supabase.from("reading_plan_days").select("id, day, reference, summary, reading_plans!inner(title)").eq("id", dayId.data).maybeSingle() : { data: null },
     dayId.success ? supabase.from("reading_progress").select("day_id").eq("kid_id", k.kidId).eq("day_id", dayId.data).maybeSingle() : { data: null },
+    supabase.rpc("my_account"),
   ]);
   const asked = typeof q.ref === "string" ? parseRef(q.ref) : null;
   const start: Ref = (day ? parseRef(day.reference) : null) ?? asked ?? (place ? { book: place.book - 1, chapter: place.chapter } : { book: BOOKS.findIndex((b) => b.code === "MRK"), chapter: 1 });
@@ -37,7 +38,7 @@ export default async function BiblePage({ params, searchParams }: PageProps<"/k/
         <Link href={`/k/${org}/reading`} className="inline-flex min-h-11 items-center font-extrabold underline">Reading plans</Link>
       </div>
       {day ? <p className="-mt-2 font-bold"><span className="text-muted">{day.reading_plans.title}, day {day.day}.</span> {day.summary}</p> : null}
-      <BibleReader key={day?.id ?? "free"} slug={org} start={start} marks={(marks ?? []) as Mark[]} mine={q.open === "mine"}>
+      <BibleReader key={day?.id ?? "free"} slug={org} start={start} marks={(marks ?? []) as Mark[]} mine={q.open === "mine"} canNote={!acct?.[0]?.needs_grown_up}>
         {day ? (done ? <p className="rounded-[20px] bg-[#D9F5E6] p-4 text-lg font-black" data-testid="reading-done">You finished this reading. <Link className="underline" href={`/k/${org}/reading`}>Back to my plan</Link></p> : (
           <form action={markReadingDay.bind(null, org, day.id)} className="flex flex-col gap-2 rounded-[20px] bg-surface p-4">
             <p className="font-extrabold">Read {day.reference}? Well done.</p>

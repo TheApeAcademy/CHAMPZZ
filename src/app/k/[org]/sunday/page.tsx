@@ -15,7 +15,6 @@ const TABS = [
   { label: "Sundays", path: "sunday", icon: "M4 5h16v15H4zM4 10h16M9 3v4M15 3v4" },
   { label: "Faith Quest", path: "quest", icon: "M6 3h12v18l-6-4-6 4z" },
   { label: "Reading Plan", path: "reading", icon: "M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2zM20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z" },
-  { label: "Champ Buddy", path: "buddy", icon: "M4 6h16v10H8l-4 4zM9 11h.01M15 11h.01" },
 ];
 
 /** Sunday School hub (design): every Sunday's lesson by month, plus the other faith rooms. */
@@ -40,7 +39,7 @@ export default async function SundaySchoolPage({ params, searchParams }: PagePro
   const picked = typeof m === "string" && byMonth.has(m) ? m : byMonth.has(current) ? current : months.findLast((x) => x <= current) ?? months[0];
   const shown = picked ? byMonth.get(picked)! : [];
   const thisWeek = [...all].reverse().find((l) => l.lesson_date! <= today && l.memory_verse) ?? all.find((l) => l.memory_verse);
-  const tabs = k.home ? TABS.filter((t) => t.path !== "buddy") : TABS;
+  
 
   return (
     <KidShell slug={org} clubName={k.org.name} active="other" little={k.little}>
@@ -51,7 +50,7 @@ export default async function SundaySchoolPage({ params, searchParams }: PagePro
         <p className="relative mt-3 max-w-[22ch] text-[17px] font-extrabold leading-snug min-[420px]:max-w-[28ch]">
           A new Bible story every week. Sundays open as we reach them, so you and your class learn together.
         </p>
-        <Image src="/landing/teacher.webp" alt="" width={220} height={330} className="cz-bob pointer-events-none absolute bottom-0 right-[-4%] h-[52%] w-auto object-contain drop-shadow-[0_16px_24px_rgba(11,16,38,.3)]" />
+        <Image src="/landing/teacher-wave.webp" alt="" width={220} height={330} className="cz-bob pointer-events-none absolute bottom-0 right-[-4%] h-[52%] w-auto object-contain drop-shadow-[0_16px_24px_rgba(11,16,38,.3)]" />
         {thisWeek?.memory_verse ? (
           <div className="relative mt-5 max-w-[min(26ch,64%)] -rotate-1 rounded-[18px] bg-ink px-4 py-3 text-cream">
             <span className="text-[11px] font-black uppercase tracking-[.14em] text-gold">This week</span>
@@ -61,7 +60,7 @@ export default async function SundaySchoolPage({ params, searchParams }: PagePro
       </section>
 
       <nav aria-label="Sunday School" className="grid grid-cols-2 gap-2 rounded-[24px] border-[2.5px] border-ink bg-[#F3EADA] p-2">
-        {tabs.map((t) => {
+        {TABS.map((t) => {
           const on = t.path === "sunday";
           return (
             <Link key={t.path} href={`/k/${org}/${t.path}`} aria-current={on ? "page" : undefined}

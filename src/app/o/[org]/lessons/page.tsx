@@ -28,7 +28,7 @@ export default async function LessonsPage({ params }: PageProps<"/o/[org]/lesson
         <ActionForm action={createLesson.bind(null, slug)} className="flex flex-col gap-3">
           <Field label="Title" name="title" required maxLength={120} />
           <label className="flex flex-col gap-1.5 text-sm font-bold">What kids will read
-            <textarea name="body" maxLength={10000} rows={5} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+            <textarea name="body" maxLength={10000} rows={5} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
           </label>
           {o?.faith_mode ? <Field label="Memory verse (optional)" name="memoryVerse" maxLength={400} /> : null}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

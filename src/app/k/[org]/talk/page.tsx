@@ -24,7 +24,7 @@ export default async function KidTalkPage({ params }: PageProps<"/k/[org]/talk">
       </section>
       <ActionForm action={kidSendConcern.bind(null, org)} className="flex flex-col gap-3 rounded-[24px] bg-surface p-5">
         <label className="flex flex-col gap-1.5 font-extrabold">What would you like to tell us?
-          <textarea name="body" required maxLength={2000} rows={5} className="rounded-[14px] border border-line bg-cream p-3 text-base font-normal" />
+          <textarea name="body" required maxLength={2000} rows={5} className="rounded-[16px] border-2 border-ink bg-cream p-3 text-base font-normal" />
         </label>
         <label className="flex items-start gap-2 text-sm font-bold">
           <input type="checkbox" name="anonymous" className="mt-0.5 h-6 w-6" />
@@ -46,7 +46,7 @@ export default async function KidTalkPage({ params }: PageProps<"/k/[org]/talk">
             {replies.some((r) => r.from_staff) ? (
               <ActionForm action={replyConcern.bind(null, path, c.id)} className="flex flex-col gap-2">
                 <label className="flex flex-col gap-1 text-sm font-bold">Write back
-                  <textarea name="body" required maxLength={2000} rows={2} className="rounded-[12px] border border-line bg-cream p-2 text-base font-normal" />
+                  <textarea name="body" required maxLength={2000} rows={2} className="rounded-[16px] border-2 border-ink bg-cream p-2 text-base font-normal" />
                 </label>
                 <Submit variant="outline">Send</Submit>
               </ActionForm>

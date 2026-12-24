@@ -25,7 +25,7 @@ test("forgot password: email link, new password, old one stops working", async (
   await page.goto("/login");
   await page.getByRole("link", { name: "Forgot your password?" }).click();
   await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText("a reset link is on its way")).toBeVisible();
 
@@ -54,7 +54,7 @@ test("forgot password: email link, new password, old one stops working", async (
 
 test("forgot password never reveals whether an account exists", async ({ page }) => {
   await page.goto("/forgot-password");
-  await page.getByLabel("Email").fill("nobody-here@test.champzz.local");
+  await page.getByLabel("Email", { exact: true }).fill("nobody-here@test.champzz.local");
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText("If that email has a Champzz account, a reset link is on its way")).toBeVisible();
 });

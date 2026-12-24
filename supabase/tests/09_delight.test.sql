@@ -1,4 +1,4 @@
--- Faith Quest, the private journal, My Stuff moderation, the collection, Champ Buddy.
+-- Faith Quest, the private journal, My Stuff moderation and the collection.
 begin;
 -- These tests cover the paid path; Champzz runs free by default (see 20261214000100).
 update app.settings set payments_enabled = true;
@@ -111,44 +111,6 @@ select tests.reset();
 select tests.act_as(tests.id('u_ada'));
 select is((select count(*)::int from public.collectibles), 13, 'thirteen collectibles');
 select tests.reset();
-
--- ---------- Champ Buddy ----------
-select tests.act_as(tests.id('u_ada'));
-select is(public.ai_status() ->> 'plan', 'false', 'not on the Starter plan');
-select is(public.ai_status() ->> 'club', 'false', 'off by default for the club');
-select is(public.ai_status() ->> 'consent', 'false', 'no consent yet');
-select tests.reset();
-select tests.act_as(tests.id('teacher'));
-select throws_ok($$select public.set_ai_consent(tests.id('ada'), true)$$, 'P0001', 'not_allowed', 'only a parent can give consent');
-select tests.reset();
-select tests.act_as(tests.id('parent2'));
-select throws_ok($$select public.set_ai_consent(tests.id('ada'), true)$$, 'P0001', 'not_allowed', 'and only this child''s parent');
-select tests.reset();
-select tests.act_as(tests.id('parent'));
-select lives_ok($$select public.set_ai_consent(tests.id('ada'), true)$$, 'the parent says yes');
-select tests.reset();
-select tests.act_as(tests.id('u_ada'));
-select is(public.ai_status() ->> 'consent', 'true', 'consent recorded');
-select tests.reset();
-select tests.act_as(tests.id('parent'));
-select lives_ok($$select public.set_ai_consent(tests.id('ada'), false)$$, 'the parent can change their mind');
-select tests.reset();
-select tests.act_as(tests.id('u_ada'));
-select is(public.ai_status() ->> 'consent', 'false', 'consent withdrawn');
-select throws_ok($$select public.svc_log_ai(tests.id('ada'), 'hi', 'hello', false)$$, '42501', null, 'kids cannot write Buddy logs');
-select tests.reset();
-select public.svc_log_ai(tests.id('ada'), 'I feel unsafe', 'Please talk to a trusted adult', true);
-select ok(exists (select 1 from public.notifications where recipient_id = tests.id('admin') and kind = 'ai_flag' and severity = 'urgent'), 'a flagged chat alerts the club');
-select tests.act_as(tests.id('parent'));
-select is((select count(*)::int from public.ai_messages), 2, 'parents can read their child''s Buddy history');
-select tests.reset();
-select tests.act_as(tests.id('teacher_b'));
-select is((select count(*)::int from public.ai_messages), 0, 'another club cannot');
-select tests.reset();
-select tests.act_as(tests.id('admin'));
-select lives_ok($$update public.organizations set ai_enabled = true where id = tests.id('a')$$, 'the Org Admin can switch Buddy on');
-select tests.reset();
-select is((select ai_enabled from public.organizations where id = tests.id('a')), true, 'switched on');
 
 -- ---------- hardening ----------
 select tests.act_as(tests.id('teacher'));

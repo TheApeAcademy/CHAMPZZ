@@ -5,7 +5,7 @@ import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { requireAdult, requireOrgRole } from "@/lib/auth/viewer";
 import { friendlyError } from "@/lib/errors";
-import { pinSchema, slugSchema } from "@/lib/validation";
+import { pinSchema, POLICY_VERSION, slugSchema } from "@/lib/validation";
 import type { ActionState } from "@/components/ui/action-form";
 
 const createOrgSchema = z.object({
@@ -90,6 +90,24 @@ export async function confirmKid(slug: string, kidId: string): Promise<ActionSta
 
 export async function approveKid(slug: string, kidId: string): Promise<ActionState> {
   return kidRpc(slug, "approve_kid", kidId);
+}
+
+const admitSchema = z.object({
+  firstName: z.string().trim().min(1, "Enter their first name.").max(40).regex(/^[\p{L}' -]+$/u, "Use letters only."),
+  lastInitial: z.string().trim().max(1).regex(/^[A-Za-z]?$/, "Just the first letter of the surname.").default(""),
+  consent: z.literal("on", { error: "Tick the box once their parent or guardian has said yes." }),
+});
+
+/** Lets in a child who used the club's code to make their own account. */
+export async function admitKid(slug: string, kidId: string, _prev: ActionState, data: FormData): Promise<ActionState> {
+  await requireOrgRole(slug, ["org_admin", "teacher"]);
+  const p = admitSchema.safeParse(Object.fromEntries(data));
+  if (!uuid.safeParse(kidId).success || !p.success) return { error: p.error?.issues[0]?.message ?? "Please try again." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("admit_kid", { p_kid: kidId, p_first_name: p.data.firstName, p_last_initial: p.data.lastInitial, p_policy_version: POLICY_VERSION });
+  if (error) return { error: friendlyError(error) };
+  revalidatePath(`/o/${slug}`);
+  return { ok: "They're in." };
 }
 
 export async function resetKidPin(slug: string, kidId: string, _prev: ActionState, data: FormData): Promise<ActionState> {

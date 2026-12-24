@@ -18,6 +18,12 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
 end $$;
+-- the same person, now signed in with their second step
+create function tests.two_step() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', (current_setting('request.jwt.claims')::jsonb || '{"aal": "aal2"}')::text, true);
+end $$;
+
 create function tests.reset() returns void language plpgsql as $$
 begin execute 'reset role'; perform set_config('request.jwt.claims', '', true); end $$;
 create table tests.v (k text primary key, id uuid, s text);
@@ -53,7 +59,7 @@ select tests.act_as(tests.id('owner'));
 select throws_ok($$select public.mark_as_paid(tests.id('org'), (select id from public.plans where code = 'starter'), 'month', now() + interval '30 days', 'cash', 2000000, 'NGN')$$,
   'P0001', 'not_allowed', 'Org Admin cannot mark their own org paid');
 select tests.reset();
-select tests.act_as(tests.id('platform'));
+select tests.act_as(tests.id('platform')); select tests.two_step();
 select lives_ok($$select public.mark_as_paid(tests.id('org'), (select id from public.plans where code = 'starter'), 'month', now() + interval '30 days', 'bank_transfer', 2000000, 'NGN', 'Transfer seen')$$,
   'Super Admin marks the org paid');
 select tests.reset();
@@ -137,12 +143,12 @@ select lives_ok($$select app.apply_payment(tests.id('org'), (select id from publ
 select is((select status::text from public.organizations where id = tests.id('org')), 'active', 'read_only org is active again after paying');
 
 -- 9. suspension (Super Admin only) and back
-select tests.act_as(tests.id('platform'));
+select tests.act_as(tests.id('platform')); select tests.two_step();
 select lives_ok($$select public.suspend_organization(tests.id('org'), 'test')$$, 'Super Admin suspends');
 select tests.reset();
 select is((select status::text from public.organizations where id = tests.id('org')), 'suspended', 'org is suspended');
 select is((select result from app.kid_verify_pin('sunrise-kids', (select s from tests.v where k = 'ada'), '5-6-7-8', '9.9.9.5')), 'invalid', 'kids cannot sign in to a suspended org');
-select tests.act_as(tests.id('platform'));
+select tests.act_as(tests.id('platform')); select tests.two_step();
 select lives_ok($$select public.unsuspend_organization(tests.id('org'))$$, 'Super Admin lifts it');
 select tests.reset();
 select is((select status::text from public.organizations where id = tests.id('org')), 'active', 'org returns to its previous status');

@@ -30,7 +30,7 @@ export default async function ArenaContentPage({ params }: PageProps<"/o/[org]/a
           <Field label="Title" name="title" required maxLength={80} placeholder="This week's verse" />
           <Field label="Answer (Who Am I? only)" name="answer" maxLength={40} />
           <label className="flex flex-col gap-1.5 text-sm font-bold sm:col-span-2">Content
-            <textarea name="content" required rows={4} maxLength={600} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal"
+            <textarea name="content" required rows={4} maxLength={600} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal"
               placeholder="Scramble: the sentence. Who Am I?: one clue per line. Word Search: words separated by commas." />
           </label>
           <div className="sm:col-span-2"><Submit>Add</Submit></div>

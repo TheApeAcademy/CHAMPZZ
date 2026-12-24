@@ -51,7 +51,7 @@ export default async function ConcernPage({ params }: PageProps<"/o/[org]/talk/[
         </ul>
         <ActionForm action={replyConcern.bind(null, path, id)} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1.5 text-sm font-bold">Reply to the child
-            <textarea name="body" required maxLength={2000} rows={3} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+            <textarea name="body" required maxLength={2000} rows={3} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
           </label>
           <div><Submit>Send reply</Submit></div>
         </ActionForm>
@@ -76,7 +76,7 @@ export default async function ConcernPage({ params }: PageProps<"/o/[org]/talk/[
           </ul>
           <ActionForm action={addConcernNote.bind(null, slug, id)} className="flex flex-col gap-3">
             <label className="flex flex-col gap-1.5 text-sm font-bold">Add a note (never shown to the child)
-              <textarea name="body" required maxLength={2000} rows={2} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+              <textarea name="body" required maxLength={2000} rows={2} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
             </label>
             <div><Submit variant="outline">Save note</Submit></div>
           </ActionForm>

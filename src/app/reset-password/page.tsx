@@ -27,7 +27,7 @@ export default async function ResetPasswordPage() {
   }
   return (
     <AuthFrame art="reset">
-      <AuthTitle title="Choose a new password" lead="At least 10 characters. A short sentence is easy to remember." />
+      <AuthTitle title="Choose a new password" lead="At least 8 characters. A short sentence is easy to remember." />
       <ActionForm action={setNewPassword} className="flex flex-col gap-[18px]">
         <PasswordField label="New password" name="password" autoComplete="new-password" minLength={8} required meter />
         <PasswordField label="Type it again" name="confirm" autoComplete="new-password" required />

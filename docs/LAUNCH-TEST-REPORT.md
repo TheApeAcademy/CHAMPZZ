@@ -1,5 +1,7 @@
 # Champzz launch readiness: full test report
 
+> Champ Buddy was removed in December 2026. Its lines below are history.
+
 Date: 2026-11-26. Tested using a full local copy of the app: the real database schema, real sign-in, and file storage.
 
 ## Verdict

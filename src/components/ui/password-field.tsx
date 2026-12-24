@@ -10,7 +10,7 @@ export function PasswordField({ label, aside, meter = false, hint, ...input }: {
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const [len, setLen] = useState(0);
-  const strength = len === 0 ? null : len < 10 ? { w: "30%", c: "#FF5A3C", t: `${10 - len} more to go` } : len < 14 ? { w: "70%", c: "#F2B33D", t: "Good" } : { w: "100%", c: "#1E8F5A", t: "Strong" };
+  const strength = len === 0 ? null : len < 8 ? { w: "30%", c: "#FF5A3C", t: `${8 - len} more to go` } : len < 14 ? { w: "70%", c: "#F2B33D", t: "Good" } : { w: "100%", c: "#1E8F5A", t: "Strong" };
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -37,7 +37,7 @@ export function PasswordField({ label, aside, meter = false, hint, ...input }: {
           <span className="h-2 flex-1 overflow-hidden rounded-full bg-[#EADFC9]">
             <span className="block h-full rounded-full transition-[width] duration-300" style={{ width: strength?.w ?? "0%", background: strength?.c }} />
           </span>
-          <span className="min-w-[9ch] text-right">{strength?.t ?? "10+ characters"}</span>
+          <span className="min-w-[12ch] text-right">{strength?.t ?? "8+ characters"}</span>
         </span>
       ) : null}
       {hint ? <span className="text-sm font-semibold text-muted">{hint}</span> : null}

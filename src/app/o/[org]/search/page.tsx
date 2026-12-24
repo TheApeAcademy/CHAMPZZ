@@ -37,7 +37,7 @@ export default async function SearchPage({ params, searchParams }: PageProps<"/o
       <form role="search" className="flex gap-2">
         <label className="sr-only" htmlFor="q">Search kids, lessons, class work and events</label>
         <input id="q" name="q" defaultValue={q} placeholder="Search kids, lessons, class work, events" maxLength={40}
-          className="min-h-11 flex-1 rounded-[12px] border border-line bg-surface px-3" />
+          className="min-h-11 flex-1 rounded-[16px] border-2 border-ink bg-surface px-3" />
         <button type="submit" className="min-h-11 rounded-full bg-brand px-5 font-extrabold text-white">Search</button>
       </form>
       {q.length >= 2 ? (

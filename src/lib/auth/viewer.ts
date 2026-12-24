@@ -18,6 +18,8 @@ export type Viewer =
       emailConfirmed: boolean;
       fullName: string;
       isPlatformAdmin: boolean;
+      /** none: not set up. needed: set up, but this sign-in has not done it yet. done: passed. */
+      twoStep: "none" | "needed" | "done";
       memberships: { role: OrgRole; org: OrgSummary }[];
     }
   | {
@@ -57,6 +59,9 @@ export const getViewer = cache(async (): Promise<Viewer> => {
     };
   }
 
+  const enrolled = (user.factors ?? []).some((f) => f.status === "verified");
+  const { data: level } = enrolled ? await supabase.auth.mfa.getAuthenticatorAssuranceLevel() : { data: null };
+
   const [{ data: profile }, { data: admin }, { data: memberships, error: membershipsErr }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle(),
@@ -76,6 +81,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
     emailConfirmed: Boolean(user.email_confirmed_at),
     fullName: profile?.full_name ?? "",
     isPlatformAdmin: Boolean(admin),
+    twoStep: !enrolled ? "none" : level?.currentLevel === "aal2" ? "done" : "needed",
     memberships: (memberships ?? []).map((m) => ({
       role: m.role,
       org: { id: m.organizations.id, slug: m.organizations.slug, name: m.organizations.name, status: m.organizations.status },
@@ -86,12 +92,15 @@ export const getViewer = cache(async (): Promise<Viewer> => {
 export async function requireAdult(next?: string) {
   const viewer = await getViewer();
   if (viewer.kind !== "adult") redirect(`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+  if (viewer.twoStep === "needed") redirect(`/two-step${next ? `?next=${encodeURIComponent(next)}` : ""}`);
   return viewer;
 }
 
 export async function requirePlatformAdmin() {
   const viewer = await requireAdult("/console");
   if (!viewer.isPlatformAdmin) notFound();
+  // The database refuses platform powers without it, so ask for it here first.
+  if (viewer.twoStep === "none") redirect("/account?setup=two-step");
   return viewer;
 }
 

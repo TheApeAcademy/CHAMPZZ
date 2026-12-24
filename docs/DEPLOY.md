@@ -13,16 +13,25 @@
 ## Vercel
 
 - Project `champzz` (`prj_k2VijS5DpBEZ2A8ky5x6c1k1EEDs`) in team "TheApeAcademy's projects", linked to GitHub `TheApeAcademy/CHAMPZZ`, functions in `dub1` (Dublin, next to the database), Node 22.
-- Address: `https://champzz.vercel.app`. Vercel deploys the `main` branch to production, so every push to `main` deploys to that address.
+- Address: `https://champzz.vercel.app`. Vercel builds the live site from the `production` branch, never from `main` (`vercel.json`). Only the `release` job in `.github/workflows/ci.yml` moves `production`, and only to a `main` commit whose tests all passed.
 - Vercel Authentication protects every non-custom-domain address, so only signed-in team members can open it for now.
 - Set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OFFLINE_BANK_NAME`, `OFFLINE_ACCOUNT_NUMBER`, `OFFLINE_ACCOUNT_NAME`, `ENABLE_TEST_HOOKS=0`.
 - Derived automatically until a domain exists: `APP_URL` (the deployment address). `KID_EMAIL_DOMAIN` falls back to the fixed value `kids.champzz.vercel.app`: keep it when a domain is added, because username sign-ins are keyed on it. `KID_AUTH_SECRET` is derived from `SUPABASE_SECRET_KEY` when unset.
 
-## Still to do (Banks)
+## Before the next release
 
-1. Vercel > champzz > Settings > Environment Variables: add `SUPABASE_SECRET_KEY` (type Sensitive, Production and Preview), copied from Supabase > champzz > Project Settings > API keys > secret key. Then redeploy. Until then every page errors on purpose: the app refuses to start without it.
-2. Supabase > champzz > Authentication > URL Configuration: Site URL `https://champzz.vercel.app`, add redirect URL `https://champzz.vercel.app/auth/callback`.
-3. Sign up on the live app, then send the email so it can be made Super Admin.
-4. Champ Buddy (AI helper): add `GEMINI_API_KEY` (free key from aistudio.google.com) to the Vercel project when you want it live. Until then the kid page says it is not set up yet. Do not set `CHAMPZZ_GEMINI_BASE_URL` in production (local tests only).
-5. Flutterwave keys later (`FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH`). Until then: bank transfer plus Mark as paid.
-5. Before real families use it: buy the domain, attach it in Vercel, and turn on email confirmation with a proper sender.
+1. **Production branch.** Vercel > champzz > Settings > Environments > Production > Branch Tracking: `production`. Until this is done nothing new goes live.
+2. **Database.** The live project is paused. Restore it, then apply every migration in `supabase/migrations/` that it does not have yet, before the new code goes live. `open_doors` (20261224000200) deletes the old AI helper tables and what is in them.
+3. **Two-step sign-in.** Supabase > Authentication > Multi-factor: turn on TOTP (enrol and verify). Champzz admins cannot open the console until they set it up under Account.
+4. **Leaked passwords.** Checked by the app itself (`src/lib/auth/leaked-password.ts`, Have I Been Pwned, only the first 5 characters of a hash are sent). Nothing to switch on.
+5. **Alerts.** Vercel > Environment Variables: `ALERT_EMAIL` (where to write) and `RESEND_API_KEY` (from resend.com). Crashes on the live site are then emailed, at most one every 15 minutes per server. Separately, `.github/workflows/uptime.yml` checks `/api/health` every hour and opens a GitHub issue when the site is down, which GitHub emails to its owner. If the address changes, set the repository variable `SITE_URL`.
+6. **Tidy up.** Delete `GEMINI_API_KEY` from Vercel. The AI helper is gone.
+7. Supabase > Authentication > URL Configuration: Site URL and `/auth/callback` redirect must match the live address.
+8. Before real families use it: custom domain, a proper email sender, email confirmation, a Vercel plan that allows commercial use, and a lawyer's look at `/privacy`, `/terms` and children's sign-up for every launch country.
+
+## How children's accounts work
+
+- `/start`: a child says their age, picks 4 pictures and agrees to the rules. Only an age band is kept (`under_13`, `13_17`). No name, email or photo. No grown-up is needed.
+- Under 13 with no grown-up: everything works except writing or recording in their own words (journal, Bible notes, uploads, recordings, class work drafts). The database enforces it (`needs_grown_up`). It opens when a grown-up joins with a code (`/approve`) or a club lets them in.
+- With a club code: a leader has to let them in first (`admit_kid`), and confirms a parent has agreed.
+- Deletion: a child (their pictures), a parent, a club leader, an adult (password) or a whole club. Old accounts and logs are cleared nightly by `app.clear_old_data()`.

@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { getViewer } from "@/lib/auth/viewer";
 
-const ITEMS = [
-  ["", "Overview", false], ["checkin", "Check-in", false], ["talk", "Talk to Someone", false], ["messages", "Messages", false],
-  ["lessons", "Lessons", false], ["assignments", "Assignments", false], ["events", "Events", false], ["hall", "Hall of Champs", false], ["quiz", "Road to Champ", false], ["arena", "Arena", false],
-  ["certificates", "Certificates", false], ["quests", "Quests", false], ["moderation", "Photo checks", false], ["verses", "Verse recordings", false], ["posts", "Clubhouse posts", false], ["media", "Digital Bank", false], ["buddy", "Champ Buddy", false], ["insights", "Insights", false], ["search", "Search", false], ["tags", "Name tags", false],
-  ["team", "Team", true], ["seasons", "Seasons", true], ["settings", "Settings", true], ["audit", "Audit log", true],
+// Five groups instead of one long list. On a computer the group's pages sit under the dark bar.
+const GROUPS = [
+  { name: "Today", admin: false, pages: [["", "Overview"], ["checkin", "Check-in"], ["talk", "Talk to Someone"], ["messages", "Messages"]] },
+  { name: "Teaching", admin: false, pages: [["lessons", "Lessons"], ["assignments", "Assignments"], ["quests", "Quests"], ["verses", "Verse recordings"], ["moderation", "Photo checks"], ["certificates", "Certificates"]] },
+  { name: "Games", admin: false, pages: [["quiz", "Road to Champ"], ["arena", "Arena"], ["hall", "Hall of Champs"]] },
+  { name: "Club", admin: false, pages: [["posts", "Clubhouse posts"], ["events", "Events"], ["media", "Digital Bank"], ["insights", "Insights"], ["search", "Search"], ["tags", "Name tags"]] },
+  { name: "Admin", admin: true, pages: [["team", "Team"], ["seasons", "Seasons"], ["settings", "Settings"], ["audit", "Audit log"]] },
 ] as const;
 
-type Path = (typeof ITEMS)[number][0];
+type Path = (typeof GROUPS)[number]["pages"][number][0];
 
 // Phone tab bar from the Staff HQ design: the four things done on a Sunday, then More.
 const TABS: { path: Path; label: string; icon: string }[] = [
@@ -21,16 +23,29 @@ const TABS: { path: Path; label: string; icon: string }[] = [
 export async function StaffNav({ slug, active }: { slug: string; active: Path }) {
   const viewer = await getViewer();
   const admin = viewer.kind === "adult" && viewer.memberships.some((m) => m.org.slug === slug && m.role === "org_admin");
-  const items = ITEMS.filter(([, , adminOnly]) => admin || !adminOnly);
+  const groups = GROUPS.filter((g) => admin || !g.admin);
+  const here = groups.find((g) => g.pages.some(([path]) => path === active)) ?? groups[0]!;
   const href = (path: string) => `/o/${slug}${path ? `/${path}` : ""}`;
   const inMore = !TABS.some((t) => t.path === active);
   return (
     <>
-      <nav aria-label="Club" className="cz-scroll-x -mx-1 hidden gap-1 pb-1 md:flex md:flex-wrap">
-        {items.map(([path, label]) => (
-          <Link key={path} href={href(path)} aria-current={active === path ? "page" : undefined}
-            className={`inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-extrabold ${active === path ? "bg-ink text-white" : "border border-line bg-surface"}`}>{label}</Link>
-        ))}
+      <nav aria-label="Club" className="no-print hidden flex-col gap-2.5 md:flex">
+        <ul className="flex gap-1 rounded-[20px] bg-ink p-1.5">
+          {groups.map((g) => (
+            <li key={g.name} className="flex-1">
+              <Link href={href(g.pages[0][0])} aria-current={g === here ? "true" : undefined}
+                className={`flex min-h-11 items-center justify-center rounded-[14px] px-4 text-[15px] font-black transition-colors ${g === here ? "bg-gold text-ink" : "text-cream hover:bg-white/10"}`}>{g.name}</Link>
+            </li>
+          ))}
+        </ul>
+        <ul className="flex flex-wrap gap-1.5">
+          {here.pages.map(([path, label]) => (
+            <li key={path}>
+              <Link href={href(path)} aria-current={active === path ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center rounded-full border-2 px-4 text-sm font-extrabold ${active === path ? "border-ink bg-surface text-ink" : "border-transparent text-muted hover:text-ink"}`}>{label}</Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
       <nav aria-label="Club menu" data-staff-tabbar="" className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-ink pb-safe md:hidden">
@@ -54,15 +69,22 @@ export async function StaffNav({ slug, active }: { slug: string; active: Path })
                 More
               </summary>
               <div className="fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom))] max-h-[70svh] overflow-y-auto rounded-t-[28px] border-t-4 border-ink bg-cream p-4 shadow-[0_-12px_40px_rgba(11,16,38,.25)]">
-                <p className="mb-3 text-xs font-black uppercase tracking-[.12em] text-muted">Everything in your club</p>
-                <ul className="grid grid-cols-2 gap-2">
-                  {items.filter(([path]) => !TABS.some((t) => t.path === path)).map(([path, label]) => (
-                    <li key={path}>
-                      <Link href={href(path)} aria-current={active === path ? "page" : undefined}
-                        className={`flex min-h-12 items-center rounded-[16px] px-3 text-[15px] font-extrabold ${active === path ? "bg-ink text-white" : "border border-line bg-surface text-ink"}`}>{label}</Link>
-                    </li>
-                  ))}
-                </ul>
+                {groups.map((g) => {
+                  const pages = g.pages.filter(([path]) => !TABS.some((t) => t.path === path));
+                  return pages.length === 0 ? null : (
+                    <div key={g.name} className="mb-4 last:mb-0">
+                      <p className="mb-2 text-xs font-black uppercase tracking-[.12em] text-muted">{g.name}</p>
+                      <ul className="grid grid-cols-2 gap-2">
+                        {pages.map(([path, label]) => (
+                          <li key={path}>
+                            <Link href={href(path)} aria-current={active === path ? "page" : undefined}
+                              className={`flex min-h-12 items-center rounded-[16px] px-3 text-[15px] font-extrabold ${active === path ? "bg-ink text-white" : "border border-line bg-surface text-ink"}`}>{label}</Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
             </details>
           </li>

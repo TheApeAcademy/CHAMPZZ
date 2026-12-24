@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addTeacher, createActiveOrg, kidSignIn, registerViaClubhouse, signIn, signOut, withPaidPlans } from "./helpers";
+import { addTeacher, createActiveOrg, kidSignIn, registerViaClubhouse, signIn, signOut } from "./helpers";
 
 const PNG_1PX = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
-const FAKE = "http://localhost:3999/gemini/last";
 
 async function newKid(page: Page, slug: string, code: string, name: string, pin: number[]) {
   const parent = await registerViaClubhouse(page, slug, code, name, pin);
@@ -84,80 +83,4 @@ test("My Stuff: a picture is checked by a grown-up before parents see it", async
   expect((await page.request.get(src!)).status()).toBe(200);
   // the bucket is private: the plain path does not work
   expect((await page.request.get(src!.replace("/object/sign/", "/object/public/").split("?")[0]!)).status()).not.toBe(200);
-});
-
-test.describe("with paid plans on", () => {
-  withPaidPlans();
-
-  test("Champ Buddy: Pro plan, club switch and parent consent; names never sent; distress never reaches the AI", async ({ page }) => {
-    const starter = await createActiveOrg();
-    await signIn(page, starter.owner.email);
-    await page.goto(`/o/${starter.slug}/settings`);
-    await expect(page.getByTestId("buddy-plan")).toContainText("not available for this club");
-    await signOut(page);
-
-    const org = await createActiveOrg({ plan: "pro" });
-    const { parent, username } = await newKid(page, org.slug, org.joinCode, "Kemi", [8, 9, 10, 11]);
-
-    await kidSignIn(page, org.slug, username, [8, 9, 10, 11]);
-    await page.goto(`/k/${org.slug}/buddy`);
-    await expect(page.getByTestId("buddy-off")).toContainText("not switched on at your club");
-    await signOut(page);
-
-    await signIn(page, org.owner.email);
-    await page.goto(`/o/${org.slug}/settings`);
-    await page.getByLabel("Switch on Champ Buddy for our club").check();
-    await page.getByRole("button", { name: "Save", exact: true }).last().click();
-    await expect(page.getByText("Champ Buddy setting saved.")).toBeVisible();
-    await signOut(page);
-
-    await kidSignIn(page, org.slug, username, [8, 9, 10, 11]);
-    await page.goto(`/k/${org.slug}/buddy`);
-    await expect(page.getByTestId("buddy-off")).toContainText("needs a yes from your parent");
-    await signOut(page);
-
-    await signIn(page, parent.email);
-    await page.getByTestId(`progress-link-${username}`).click();
-    await page.getByRole("button", { name: "Yes, Kemi may use Champ Buddy" }).click();
-    await expect(page.getByTestId("buddy-consent")).toContainText("You have said yes");
-    await signOut(page);
-
-    await kidSignIn(page, org.slug, username, [8, 9, 10, 11]);
-    await page.goto(`/k/${org.slug}/buddy`);
-    await page.getByLabel("Ask Champ Buddy").fill("Hi, I'm Kemi. Why are rainbows colourful?");
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect(page.getByTestId("buddy-thread")).toContainText("Rainbows happen when sunlight shines");
-    const sent = await (await page.request.get(FAKE)).json();
-    expect(sent.url).toContain("/models/gemini-flash-latest:generateContent");
-    expect(sent.headers["x-goog-api-key"]).toBe("gemini-ci-fake");
-    expect(JSON.stringify(sent.body.systemInstruction)).toContain("Champ Buddy");
-    // the system prompt and everything we add never carry the child's name, username or club
-    expect(JSON.stringify(sent.body.systemInstruction)).not.toContain("Kemi");
-    expect(JSON.stringify(sent.body)).not.toContain(username);
-    expect(JSON.stringify(sent.body)).not.toContain(org.slug);
-
-    await page.getByLabel("Ask Champ Buddy").fill("someone hits me at home and I am scared");
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect(page.getByTestId("buddy-thread")).toContainText("Please tell a trusted grown-up right now");
-    const after = await (await page.request.get(FAKE)).json();
-    expect(JSON.stringify(after.body)).not.toContain("hits me");
-
-    await page.getByLabel("Ask Champ Buddy").fill("my number is 0803 123 4567");
-    await page.getByRole("button", { name: "Send" }).click();
-    await expect(page.getByTestId("buddy-thread")).toContainText("keep personal things like phone numbers");
-    await signOut(page);
-
-    await signIn(page, org.owner.email);
-    await expect(page.getByTestId("bell")).not.toHaveAttribute("data-urgent", "0");
-    await page.goto(`/o/${org.slug}/buddy`);
-    await expect(page.getByTestId("buddy-flagged")).toContainText("someone hits me at home");
-    await page.goto(`/o/${org.slug}/audit`);
-    await expect(page.getByTestId("audit-table")).toContainText("ai.consent_granted");
-    await signOut(page);
-
-    await signIn(page, parent.email);
-    await page.getByTestId(`progress-link-${username}`).click();
-    await expect(page.getByTestId("parent-buddy")).toContainText("Why are rainbows colourful?");
-    await expect(page.getByTestId("parent-buddy")).toContainText("(flagged for the club)");
-  });
 });

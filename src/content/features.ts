@@ -46,13 +46,14 @@ export const FEATURES: Feature[] = [
   // leaders
   { key: "clubhouse", audience: "leaders", status: "live", name: "Your Clubhouse", blurb: "Your club's own page where families join with your code. Your name, your link.", art: "cabin" },
   { key: "joincode", audience: "leaders", status: "live", name: "Join codes you control", blurb: "Share one code with families. Leaked? Make a new one and the old one stops working instantly." },
-  { key: "joining", audience: "leaders", status: "live", name: "Open or approval joining", blurb: "Let verified parents add kids straight away, or approve every kid yourself." },
+  { key: "joining", audience: "leaders", status: "live", name: "Joining you control", blurb: "Let parents with your code add their child straight away, or approve every child yourself. Children who use the code themselves always wait for you." },
   { key: "billing", audience: "leaders", status: "live", name: "Free for everyone", blurb: "Champzz is completely free. No cards, no catch. Every feature, no kid limits." },
   { key: "brand", audience: "leaders", status: "live", name: "Your logo and colours", blurb: "Champzz wears your club's colours inside your space." },
   { key: "faith", audience: "leaders", status: "live", name: "Faith mode", blurb: "On for churches and ministries, off for clubs and schools. Bible plans, verses and Bible games follow the switch." },
   { key: "team", audience: "leaders", status: "live", name: "Team invites", blurb: "Invite teachers by email and choose who can do what." },
   { key: "analytics", audience: "leaders", status: "live", name: "Attendance and engagement analytics", blurb: "See who is coming, who is learning and who you have not seen in a while." },
   { key: "export", audience: "leaders", status: "live", name: "Data export", blurb: "Download your club's data any time. It is yours." },
+  { key: "leave", audience: "leaders", status: "live", name: "Delete means delete", blurb: "Remove a child's account, or close the whole club, yourself. The data goes straight away." },
   // parents
   { key: "addchild", audience: "parents", status: "live", name: "Add your child safely", blurb: "Sign in, enter the club's code, give consent. We only ask for a first name and a surname initial.", art: "heart-tree" },
   { key: "mykids", audience: "parents", status: "live", name: "My kids", blurb: "See each child's username and status in one place." },

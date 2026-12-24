@@ -54,7 +54,7 @@ export default async function GamesPage({ params }: PageProps<"/k/[org]/games">)
                 className="group relative flex min-h-[300px] flex-col justify-end gap-2 overflow-hidden rounded-[26px] border border-white/15 bg-ink p-[18px] text-cream shadow-[0_30px_50px_-30px_rgba(0,0,0,.9)] transition-transform duration-300 hover:-translate-y-2">
                 <span aria-hidden="true" className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 30%, ${s.color}55, transparent 62%), radial-gradient(circle, rgba(255,248,236,.06) 0 1.5px, transparent 2.5px) 0 0/20px 20px` }} />
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[5px]" style={{ background: s.color }} />
-                <span className="absolute inset-x-0 top-12 flex justify-center" style={{ animationDelay: `${i * 0.3}s` }}><ArenaIcon game={g.key} size="44%" /></span>
+                <span className="relative mb-auto mt-9 flex justify-center pb-3" style={{ animationDelay: `${i * 0.3}s` }}><ArenaIcon game={g.key} size="38%" /></span>
                 <span className="absolute left-4 top-4 rounded-full bg-[rgba(7,11,28,.7)] px-2.5 py-1 text-xs font-black tracking-[.06em] backdrop-blur-sm">{s.tag}</span>
                 <span className="cz-display relative text-[clamp(32px,9vw,42px)] leading-[.88]">{faith ? g.faithName : g.name}</span>
                 <span className="relative text-sm leading-snug text-[#C9CBE0]">{faith ? s.faithBody : g.blurb}</span>

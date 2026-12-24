@@ -28,7 +28,7 @@ export default async function AssignmentsPage({ params }: PageProps<"/o/[org]/as
         <ActionForm action={createAssignment.bind(null, slug)} className="flex flex-col gap-3">
           <Field label="Title" name="title" required maxLength={120} />
           <label className="flex flex-col gap-1.5 text-sm font-bold">Instructions
-            <textarea name="instructions" maxLength={4000} rows={3} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+            <textarea name="instructions" maxLength={4000} rows={3} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
           </label>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field label="Due (optional)" name="dueDate" type="date" />

@@ -53,3 +53,11 @@ for (const f of fs.existsSync(`${work}/art`) ? fs.readdirSync(`${work}/art`) : [
   await sharp(`${work}/art/${f}`).resize({ width: map ? 1344 : 480, height: map ? undefined : 480, fit: "inside" }).webp({ quality: map ? 74 : 84, alphaQuality: 90, effort: 6 }).toFile(`${art}/${name}.webp`);
   if (map) await sharp(`${work}/art/${f}`).resize(768).webp({ quality: 74, effort: 6 }).toFile(`${art}/${name}-small.webp`);
 }
+// Bible story pictures and the teacher, from scenes.py.
+const landing = path.resolve(out, "../landing"), scenes = `${work}/scenes`;
+for (const f of fs.existsSync(scenes) ? fs.readdirSync(scenes) : []) {
+  if (!f.endsWith(".png")) continue;
+  const name = f.slice(0, -4);
+  if (name === "teacher") await sharp(`${scenes}/${f}`).resize({ height: 960 }).webp({ quality: 84, alphaQuality: 90, effort: 6 }).toFile(`${landing}/teacher-wave.webp`);
+  else await sharp(`${scenes}/${f}`).resize({ width: 600 }).webp({ quality: 78, effort: 6 }).toFile(`${art}/story-${name}.webp`);
+}

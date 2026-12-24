@@ -25,46 +25,6 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
-                },"ai_consents": {
-                  Row: {
-                    "granted_at": string | null,"guardian_user_id": string | null,"kid_id": string,"organization_id": string,"updated_at": string,"withdrawn_at": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "granted_at"?: string | null,"guardian_user_id"?: string | null,"kid_id": string,"organization_id": string,"updated_at"?: string,"withdrawn_at"?: string | null
-                  }
-                  Update: {
-                    "granted_at"?: string | null,"guardian_user_id"?: string | null,"kid_id"?: string,"organization_id"?: string,"updated_at"?: string,"withdrawn_at"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "ai_consents_organization_id_kid_id_fkey"
-      columns: ["organization_id","kid_id"]
-isOneToOne: false
-      referencedRelation: "kids"
-      referencedColumns: ["organization_id","id"]
-    }
-                  ]
-                },"ai_messages": {
-                  Row: {
-                    "body": string,"created_at": string,"flagged": boolean,"id": number,"kid_id": string,"organization_id": string,"role": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "body": string,"created_at"?: string,"flagged"?: boolean,"id"?: never,"kid_id": string,"organization_id": string,"role": string
-                  }
-                  Update: {
-                    "body"?: string,"created_at"?: string,"flagged"?: boolean,"id"?: never,"kid_id"?: string,"organization_id"?: string,"role"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "ai_messages_organization_id_kid_id_fkey"
-      columns: ["organization_id","kid_id"]
-isOneToOne: false
-      referencedRelation: "kids"
-      referencedColumns: ["organization_id","id"]
-    }
-                  ]
                 },"announcements": {
                   Row: {
                     "body": string,"class_id": string | null,"created_at": string,"created_by": string | null,"id": string,"organization_id": string,"title": string
@@ -809,14 +769,14 @@ isOneToOne: false
                   ]
                 },"kids": {
                   Row: {
-                    "avatar": NonNullable<Json>,"class_id": string | null,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"created_by": string | null,"first_name": string,"id": string,"last_initial": string | null,"organization_id": string,"status": Database["public"]['Enums']["kid_status"],"user_id": string | null,"username": string
+                    "avatar": NonNullable<Json>,"class_id": string | null,"confirmed_at": string | null,"confirmed_by": string | null,"created_at": string,"created_by": string | null,"deleted_at": string | null,"first_name": string,"id": string,"last_initial": string | null,"organization_id": string,"signup_band": string | null,"status": Database["public"]['Enums']["kid_status"],"user_id": string | null,"username": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar"?: NonNullable<Json>,"class_id"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"first_name": string,"id"?: string,"last_initial"?: string | null,"organization_id": string,"status"?: Database["public"]['Enums']["kid_status"],"user_id"?: string | null,"username": string
+                    "avatar"?: NonNullable<Json>,"class_id"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"first_name": string,"id"?: string,"last_initial"?: string | null,"organization_id": string,"signup_band"?: string | null,"status"?: Database["public"]['Enums']["kid_status"],"user_id"?: string | null,"username": string
                   }
                   Update: {
-                    "avatar"?: NonNullable<Json>,"class_id"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"first_name"?: string,"id"?: string,"last_initial"?: string | null,"organization_id"?: string,"status"?: Database["public"]['Enums']["kid_status"],"user_id"?: string | null,"username"?: string
+                    "avatar"?: NonNullable<Json>,"class_id"?: string | null,"confirmed_at"?: string | null,"confirmed_by"?: string | null,"created_at"?: string,"created_by"?: string | null,"deleted_at"?: string | null,"first_name"?: string,"id"?: string,"last_initial"?: string | null,"organization_id"?: string,"signup_band"?: string | null,"status"?: Database["public"]['Enums']["kid_status"],"user_id"?: string | null,"username"?: string
                   }
                   Relationships: [
                     {
@@ -975,14 +935,14 @@ isOneToOne: true
                   ]
                 },"organizations": {
                   Row: {
-                    "ai_enabled": boolean,"billing_currency": string,"country": string,"created_at": string,"created_by": string | null,"demo": boolean,"faith_mode": boolean,"id": string,"joining_paused": boolean,"joining_paused_reason": string | null,"kind": string,"name": string,"registration_mode": string,"slug": string,"status": Database["public"]['Enums']["org_status"],"suspended_from": Database["public"]['Enums']["org_status"] | null,"timezone": string,"updated_at": string
+                    "billing_currency": string,"country": string,"created_at": string,"created_by": string | null,"demo": boolean,"faith_mode": boolean,"id": string,"joining_paused": boolean,"joining_paused_reason": string | null,"kind": string,"name": string,"registration_mode": string,"slug": string,"status": Database["public"]['Enums']["org_status"],"suspended_from": Database["public"]['Enums']["org_status"] | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "ai_enabled"?: boolean,"billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind": string,"name": string,"registration_mode"?: string,"slug": string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"timezone"?: string,"updated_at"?: string
+                    "billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind": string,"name": string,"registration_mode"?: string,"slug": string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "ai_enabled"?: boolean,"billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind"?: string,"name"?: string,"registration_mode"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"timezone"?: string,"updated_at"?: string
+                    "billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind"?: string,"name"?: string,"registration_mode"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1375,6 +1335,20 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"recovery_codes": {
+                  Row: {
+                    "code_hash": string,"created_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_hash": string,"created_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "code_hash"?: string,"created_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"registration_events": {
                   Row: {
                     "at": string,"by_user": string | null,"id": number,"join_code_id": string | null,"kid_id": string | null,"organization_id": string
@@ -1423,14 +1397,14 @@ isOneToOne: false
                   ]
                 },"signup_attempts": {
                   Row: {
-                    "at": string,"id": number,"ip": string
+                    "at": string,"id": number,"ip": string,"kind": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "at"?: string,"id"?: never,"ip": string
+                    "at"?: string,"id"?: never,"ip": string,"kind"?: string
                   }
                   Update: {
-                    "at"?: string,"id"?: never,"ip"?: string
+                    "at"?: string,"id"?: never,"ip"?: string,"kind"?: string
                   }
                   Relationships: [
                     
@@ -1623,8 +1597,8 @@ isOneToOne: false
 "add_concern_note":
 { Args: { "p_body": string,"p_concern": string }; Returns: undefined
                            },
-"ai_status":
-{ Args: Record<PropertyKey, never>; Returns: Json
+"admit_kid":
+{ Args: { "p_first_name": string,"p_kid": string,"p_last_initial": string,"p_policy_version": string }; Returns: undefined
                            },
 "approve_kid":
 { Args: { "p_kid": string }; Returns: undefined
@@ -1723,6 +1697,11 @@ isOneToOne: false
 "moderate_upload":
 { Args: { "p_approve": boolean,"p_upload": string }; Returns: string
                            },
+"my_account":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "has_grown_up": boolean,"has_recovery": boolean,"needs_grown_up": boolean
+            }[]
+                           },
 "my_concern_replies":
 { Args: { "p_concern": string }; Returns: {
               "author": string,"body": string,"created_at": string,"from_staff": boolean,"id": string
@@ -1737,6 +1716,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: {
               "body": string,"club_name": string,"club_slug": string,"created_at": string,"logo_path": string,"post_id": string,"primary_color": string,"title": string
             }[]
+                           },
+"my_grown_up_code":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "my_pickup_codes":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1769,9 +1751,6 @@ isOneToOne: false
                            },
 "send_message":
 { Args: { "p_body": string,"p_kid"?: string }; Returns: undefined
-                           },
-"set_ai_consent":
-{ Args: { "p_allow": boolean,"p_kid": string }; Returns: undefined
                            },
 "set_concern_status":
 { Args: { "p_concern": string,"p_status": string }; Returns: undefined
@@ -1819,8 +1798,20 @@ isOneToOne: false
 "svc_attach_kid_user":
 { Args: { "p_kid": string,"p_user": string }; Returns: undefined
                            },
+"svc_delete_adult":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
+"svc_delete_club":
+{ Args: { "p_actor": string,"p_org": string }; Returns: Json
+                           },
+"svc_delete_kid":
+{ Args: { "p_actor": string,"p_kid": string }; Returns: Json
+                           },
 "svc_discard_kid":
 { Args: { "p_kid": string }; Returns: undefined
+                           },
+"svc_issue_recovery_code":
+{ Args: { "p_user": string }; Returns: string
                            },
 "svc_kid_approval_lookup":
 { Args: { "p_code": string }; Returns: {
@@ -1828,6 +1819,12 @@ isOneToOne: false
             }[]
                            },
 "svc_kid_club_for_username":
+{ Args: { "p_username": string }; Returns: string
+                           },
+"svc_kid_new_pin":
+{ Args: { "p_pin": string,"p_user": string }; Returns: undefined
+                           },
+"svc_kid_user_by_username":
 { Args: { "p_username": string }; Returns: string
                            },
 "svc_kid_verify_pin":
@@ -1838,8 +1835,10 @@ isOneToOne: false
 "svc_lifecycle_tick":
 { Args: { "p_now"?: string }; Returns: number
                            },
-"svc_log_ai":
-{ Args: { "p_flagged": boolean,"p_kid": string,"p_kid_text": string,"p_reply": string }; Returns: undefined
+"svc_open_kid_account":
+{ Args: { "p_band": string,"p_ip": string,"p_join_code": string,"p_pin": string }; Returns: {
+              "club": string,"kid_id": string,"organization_id": string,"status": Database["public"]['Enums']["kid_status"],"username": string
+            }[]
                            },
 "svc_register_home_kid":
 { Args: { "p_faith": boolean,"p_first_name": string,"p_last_initial": string,"p_parent": string,"p_pin": string,"p_policy_version": string,"p_scopes": Json }; Returns: {
@@ -1860,10 +1859,11 @@ isOneToOne: false
 "svc_signup_allowed":
 { Args: { "p_ip": string }; Returns: boolean
                            },
-"svc_start_kid_signup":
-{ Args: { "p_first_name": string,"p_ip": string,"p_pin": string }; Returns: {
-              "code": string,"kid_id": string,"username": string
-            }[]
+"svc_use_recovery_code":
+{ Args: { "p_code": string,"p_ip": string,"p_user": string }; Returns: string
+                           },
+"svc_user_by_email":
+{ Args: { "p_email": string }; Returns: string
                            },
 "teacher_requests_for":
 { Args: { "p_org": string }; Returns: {

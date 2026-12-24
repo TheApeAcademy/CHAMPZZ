@@ -46,7 +46,7 @@ test("org A users of every role cannot reach org B", async ({ page }) => {
   await page.goto(`/k/${a.slug}/home`);
   await signOut(page);
   await kidSignIn(page, b.slug, kidA, [0, 1, 2, 3]);
-  await expect(alert(page)).toHaveText("That username and picture PIN do not match.");
+  await expect(alert(page)).toContainText("That username and those pictures do not match.");
   await kidSignIn(page, b.slug, kidB, [0, 1, 2, 3]);
   await expect(page.getByTestId("kid-greeting")).toHaveText(/Bravo/i);
 });

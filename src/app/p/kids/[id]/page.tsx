@@ -1,7 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdultShell } from "@/components/shell";
-import { Card } from "@/components/ui/primitives";
+import { ActionForm } from "@/components/ui/action-form";
+import { Card, Field } from "@/components/ui/primitives";
+import { Submit } from "@/components/ui/submit";
+import { deleteKid } from "@/features/account/server/actions";
+import { setKidPictures } from "@/features/parents/server/actions";
+import { PicturePin } from "@/features/kids/components/picture-pin";
 import { requireAdult } from "@/lib/auth/viewer";
 import { supabaseServer } from "@/lib/supabase/server";
 import { ChampAvatar } from "@/features/kids/components/champ-avatar";
@@ -10,7 +15,6 @@ import { longDate } from "@/lib/time";
 import { getWeekReport } from "@/features/parents/server/data";
 import { signedUploadUrls } from "@/lib/uploads";
 import { STATUS_STYLE, workStatus } from "@/features/classlife/status";
-import { setBuddyConsent } from "@/features/delight/server/actions";
 
 export const metadata = { title: "Progress" };
 
@@ -29,17 +33,12 @@ export default async function KidProgressPage({ params }: PageProps<"/p/kids/[id
     supabase.from("submissions").select("assignment_id, grade, feedback, graded_at, completed_at").eq("kid_id", id).order("submitted_at", { ascending: false }).limit(100),
     supabase.from("attendance").select("day, checked_in_at, checked_out_at").eq("kid_id", id).order("day", { ascending: false }).limit(10),
   ]);
-  const [{ data: consent }, { data: chats }, { data: stuff }] = await Promise.all([
-    supabase.from("ai_consents").select("granted_at, withdrawn_at").eq("kid_id", id).maybeSingle(),
-    supabase.from("ai_messages").select("id, role, body, flagged, created_at").eq("kid_id", id).order("id", { ascending: false }).limit(20),
-    supabase.from("kid_uploads").select("id, path, caption").eq("kid_id", id).eq("status", "approved").order("created_at", { ascending: false }).limit(12),
-  ]);
+  const { data: stuff } = await supabase.from("kid_uploads").select("id, path, caption").eq("kid_id", id).eq("status", "approved").order("created_at", { ascending: false }).limit(12);
   const [{ data: set }, { data: read }] = await Promise.all([
     supabase.from("kids").select("class_id, organization_id").eq("id", id).single().then(async ({ data: k }) => k ? supabase.from("assignments").select("id, title, due_date, status").eq("organization_id", k.organization_id).or(k.class_id ? `class_id.is.null,class_id.eq.${k.class_id}` : "class_id.is.null").in("status", ["published", "closed"]).order("created_at", { ascending: false }).limit(12) : { data: null }),
     supabase.from("reading_progress").select("read_at, reading_plan_days!inner(id, reference, day, reading_plans!inner(title))").eq("kid_id", id).order("read_at", { ascending: false }).limit(8),
   ]);
   const handed = new Map((work ?? []).map((w) => [w.assignment_id, w]));
-  const buddyYes = Boolean(consent?.granted_at && !consent.withdrawn_at);
   const stuffUrls = await signedUploadUrls((stuff ?? []).map((s) => s.path));
   const name = `${r.kid.first_name}${r.kid.last_initial ? ` ${r.kid.last_initial}.` : ""}`;
   return (
@@ -55,7 +54,7 @@ export default async function KidProgressPage({ params }: PageProps<"/p/kids/[id
       </section>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[["Level", r.level, "progress-level"], ["Champ Points", r.points_total.toLocaleString("en-GB"), "progress-points"],
-          ["Fire Streak", `${r.streak_current} (best ${r.streak_best})`, "progress-streak"], ["Trophies", String(badges?.length ?? 0), "progress-trophies"]].map(([l, v, t]) => (
+          ["Fire Streak", `${r.streak_current ?? 0} (best ${r.streak_best ?? 0})`, "progress-streak"], ["Trophies", String(badges?.length ?? 0), "progress-trophies"]].map(([l, v, t]) => (
           <div key={t} className="rounded-[16px] border border-line bg-surface p-4">
             <p className="text-sm font-bold text-muted">{l}</p>
             <p className="font-display text-2xl font-extrabold" data-testid={t}>{v}</p>
@@ -132,21 +131,27 @@ export default async function KidProgressPage({ params }: PageProps<"/p/kids/[id
           </ul>
         </Card>
       ) : null}
-      <Card>
-        <h2 className="mb-1 text-lg font-extrabold">Champ Buddy</h2>
-        <p className="mb-3 max-w-2xl text-sm text-muted">An AI helper for questions and ideas, if your club has switched it on. It never asks for or receives {r.kid.first_name}&apos;s name. Every chat is kept here for you to read, and the club&apos;s team can read them too. Messages that sound like a child needing help are never sent to the AI: your child is pointed to a trusted adult, and the club is alerted.</p>
-        <form action={setBuddyConsent.bind(null, id, !buddyYes)} className="mb-3">
-          <p className="mb-2 font-bold" data-testid="buddy-consent">{buddyYes ? `You have said yes to Champ Buddy for ${r.kid.first_name}.` : `Champ Buddy is off for ${r.kid.first_name}.`}</p>
-          <button type="submit" className="min-h-11 rounded-full border-2 border-ink px-4 text-sm font-extrabold">{buddyYes ? "Switch it off" : `Yes, ${r.kid.first_name} may use Champ Buddy`}</button>
-        </form>
-        {(chats ?? []).length > 0 ? (
-          <ul className="flex flex-col gap-1 text-sm" data-testid="parent-buddy">
-            {(chats ?? []).slice().reverse().map((m) => (
-              <li key={m.id}><strong>{m.role === "kid" ? r.kid.first_name : "Champ Buddy"}:</strong> {m.body}{m.flagged ? " (flagged for the club)" : ""}</li>
-            ))}
-          </ul>
-        ) : null}
-      </Card>
+      <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2">
+        <Card>
+          <h2 className="mb-1 text-lg font-extrabold">New pictures</h2>
+          <p className="mb-3 text-sm text-muted">Forgotten the 4 secret pictures? Choose new ones together.</p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-extrabold underline">Set new pictures</summary>
+            <ActionForm action={setKidPictures.bind(null, id)} className="flex flex-col gap-3 pt-2"><PicturePin /><div><Submit variant="outline">Save new pictures</Submit></div></ActionForm>
+          </details>
+        </Card>
+        <Card>
+          <h2 className="mb-1 text-lg font-extrabold">Delete this account</h2>
+          <p className="mb-3 text-sm text-muted">Removes {r.kid.first_name}&apos;s sign-in, points, work, notes and pictures for good. If a club looks after a safeguarding record, the club keeps that record.</p>
+          <details>
+            <summary className="min-h-11 cursor-pointer py-2.5 text-sm font-extrabold text-danger underline">Delete {r.kid.first_name}&apos;s account</summary>
+            <ActionForm action={deleteKid.bind(null, id, kid?.username ?? "", "/p")} className="flex flex-col gap-3 pt-2">
+              <Field label={`Type ${kid?.username} to confirm`} name="username" autoComplete="off" autoCapitalize="none" required />
+              <div><Submit variant="danger">Delete for good</Submit></div>
+            </ActionForm>
+          </details>
+        </Card>
+      </div>
     </AdultShell>
   );
 }

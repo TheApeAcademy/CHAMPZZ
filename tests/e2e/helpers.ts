@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { execFileSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { testEnv } from "./env";
 
 const e = testEnv();
@@ -21,10 +21,29 @@ export async function createAdult(name: string): Promise<{ id: string; email: st
   return { id: data.user.id, email };
 }
 
+/** The 6 numbers an authenticator app would show right now (RFC 6238). */
+export function sixNumbers(secret: string): string {
+  const bits = [...secret.replace(/=+$/, "")].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const h = createHmac("sha1", key).update(step).digest();
+  return String((h.readUInt32BE(h[19]! & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+const authenticators = new Map<string, string>();
+
+/** A Champzz admin. They must have two-step sign-in, so it is set up here and signIn() answers it. */
 export async function createPlatformAdmin() {
   const u = await createAdult("Banks");
   const { error } = await admin.from("platform_admins").insert({ user_id: u.id });
   if (error) throw error;
+  const own = createClient(e.NEXT_PUBLIC_SUPABASE_URL!, e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { persistSession: false } });
+  await own.auth.signInWithPassword({ email: u.email, password: PASSWORD });
+  const { data: factor, error: enrollErr } = await own.auth.mfa.enroll({ factorType: "totp" });
+  if (enrollErr) throw enrollErr;
+  const { error: verifyErr } = await own.auth.mfa.challengeAndVerify({ factorId: factor.id, code: sixNumbers(factor.totp.secret) });
+  if (verifyErr) throw verifyErr;
+  authenticators.set(u.email, factor.totp.secret);
   return u;
 }
 
@@ -63,6 +82,12 @@ export async function signIn(page: Page, email: string, next?: string) {
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL((u) => u.pathname !== "/login");
+  const secret = authenticators.get(email);
+  if (!secret) return;
+  await page.waitForURL("**/two-step**");
+  await page.getByLabel("6 numbers").fill(sixNumbers(secret));
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL((u) => u.pathname !== "/two-step");
 }
 
 export async function signOut(page: Page) {

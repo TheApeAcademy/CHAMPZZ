@@ -4,6 +4,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { BOOKS, NEW_TESTAMENT_FROM, parseRef, refLabel, type Ref, type Verse } from "@/features/bible/books";
 import { explain, type Meaning } from "@/features/bible/dictionary";
 import { MARK_BG, MARK_COLOURS, type Mark } from "@/features/bible/marks";
+import { NeedsGrownUp } from "@/features/account/components/needs-grown-up";
 import { saveMark, savePlace } from "@/features/bible/server/actions";
 
 const files = new Map<string, Promise<Verse[][]>>();
@@ -20,7 +21,7 @@ const gold = "min-h-12 rounded-full border-[2.5px] border-ink bg-gold px-5 text-
 const SIZES = [18, 21, 25];
 type Panel = "books" | "search" | "mine" | null;
 
-export function BibleReader({ slug, start, marks: given, mine = false, children }: { slug: string; start: Ref; marks: Mark[]; mine?: boolean; children?: React.ReactNode }) {
+export function BibleReader({ slug, start, marks: given, mine = false, canNote = true, children }: { slug: string; start: Ref; marks: Mark[]; mine?: boolean; canNote?: boolean; children?: React.ReactNode }) {
   const [at, setAt] = useState<Ref>(start), [page, setPage] = useState<{ key: string; verses: Verse[] } | null>(null), [failed, setFailed] = useState(false);
   const [marks, setMarks] = useState(() => new Map(given.map((m) => [keyOf(m.book, m.chapter, m.verse), m])));
   const [open, setOpen] = useState<Verse | null>(null), [word, setWord] = useState<Meaning | null>(null), [panel, setPanel] = useState<Panel>(mine ? "mine" : null), [size, setSize] = useState(0), [oops, setOops] = useState(false), [reading, setReading] = useState(0), [canSpeak, setCanSpeak] = useState(false);
@@ -105,7 +106,7 @@ export function BibleReader({ slug, start, marks: given, mine = false, children 
       <p className="text-xs font-semibold text-muted">World English Bible, in the public domain. Tap a verse to colour it, save it or write a note. Tap a dotted word to see what it means.</p>
 
       {word ? <Sheet title={word.word} onClose={() => setWord(null)}><p className="text-xl font-bold" data-testid="word-meaning">{word.meaning}</p></Sheet> : null}
-      {open ? <VerseSheet key={open[0]} label={refLabel({ book: at.book, chapter: at.chapter, from: open[0] })} text={open[1]} mark={markOf(open[0])} change={change} close={() => setOpen(null)} /> : null}
+      {open ? <VerseSheet key={open[0]} label={refLabel({ book: at.book, chapter: at.chapter, from: open[0] })} text={open[1]} mark={markOf(open[0])} change={change} close={() => setOpen(null)} askFirst={canNote ? null : slug} /> : null}
       {panel === "books" ? <Books at={at} goTo={goTo} close={() => setPanel(null)} /> : null}
       {panel === "search" ? <Search goTo={goTo} close={() => setPanel(null)} /> : null}
       {panel === "mine" ? <Sheet title="My verses" onClose={() => setPanel(null)} wide><MyVerses marks={[...marks.values()]} goTo={goTo} /></Sheet> : null}
@@ -113,7 +114,7 @@ export function BibleReader({ slug, start, marks: given, mine = false, children 
   );
 }
 
-function VerseSheet({ label, text, mark, change, close }: { label: string; text: string; mark: Mark; change: (m: Mark) => Promise<boolean>; close: () => void }) {
+function VerseSheet({ label, text, mark, change, close, askFirst }: { askFirst: string | null; label: string; text: string; mark: Mark; change: (m: Mark) => Promise<boolean>; close: () => void }) {
   const [note, setNote] = useState(mark.note ?? ""), [busy, setBusy] = useState(false);
   return (
     <Sheet title={label} onClose={close}>
@@ -122,11 +123,11 @@ function VerseSheet({ label, text, mark, change, close }: { label: string; text:
         {MARK_COLOURS.map((c) => <button key={c} type="button" aria-label={`Colour it ${c}`} aria-pressed={mark.color === c} onClick={() => void change({ ...mark, color: mark.color === c ? null : c })} className={`h-12 w-12 rounded-full border-[2.5px] border-ink ${mark.color === c ? "outline-3 outline-offset-2 outline-[#2F5BFF]" : ""}`} style={{ background: MARK_BG[c] }} />)}
         <button type="button" aria-pressed={mark.saved} className={`${pill} ml-auto ${mark.saved ? "!bg-gold" : ""}`} onClick={() => void change({ ...mark, saved: !mark.saved })}>{mark.saved ? "Saved" : "Save verse"}</button>
       </div>
-      <label className="flex flex-col gap-1 font-extrabold">My note
+      {askFirst ? <NeedsGrownUp slug={askFirst} what="Notes open" /> : <><label className="flex flex-col gap-1 font-extrabold">My note
         <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} rows={3} placeholder="What do I want to remember?" className="rounded-[16px] border-2 border-ink bg-white p-3 text-base font-medium" />
       </label>
       <p className="-mt-2 text-sm font-bold text-muted">Only you can read your notes.</p>
-      <button type="button" disabled={busy} className={gold} onClick={async () => { setBusy(true); const ok = await change({ ...mark, note: note.trim() || null }); setBusy(false); if (ok) close(); }}>{busy ? "Saving" : "Save my note"}</button>
+      <button type="button" disabled={busy} className={gold} onClick={async () => { setBusy(true); const ok = await change({ ...mark, note: note.trim() || null }); setBusy(false); if (ok) close(); }}>{busy ? "Saving" : "Save my note"}</button></>}
     </Sheet>
   );
 }

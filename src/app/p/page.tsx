@@ -14,7 +14,7 @@ export const metadata = { title: "My kids" };
 
 export default async function ParentPage({ searchParams }: PageProps<"/p">) {
   const viewer = await requireAdult("/p");
-  const { added } = await searchParams;
+  const { added, linked, deleted } = await searchParams;
   const supabase = await supabaseServer();
   const { data: links } = await supabase
     .from("guardians")
@@ -49,6 +49,8 @@ export default async function ParentPage({ searchParams }: PageProps<"/p">) {
           <p className="text-sm">Show this code to the teacher when you collect your child. Do not share it with anyone who is not collecting them.</p>
         </section>
       ) : null}
+      {deleted ? <Banner tone="ok">The account has been deleted.</Banner> : null}
+      {typeof linked === "string" ? <Banner tone="ok">You are now the grown-up for <strong>{linked}</strong>. They can use everything, and you can see how they are doing.</Banner> : null}
       {typeof added === "string" ? (
         <Banner tone="ok">
           Added. Their username is <strong data-testid="new-username">{added}</strong>. They sign in on the{" "}
@@ -120,9 +122,9 @@ export default async function ParentPage({ searchParams }: PageProps<"/p">) {
           </ActionForm>
         </Card>
         <Card>
-          <h2 className="mb-1 text-lg font-extrabold">Did your child start an account?</h2>
-          <p className="mb-3 text-sm text-muted">Kids can start their own account and get a code. Type it in to approve it.</p>
-          <Link className={buttonClass("outline")} href="/approve">Approve with a code</Link>
+          <h2 className="mb-1 text-lg font-extrabold">Did your child make their own account?</h2>
+          <p className="mb-3 text-sm text-muted">They can get a code from My account in Champ Town. Type it in to become their grown-up here.</p>
+          <Link className={buttonClass("outline")} href="/approve">Use their code</Link>
           <h2 className="mb-1 mt-6 text-lg font-extrabold">Join a club</h2>
           <p className="mb-3 text-sm text-muted">Got a join code from a church or club? Find them and add your child there.</p>
           <Link className={buttonClass("outline")} href="/clubs">Find a club</Link>

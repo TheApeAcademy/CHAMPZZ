@@ -61,6 +61,7 @@ select is((select count(*)::int from public.bible_marks), 0, 'a teacher cannot r
 select tests.reset();
 insert into public.platform_admins (user_id) values (tests.id('teacher_b'));
 select tests.act_as(tests.id('teacher_b'));
+select set_config('request.jwt.claims', (current_setting('request.jwt.claims')::jsonb || '{"aal": "aal2"}')::text, true);
 select is((select count(*)::int from public.bible_marks), 0, 'not even the platform admin can read Bible notes');
 select tests.reset(); delete from public.platform_admins where user_id = tests.id('teacher_b');
 

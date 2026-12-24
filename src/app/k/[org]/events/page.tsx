@@ -2,6 +2,7 @@ import { upcomingSince } from "@/lib/time";
 import { KidShell } from "@/features/kids/components/kid-shell";
 import { getKidSnapshot } from "@/features/kids/server/data";
 import { supabaseServer } from "@/lib/supabase/server";
+import { Empty } from "@/features/kids/components/empty";
 
 export const metadata = { title: "Events" };
 
@@ -22,7 +23,7 @@ export default async function KidEventsPage({ params }: PageProps<"/k/[org]/even
             {e.description ? <p className="text-sm">{e.description}</p> : null}
           </li>
         ))}
-        {(events ?? []).length === 0 ? <li className="text-sm text-muted">Nothing planned yet.</li> : null}
+        {(events ?? []).length === 0 ? <Empty as="li" art="hall" title="Nothing planned yet">When your club plans something, the day and time show up here.</Empty> : null}
       </ul>
     </KidShell>
   );

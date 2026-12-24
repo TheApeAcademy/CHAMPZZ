@@ -4,6 +4,7 @@ import { Submit } from "@/components/ui/submit";
 import { getKidSnapshot } from "@/features/kids/server/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { sendMessage } from "@/features/classlife/server/actions";
+import { Empty } from "@/features/kids/components/empty";
 
 export const metadata = { title: "Messages" };
 
@@ -25,10 +26,11 @@ export default async function KidMessagesPage({ params }: PageProps<"/k/[org]/me
           </li>
         ))}
       </ul>
+      {(msgs ?? []).length === 0 ? <Empty art="cabin" title="No messages yet">{k.confirmed ? "Say hello to your teacher." : "This opens soon."}</Empty> : null}
       {k.confirmed ? (
         <ActionForm action={sendMessage.bind(null, path, null)} className="flex flex-col gap-2">
           <label className="flex flex-col gap-1 font-bold">Message
-            <textarea name="body" required maxLength={1000} rows={2} className="rounded-[14px] border border-line bg-surface p-3 text-base font-normal" />
+            <textarea name="body" required maxLength={1000} rows={2} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
           </label>
           <Submit>Send</Submit>
         </ActionForm>

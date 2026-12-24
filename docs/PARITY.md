@@ -40,7 +40,7 @@ Status key: **Live** (on champzz.vercel.app and tested), **Next** (in the curren
 | Messages with teacher | Messages (visible to all club staff, locked until the kid is confirmed) | **Live** |
 | Memory verse | Record-a-verse: kids record, teachers listen and give stars (faith mode) | **Live** |
 | Ears for You | Talk to Someone (anonymity enforced in the database, escalation, audit log) | **Live** |
-| Bible Buddy (AI) | Champ Buddy: Pro plan, club switch and per-child parental consent; names never sent; distress and contact details never reach the AI | **Live** (needs `ANTHROPIC_API_KEY` in production) |
+| Bible Buddy (AI) | Champ Buddy: Pro plan, club switch and per-child parental consent; names never sent; distress and contact details never reach the AI | Removed December 2026 |
 | Ministry calendar | Events | **Live** |
 | Notifications bell | Notifications | **Live** |
 
@@ -57,7 +57,7 @@ Status key: **Live** (on champzz.vercel.app and tested), **Next** (in the curren
 | Certificates | Club-branded printable certificates, seen by the kid and their parents | **Live** |
 | Host a quiz | Road to Champ host mode, match history, seasons | **Live** |
 | Ears inbox | Talk to Someone inbox (urgent alerts, staff notes, escalation, open log) | **Live** |
-| Bible Buddy log | Champ Buddy log with flagged chats first | **Live** |
+| Bible Buddy log | Champ Buddy log with flagged chats first | Removed December 2026 |
 | Passcode reset | Picture PIN reset | Live |
 | Avatar review queue | Photo checks queue for My Stuff (rejected pictures are deleted) | **Live** |
 | Search | Search kids, lessons, class work and events | **Live** |
@@ -87,4 +87,4 @@ Status key: **Live** (on champzz.vercel.app and tested), **Next** (in the curren
 | Per-child progress, star rating, printable report | Progress page (level bar, trophies, grades, visits) and a printable weekly report with stars, Sunday alert | **Live** |
 | Take-Home Sunday | Take-Home card on every lesson: Talk, Do, Pray (Reflect when faith mode is off) | **Live** |
 | Church calendar with .ics export | Events with .ics calendar export | **Live** |
-| See Bible Buddy history | Champ Buddy history and the consent switch on each child's page | **Live** |
+| See Bible Buddy history | Champ Buddy history and the consent switch on each child's page | Removed December 2026 |

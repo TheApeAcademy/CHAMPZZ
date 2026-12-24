@@ -15,12 +15,12 @@ const ROOMS = [
   { title: "Bible", path: "bible", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "bible", faithOnly: true },
   { title: "Reading plans", path: "reading", bg: "linear-gradient(155deg,#8FB0FF,#2F5BFF)", ink: "#fff", img: "book", faithOnly: true },
   { title: "Record-a-verse", path: "verse", bg: "linear-gradient(155deg,#FF8FB3,#B3263E)", ink: "#fff", img: "book", faithOnly: true, club: true },
-  { title: "Champ Buddy", path: "buddy", bg: "linear-gradient(155deg,#7EE0B5,#1E8F5A)", ink: "#0B1026", img: "puppy", club: true },
   { title: "My Journal", path: "journal", bg: "linear-gradient(155deg,#FFB4A3,#FF5A3C)", ink: "#0B1026", img: "heart-tree" },
   { title: "My Stuff", path: "stuff", bg: "linear-gradient(155deg,#6E8BFF,#2F5BFF)", ink: "#fff", img: "crew", club: true },
   { title: "Collection", path: "collection", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "coins" },
   { title: "Events", path: "events", bg: "linear-gradient(155deg,#C9CBE0,#4D5172)", ink: "#fff", img: "chapel", club: true },
   { title: "Trophies", path: "trophies", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "trophy" },
+  { title: "My account", path: "account", bg: "linear-gradient(155deg,#C9CBE0,#4D5172)", ink: "#fff", img: "card" },
   { title: "My Champ", path: "my-champ", bg: "linear-gradient(155deg,#8FB0FF,#1D3BB8)", ink: "#fff", img: "champ" },
 ] as const;
 

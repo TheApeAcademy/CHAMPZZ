@@ -15,6 +15,8 @@ const serverSchema = z.object({
   // Champzz controls once one exists. Every existing sign-in is keyed on it,
   // so the fallback is fixed: it must not follow a new custom domain.
   KID_EMAIL_DOMAIN: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/),
+  // Leaked-password check. Changed only by tests.
+  LEAKED_PASSWORDS_BASE: z.url().default("https://api.pwnedpasswords.com/range"),
   FLUTTERWAVE_SECRET_KEY: z.string().optional(),
   FLUTTERWAVE_WEBHOOK_HASH: z.string().optional(),
   FLUTTERWAVE_API_BASE: z.url().default("https://api.flutterwave.com/v3"),

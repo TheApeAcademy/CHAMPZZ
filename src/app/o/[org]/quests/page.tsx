@@ -39,7 +39,7 @@ export default async function QuestsAdminPage({ params }: PageProps<"/o/[org]/qu
               <Field label="Step title" name="title" required maxLength={80} />
               <Field label="Checkpoint question" name="prompt" required maxLength={200} />
               <label className="flex flex-col gap-1.5 text-sm font-bold sm:col-span-2">What kids will read
-                <textarea name="body" required maxLength={2000} rows={4} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+                <textarea name="body" required maxLength={2000} rows={4} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
               </label>
               <Field label="Answer 1" name="a" required maxLength={120} />
               <Field label="Answer 2" name="b" required maxLength={120} />

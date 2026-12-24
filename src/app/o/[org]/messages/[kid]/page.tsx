@@ -40,7 +40,7 @@ export default async function StaffThreadPage({ params }: PageProps<"/o/[org]/me
         </ul>
         <ActionForm action={sendMessage.bind(null, path, kidId)} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1.5 text-sm font-bold">Message
-            <textarea name="body" required maxLength={1000} rows={2} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+            <textarea name="body" required maxLength={1000} rows={2} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
           </label>
           <div><Submit>Send</Submit></div>
         </ActionForm>

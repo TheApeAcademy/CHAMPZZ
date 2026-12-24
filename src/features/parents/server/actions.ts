@@ -1,8 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { getViewer } from "@/lib/auth/viewer";
+import { getViewer, requireAdult } from "@/lib/auth/viewer";
 import { friendlyError } from "@/lib/errors";
 import { supabaseServer } from "@/lib/supabase/server";
+import { pinSchema } from "@/lib/validation";
 import type { ActionState } from "@/components/ui/action-form";
 
 /** Which updates this parent wants. Check-in, pickup and safeguarding are never optional. */
@@ -14,4 +15,15 @@ export async function saveFamilyUpdates(_prev: ActionState, data: FormData): Pro
   if (error) return { error: friendlyError(error) };
   revalidatePath("/p");
   return { ok: "Saved." };
+}
+
+/** A parent picks 4 new pictures for their child. The database checks they are this child's grown-up. */
+export async function setKidPictures(kidId: string, _prev: ActionState, data: FormData): Promise<ActionState> {
+  await requireAdult(`/p/kids/${kidId}`);
+  const pin = pinSchema.safeParse(data.get("pin"));
+  if (!pin.success) return { error: "Pick 4 pictures." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("reset_kid_pin", { p_kid: kidId, p_pin: pin.data });
+  if (error) return { error: friendlyError(error) };
+  return { ok: "New pictures saved. They can sign in with them now." };
 }

@@ -4,6 +4,7 @@ import { Submit } from "@/components/ui/submit";
 import { getKidSnapshot } from "@/features/kids/server/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { addJournal, deleteJournal, markAnswered } from "@/features/delight/server/actions";
+import { NeedsGrownUp } from "@/features/account/components/needs-grown-up";
 import Link from "next/link";
 import { PRAYER_COUNTRIES, flagEmoji } from "@/content/prayer-countries";
 
@@ -14,6 +15,8 @@ export default async function JournalPage({ params }: PageProps<"/k/[org]/journa
   const k = await getKidSnapshot(org);
   const supabase = await supabaseServer();
   const { data: entries } = await supabase.from("journal_entries").select("id, kind, body, answered_at, created_at").order("created_at", { ascending: false }).limit(50);
+  const { data: acct } = await supabase.rpc("my_account");
+  const waiting = Boolean(acct?.[0]?.needs_grown_up);
   const day = Math.floor(new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: k.org.timezone }).format(new Date())}T00:00:00Z`).getTime() / 86_400_000);
   const country = PRAYER_COUNTRIES[day % PRAYER_COUNTRIES.length];
   const path = `/k/${org}`;
@@ -33,7 +36,7 @@ export default async function JournalPage({ params }: PageProps<"/k/[org]/journa
           <p className="mt-1 text-sm text-cream/80">{country.focus}</p>
         </section>
       ) : null}
-      <ActionForm action={addJournal.bind(null, org)} className="flex flex-col gap-3 rounded-[20px] bg-surface p-4">
+      {waiting ? <NeedsGrownUp slug={org} what="Your journal opens" /> : <ActionForm action={addJournal.bind(null, org)} className="flex flex-col gap-3 rounded-[20px] bg-surface p-4">
         <fieldset className="flex flex-wrap gap-3">
           <legend className="mb-1 text-sm font-extrabold">What is it?</legend>
           {(k.org.faithMode ? ["prayer", "thanks", "note"] : ["thanks", "note"]).map((v, i) => (
@@ -41,10 +44,10 @@ export default async function JournalPage({ params }: PageProps<"/k/[org]/journa
           ))}
         </fieldset>
         <label className="flex flex-col gap-1 font-bold">Write it here
-          <textarea name="body" required maxLength={1000} rows={3} className="rounded-[14px] border border-line bg-cream p-3 text-base font-normal" />
+          <textarea name="body" required maxLength={1000} rows={3} className="rounded-[16px] border-2 border-ink bg-cream p-3 text-base font-normal" />
         </label>
         <Submit>Save</Submit>
-      </ActionForm>
+      </ActionForm>}
       <ul className="flex flex-col gap-2" data-testid="journal-list">
         {(entries ?? []).map((e) => (
           <li key={e.id} className="flex flex-col gap-1 rounded-[16px] bg-surface p-3">

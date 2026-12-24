@@ -1,11 +1,13 @@
 "use server";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isOutage, OUTAGE_MESSAGE, supabaseServer } from "@/lib/supabase/server";
 import { getViewer, homeFor } from "@/lib/auth/viewer";
 import { env } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { isLeaked, LEAKED_MESSAGE } from "@/lib/auth/leaked-password";
+import { requestIp } from "@/lib/request-ip";
+import { recoveryCodeSchema } from "@/lib/validation";
 import type { ActionState } from "@/components/ui/action-form";
 
 const USERNAME = /^[a-z0-9._]{3,24}$/;
@@ -40,16 +42,15 @@ export async function signUp(_prev: ActionState, data: FormData): Promise<Action
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const d = parsed.data;
   const dest = safeNext(d.next) ?? "/onboarding";
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || h.get("x-real-ip") || "unknown";
-  const { data: allowed, error: throttleErr } = await supabaseAdmin().rpc("svc_signup_allowed", { p_ip: ip });
+  if (await isLeaked(d.password)) return { error: LEAKED_MESSAGE };
+  const { data: allowed, error: throttleErr } = await supabaseAdmin().rpc("svc_signup_allowed", { p_ip: await requestIp() });
   if (throttleErr) return { error: OUTAGE_MESSAGE };
   if (!allowed) return { error: "Lots of accounts were made from this network just now. Please try again later." };
   const supabase = await supabaseServer();
 
   // No email: create a ready-to-use account straight away, no confirmation step.
   if (!d.email) {
-    const { error } = await supabaseAdmin().auth.admin.createUser({
+    const { data: made, error } = await supabaseAdmin().auth.admin.createUser({
       email: usernameEmail(d.username),
       password: d.password,
       email_confirm: true,
@@ -58,7 +59,9 @@ export async function signUp(_prev: ActionState, data: FormData): Promise<Action
     if (error) return { error: /already|exists|registered/i.test(error.message) ? "That username is taken. Try another." : "We could not create your account. Please try again." };
     const { error: signInErr } = await supabase.auth.signInWithPassword({ email: usernameEmail(d.username), password: d.password });
     if (signInErr) return { error: "Account made. Please sign in." };
-    redirect(dest);
+    const { data: code } = await supabaseAdmin().rpc("svc_issue_recovery_code", { p_user: made.user!.id });
+    if (!code) redirect(dest);
+    return { ok: "Write down this recovery code. It is the only way back in if you forget your password, because you did not add an email.", value: code, valueLabel: "Your recovery code", next: dest };
   }
 
   const { data: res, error } = await supabase.auth.signUp({
@@ -108,8 +111,9 @@ export async function signIn(_prev: ActionState, data: FormData): Promise<Action
     return { error: "That username/email and password do not match." };
   }
   const next = safeNext(parsed.data.next);
-  if (next) redirect(next);
   const viewer = await getViewer();
+  if (viewer.kind === "adult" && viewer.twoStep === "needed") redirect(`/two-step${next ? `?next=${encodeURIComponent(next)}` : ""}`);
+  if (next) redirect(next);
   redirect(viewer.kind === "adult" ? homeFor(viewer) : "/");
 }
 
@@ -143,11 +147,46 @@ const resetSchema = z.object({
 
 export async function setNewPassword(_prev: ActionState, data: FormData): Promise<ActionState> {
   const viewer = await getViewer();
+  if (viewer.kind === "adult" && viewer.twoStep === "needed") redirect("/two-step?next=/reset-password");
   if (viewer.kind !== "adult") return { error: "Your reset link has expired. Ask for a new one." };
   const parsed = resetSchema.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const supabase = await supabaseServer();
+  if (await isLeaked(parsed.data.password)) return { error: LEAKED_MESSAGE };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: error.code === "same_password" ? "Choose a password you have not used here before." : "We could not change your password. Please try again." };
   redirect(homeFor(viewer));
+}
+
+const recoverSchema = z.object({
+  login: z.string().trim().min(1, "Enter your username or email.").max(254),
+  code: recoveryCodeSchema,
+  password: z.string().min(8, "Use at least 8 characters.").max(128),
+});
+
+/** A recovery code instead of an email link: sets a new password, signs in and hands out a fresh code. */
+export async function recoverWithCode(_prev: ActionState, data: FormData): Promise<ActionState> {
+  const parsed = recoverSchema.safeParse(Object.fromEntries(data));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
+  const { login, code, password } = parsed.data;
+  if (await isLeaked(password)) return { error: LEAKED_MESSAGE };
+  const email = login.includes("@") ? login.toLowerCase() : usernameEmail(login.toLowerCase());
+  const admin = supabaseAdmin();
+  const { data: found, error: findErr } = await admin.rpc("svc_user_by_email", { p_email: email });
+  if (findErr) return { error: OUTAGE_MESSAGE };
+  // Kids set new pictures instead; to this form they look like an unknown name.
+  const isKid = found ? (await admin.auth.admin.getUserById(found)).data.user?.app_metadata?.kind === "kid" : false;
+  const user = isKid ? null : found;
+  const { data: result, error } = await admin.rpc("svc_use_recovery_code", { p_user: user as string, p_code: code, p_ip: await requestIp() });
+  if (error) return { error: OUTAGE_MESSAGE };
+  if (result === "limited") return { error: "Too many tries. Please wait 10 minutes." };
+  if (result !== "ok" || !user) return { error: "That name and recovery code do not match." };
+  const { error: updErr } = await admin.auth.admin.updateUserById(user, { password });
+  if (updErr) return { error: "We could not change your password. Please try again." };
+  const supabase = await supabaseServer();
+  await supabase.auth.signInWithPassword({ email, password });
+  // Anyone else still signed in with the old password is signed out.
+  await supabase.auth.signOut({ scope: "others" });
+  const { data: fresh } = await admin.rpc("svc_issue_recovery_code", { p_user: user });
+  return { ok: "Your new password is saved and you are signed in. Your old code is used up, so write down this new one.", value: fresh ?? undefined, valueLabel: "Your new recovery code", next: "/account" };
 }

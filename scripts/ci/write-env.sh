@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds .env.local for CI from the running local Supabase stack.
-# Test-only values: the payment and AI providers are the local fake server.
+# Test-only values: the payment provider and the leaked-password service are the local fake server.
 set -euo pipefail
 eval "$(npx supabase status -o env)"
 PUB="${PUBLISHABLE_KEY:-${ANON_KEY:-}}"
@@ -19,8 +19,7 @@ KID_EMAIL_DOMAIN=kids.champzz.test
 FLUTTERWAVE_SECRET_KEY=FLWSECK_TEST-local-fake
 FLUTTERWAVE_WEBHOOK_HASH=ci-$(openssl rand -hex 16)
 FLUTTERWAVE_API_BASE=http://localhost:3999/v3
-GEMINI_API_KEY=gemini-ci-fake
-CHAMPZZ_GEMINI_BASE_URL=http://localhost:3999/gemini
+LEAKED_PASSWORDS_BASE=http://localhost:3999/pwned
 OFFLINE_BANK_NAME=Test Bank
 OFFLINE_ACCOUNT_NUMBER=0123456789
 OFFLINE_ACCOUNT_NAME=Champzz Test

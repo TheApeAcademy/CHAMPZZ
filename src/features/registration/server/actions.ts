@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdult } from "@/lib/auth/viewer";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { kidEmail, kidPassword } from "@/lib/auth/kid-credentials";
+import { attachKidUser, kidEmail, kidPassword } from "@/lib/auth/kid-credentials";
 import { friendlyError } from "@/lib/errors";
 import { POLICY_VERSION, pinSchema } from "@/lib/validation";
 import type { ActionState } from "@/components/ui/action-form";
@@ -70,20 +70,6 @@ const homeSchema = z.object({
   consent: z.literal("on", { error: "Please tick the consent box to continue." }),
 });
 
-/** Create the kid's own auth user around a kid row the database just made. */
-async function attachKidUser(kid: { kid_id: string; organization_id: string }): Promise<boolean> {
-  const admin = supabaseAdmin();
-  const { data: created, error } = await admin.auth.admin.createUser({
-    email: kidEmail(kid.kid_id),
-    password: kidPassword(kid.kid_id),
-    email_confirm: true,
-    app_metadata: { kind: "kid", kid_id: kid.kid_id, organization_id: kid.organization_id },
-  });
-  if (error || !created.user) return false;
-  await admin.rpc("svc_attach_kid_user", { p_kid: kid.kid_id, p_user: created.user.id });
-  return true;
-}
-
 /** A parent adds a child to Champzz at home: no club, games and quests only. */
 export async function addHomeKid(_prev: ActionState, data: FormData): Promise<ActionState> {
   const viewer = await requireAdult("/p");
@@ -107,11 +93,10 @@ export async function addHomeKid(_prev: ActionState, data: FormData): Promise<Ac
 
 const approveSchema = z.object({
   code: z.string().trim().toUpperCase().regex(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/, "Codes look like ABCD-2345."),
-  content: z.enum(["faith", "play"]),
   consent: z.literal("on", { error: "Please tick the consent box to continue." }),
 });
 
-/** A parent approves an account their child started, and becomes its grown-up. */
+/** A grown-up adds themselves to an account the child made. */
 export async function approveKidSignup(_prev: ActionState, data: FormData): Promise<ActionState> {
   const viewer = await requireAdult("/approve");
   if (!viewer.emailConfirmed) return { error: "Please confirm your email address first, then try again." };
@@ -119,10 +104,12 @@ export async function approveKidSignup(_prev: ActionState, data: FormData): Prom
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const d = parsed.data;
   const { data: rows, error } = await supabaseAdmin().rpc("svc_approve_kid_signup", {
-    p_parent: viewer.userId, p_code: d.code, p_faith: d.content === "faith", p_policy_version: POLICY_VERSION, p_scopes: { photos: false },
+    p_parent: viewer.userId, p_code: d.code, p_faith: true, p_policy_version: POLICY_VERSION, p_scopes: { photos: false },
   });
   const kid = rows?.[0];
-  if (error || !kid) return { error: error?.message.includes("invalid_approval_code") ? "That code is not valid or has expired. Ask your child to start again." : friendlyError(error) };
-  if (!(await attachKidUser(kid))) return { error: "We could not finish the account. Please try again." };
-  redirect(`/p?added=${encodeURIComponent(kid.username)}`);
+  if (error || !kid) return { error: error?.message.includes("invalid_approval_code") ? "That code is not valid or has expired. Ask your child to make a new one." : friendlyError(error) };
+  // Accounts the child made themselves already have their own sign-in.
+  const { data: row } = await supabaseAdmin().from("kids").select("user_id").eq("id", kid.kid_id).single();
+  if (!row?.user_id && !(await attachKidUser(kid))) return { error: "We could not finish the account. Please try again." };
+  redirect(`/p?linked=${encodeURIComponent(kid.username)}`);
 }

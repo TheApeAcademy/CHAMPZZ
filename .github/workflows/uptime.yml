@@ -1,0 +1,44 @@
+name: Is the site up?
+
+# Runs from main only. Opens an issue assigned to the owner when the live site
+# stops answering, so GitHub emails them, and closes it when it is back.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency: uptime
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      SITE: ${{ vars.SITE_URL || 'https://champzz.vercel.app' }}
+      TITLE: "Champzz is down"
+    steps:
+      - name: Check the site and its database
+        id: check
+        run: |
+          for try in 1 2 3; do
+            code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$SITE/api/health" || true)
+            [ "$code" = 200 ] && break
+            [ "$try" = 3 ] || sleep 30
+          done
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Open or close the alert
+        env:
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == \"$TITLE\"))[0].number // empty")
+          if [ "$CODE" = 200 ]; then
+            [ -z "$open" ] || gh issue close "$open" --comment "It is back."
+          elif [ -z "$open" ]; then
+            gh issue create --title "$TITLE" --assignee "$OWNER" --body "$SITE did not answer properly three times in a row (code $CODE). 503 usually means the database is paused or unreachable. Check Supabase first, then the Vercel logs. This closes by itself when the site is back."
+          fi

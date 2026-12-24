@@ -5,6 +5,7 @@ import { getKidSnapshot } from "@/features/kids/server/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { signedUploadUrls } from "@/lib/uploads";
 import { uploadStuff } from "@/features/delight/server/actions";
+import { Empty } from "@/features/kids/components/empty";
 
 export const metadata = { title: "My Stuff" };
 
@@ -23,10 +24,11 @@ export default async function StuffPage({ params }: PageProps<"/k/[org]/stuff">)
           <input type="file" name="picture" accept="image/png,image/jpeg,image/webp" required className="text-base font-normal" />
         </label>
         <label className="flex flex-col gap-1 font-bold">Title (optional)
-          <input name="caption" maxLength={100} className="min-h-11 rounded-[12px] border border-line bg-cream px-3 font-normal" />
+          <input name="caption" maxLength={100} className="min-h-11 rounded-[16px] border-2 border-ink bg-cream px-3 font-normal" />
         </label>
         <Submit>Send to My Stuff</Submit>
       </ActionForm>
+      {(items ?? []).length === 0 ? <Empty art="champ" title="Your wall is empty">Draw something, take a picture of it and send it in.</Empty> : null}
       <ul className="grid grid-cols-2 gap-3" data-testid="stuff-list">
         {(items ?? []).map((i) => (
           <li key={i.id} className="flex flex-col gap-1 rounded-[16px] bg-surface p-2" data-status={i.status}>

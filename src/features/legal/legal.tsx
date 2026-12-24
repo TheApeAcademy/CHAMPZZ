@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** Facts the legal pages share. Change them here, not in the pages. */
 export const LEGAL = {
   operator: "Champzz Global",
-  effective: "4 December 2026",
+  effective: "24 December 2026",
 };
 
 /** Set LEGAL_CONTACT_EMAIL in Vercel. Until then the pages point people to their club. */

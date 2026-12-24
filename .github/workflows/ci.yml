@@ -3,13 +3,17 @@ name: CI
 on:
   pull_request:
   push:
-    # The branch Vercel deploys to production. Pull requests cover everything else.
+    # Tested here, then released by the last job. Pull requests cover everything else.
     branches: [main]
   workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A release half way through is never cut short.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
 
 jobs:
   lint:
@@ -83,3 +87,19 @@ jobs:
           echo "Database tests: ${{ steps.db.outcome }}"
           echo "End-to-end tests: ${{ steps.e2e.outcome }}"
           exit 1
+
+  release:
+    name: Release to the live site
+    # Vercel builds the live site from the `production` branch, and only this
+    # job moves it: a commit on main goes live only after everything above passes.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: git push origin HEAD:refs/heads/production

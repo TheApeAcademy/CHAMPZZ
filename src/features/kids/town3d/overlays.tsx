@@ -94,7 +94,7 @@ function HouseSheet({ kind, slug, go, close, tablet }: { kind: "desk" | "notices
   useEffect(() => { let live = true; getHouse(slug).then((h) => { if (live) setHouse(h ?? "failed"); }).catch(() => { if (live) setHouse("failed"); }); return () => { live = false; }; }, [slug]);
   const title = { desk: "My desk", notices: "My noticeboard", calendar: "My calendar", books: "My bookshelf" }[kind];
   if (!house || house === "failed") return <Sheet title={title} onClose={close}><p className="text-lg font-bold">{house ? "This did not load. Close it and try again." : "One moment"}</p></Sheet>;
-  const shelf = [...(house.faith ? [["My verses and notes", "bible?open=mine", "#C3DAFF"], ["Reading plans", "reading", "#FFE08A"]] : []), ["My journal", "journal", "#E4DBFF"], ["My story quests", "quests", "#B9F0D2"]] as const;
+  const shelf = [...(house.faith ? [["My verses and notes", "bible?open=mine", "#C3DAFF"], ["Reading plans", "reading", "#FFE08A"]] : []), ["My journal", "journal", "#E4DBFF"], ["My story quests", "quest", "#B9F0D2"]] as const;
   return (
     <Sheet title={title} onClose={close} wide={kind === "notices"}>
       {kind === "notices" ? <Noticeboard house={house} base={base} /> : kind === "calendar" ? <Calendar house={house} base={base} /> : kind === "desk" ? <><Desk house={house} base={base} /><button type="button" className={big} onClick={tablet}>Use my tablet</button></> : (

@@ -25,11 +25,11 @@ export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
         <p className="text-sm font-extrabold uppercase tracking-widest text-brand">Club directory</p>
         <h1 className="font-display text-4xl font-black italic uppercase">Find a club</h1>
         <p className="max-w-2xl text-muted">
-          Churches, clubs and schools on Champzz. Follow one to see its news in your feed. To sign a child up, a parent registers them on the club&apos;s page with the club&apos;s join code. Kids never join on their own.
+          Churches, clubs and schools on Champzz. Follow one to see its news in your feed. To join one, you need its join code: parents use it on the club&apos;s page, and children can use it when they <Link className="font-bold underline" href="/start">make their own account</Link>. The club always lets each child in itself.
         </p>
         <form className="flex max-w-xl gap-2" role="search">
           <label className="sr-only" htmlFor="club-search">Search clubs</label>
-          <input id="club-search" name="q" defaultValue={query} placeholder="Search by name, city or what they do" className="min-h-11 flex-1 rounded-[12px] border border-line bg-surface px-3" />
+          <input id="club-search" name="q" defaultValue={query} placeholder="Search by name, city or what they do" className="min-h-11 flex-1 rounded-[16px] border-2 border-ink bg-surface px-3" />
           <button type="submit" className={buttonClass()}>Search</button>
         </form>
       </section>

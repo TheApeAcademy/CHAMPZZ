@@ -26,7 +26,7 @@ export async function AdultShell({ children, who, nav, wide = false, bottomBar }
             {nav}
           </nav>
           {signedIn ? <Bell userId={viewer.userId} href="/notifications" /> : null}
-          {who ? <span className="hidden max-w-[14ch] truncate text-sm font-bold text-muted lg:inline">{who}</span> : null}
+          {signedIn ? <Link href="/account" className={chip}>Account</Link> : null}
           {who ? (
             <form action={signOut}>
               <button type="submit" className="min-h-11 rounded-full px-3 text-[15px] font-extrabold text-ink underline underline-offset-2">Sign out</button>

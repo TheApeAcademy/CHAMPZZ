@@ -6,6 +6,7 @@ import { getKidSnapshot } from "@/features/kids/server/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { STATUS_STYLE, workStatus } from "@/features/classlife/status";
 import { finishWork, submitWork } from "@/features/classlife/server/actions";
+import { Empty } from "@/features/kids/components/empty";
 
 export const metadata = { title: "My Class" };
 
@@ -51,7 +52,7 @@ export default async function KidClassPage({ params }: PageProps<"/k/[org]/class
               ) : a.status === "published" ? (
                 <ActionForm action={submitWork.bind(null, org, a.id)} className="flex flex-col gap-2">
                   <label className="flex flex-col gap-1 text-sm font-bold">{s ? "Change your answer" : "Your answer"}
-                    <textarea name="body" required maxLength={4000} rows={3} defaultValue={s?.body ?? d} className="rounded-[12px] border border-line bg-cream p-2 text-base font-normal" />
+                    <textarea name="body" required maxLength={4000} rows={3} defaultValue={s?.body ?? d} className="rounded-[16px] border-2 border-ink bg-cream p-2 text-base font-normal" />
                   </label>
                   <div className="flex flex-wrap gap-2">
                     <Submit>{s ? "Update" : "Hand it in"}</Submit>
@@ -62,7 +63,7 @@ export default async function KidClassPage({ params }: PageProps<"/k/[org]/class
             </li>
           );
         })}
-        {(work ?? []).length === 0 ? <li className="text-sm text-muted">No class work right now.</li> : null}
+        {(work ?? []).length === 0 ? <Empty as="li" art="school" title="No class work right now">You&apos;re all caught up.</Empty> : null}
       </ul>
       <h2 className="text-xl font-extrabold">Lessons</h2>
       <ul className="flex flex-col gap-3" data-testid="kid-lessons">
@@ -81,7 +82,7 @@ export default async function KidClassPage({ params }: PageProps<"/k/[org]/class
             ) : null}
           </li>
         ))}
-        {(lessons ?? []).length === 0 ? <li className="text-sm text-muted">No lessons yet.</li> : null}
+        {(lessons ?? []).length === 0 ? <Empty as="li" art="storytime" title="No lessons yet">Your teacher&apos;s stories will be kept here.</Empty> : null}
       </ul>
     </KidShell>
   );

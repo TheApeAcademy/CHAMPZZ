@@ -6,7 +6,6 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getViewer, requireOrgRole } from "@/lib/auth/viewer";
 import { friendlyError } from "@/lib/errors";
 import { mimeFor, sniffImage } from "@/lib/images";
-import { askBuddy, buddyConfigured, CONTACT_REPLY, DISTRESS_REPLY, screen, type BuddyTurn } from "@/lib/ai/buddy";
 import type { ActionState } from "@/components/ui/action-form";
 
 const uuid = z.uuid();
@@ -124,52 +123,4 @@ export async function moderate(slug: string, uploadId: string, approve: boolean)
   // a rejected picture is deleted for good; the row stays as a record that it was checked
   if (!error && !approve && path) await supabaseAdmin().storage.from("kid-uploads").remove([path]);
   revalidatePath(`/o/${slug}/moderation`);
-}
-
-// ---------- Champ Buddy ----------
-
-type BuddyStatus = { plan: boolean; club: boolean; consent: boolean; active: boolean; used_today: number; limit: number; faith: boolean };
-
-export async function buddySend(slug: string, _prev: ActionState, data: FormData): Promise<ActionState> {
-  const kid = await kidFor(slug);
-  if (!kid) return { error: "Please sign in again." };
-  const text = z.string().trim().min(1, "Write a message first.").max(500, "Keep it under 500 characters.").safeParse(data.get("message"));
-  if (!text.success) return { error: text.error.issues[0]?.message };
-  const supabase = await supabaseServer();
-  const { data: s } = await supabase.rpc("ai_status");
-  const st = s as BuddyStatus | null;
-  if (!st?.plan || !st.club || !st.consent || !st.active) return { error: "Champ Buddy is not switched on for you." };
-  if (st.used_today >= st.limit) return { error: "That's lots of chatting today! Champ Buddy will be back tomorrow." };
-
-  const verdict = screen(text.data);
-  let reply: string;
-  if (verdict === "distress") reply = DISTRESS_REPLY;
-  else if (verdict === "contact") reply = CONTACT_REPLY;
-  else {
-    if (!buddyConfigured()) return { error: "Champ Buddy is not set up yet. Check back soon!" };
-    const { data: recent } = await supabase.from("ai_messages").select("role, body").eq("kid_id", kid.kid.id).order("id", { ascending: false }).limit(10);
-    reply = await askBuddy(((recent ?? []) as BuddyTurn[]).reverse(), text.data, st.faith);
-  }
-  // logged with the service role so the record cannot be edited by the child
-  const { error } = await supabaseAdmin().rpc("svc_log_ai", { p_kid: kid.kid.id, p_kid_text: text.data, p_reply: reply, p_flagged: verdict === "distress" });
-  if (error) return { error: friendlyError(error) };
-  revalidatePath(`/k/${slug}/buddy`);
-  return null;
-}
-
-export async function setBuddyConsent(kidId: string, allow: boolean): Promise<void> {
-  const viewer = await getViewer();
-  if (viewer.kind !== "adult" || !uuid.safeParse(kidId).success) return;
-  const supabase = await supabaseServer();
-  await supabase.rpc("set_ai_consent", { p_kid: kidId, p_allow: allow });
-  revalidatePath(`/p/kids/${kidId}`);
-}
-
-export async function setBuddyEnabled(slug: string, _prev: ActionState, data: FormData): Promise<ActionState> {
-  const { org } = await requireOrgRole(slug, ["org_admin"]);
-  const supabase = await supabaseServer();
-  const { data: updated, error } = await supabase.from("organizations").update({ ai_enabled: data.get("enabled") === "on" }).eq("id", org.id).select("id");
-  if (error || !updated?.length) return { error: friendlyError(error ?? { message: "organization_not_active" }) };
-  revalidatePath(`/o/${slug}/settings`);
-  return { ok: "Champ Buddy setting saved." };
 }

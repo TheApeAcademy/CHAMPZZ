@@ -25,6 +25,12 @@ begin
   execute 'set local role authenticated';
 end $$;
 
+-- the same person, now signed in with their second step
+create function tests.two_step() returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', (current_setting('request.jwt.claims')::jsonb || '{"aal": "aal2"}')::text, true);
+end $$;
+
 create function tests.reset() returns void language plpgsql as $$
 begin
   execute 'reset role';
@@ -195,7 +201,7 @@ select tests.act_as(tests.id('kiduser_a'));
 select is((select array_agg(id) from public.organizations), array[tests.id('org_a')], 'kid A sees only org A');
 select tests.reset();
 
-select tests.act_as(tests.id('platform'));
+select tests.act_as(tests.id('platform')); select tests.two_step();
 select is((select count(*)::int from public.kids where organization_id in (tests.id('org_a'), tests.id('org_b'))), 4, 'platform admin sees kids in every org');
 select tests.reset();
 

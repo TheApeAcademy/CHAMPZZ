@@ -1,14 +1,14 @@
-// A stand-in for Flutterwave's (and, for Champ Buddy, the Anthropic API's) hosted checkout and verify API, for local
+// A stand-in for Flutterwave's hosted checkout and verify API, for local
 // end-to-end tests only. Shapes follow Flutterwave's v3 docs (see
 // docs/PAYMENTS.md). Never used outside tests.
 import http from "node:http";
+import { createHash } from "node:crypto";
 
 const PORT = Number(process.env.FAKE_FLW_PORT ?? 3999);
 const KEY = process.env.FLUTTERWAVE_SECRET_KEY ?? "FLWSECK_TEST-local-fake";
 const byRef = new Map();
 const byId = new Map();
 let nextId = 9000001;
-let lastAnthropic = null;
 
 function json(res, code, body) {
   res.writeHead(code, { "Content-Type": "application/json" });
@@ -37,15 +37,13 @@ function pay(txRef) {
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url, `http://localhost:${PORT}`);
-    // A stand-in for the Gemini generateContent API (Champ Buddy tests only).
-    // It records the last request so tests can check what was (and was not) sent.
-    if (url.pathname.startsWith("/gemini/v1beta/models/") && req.method === "POST") {
-      lastAnthropic = { url: req.url, headers: req.headers, body: JSON.parse(await readBody(req)) };
-      return json(res, 200, {
-        candidates: [{ content: { role: "model", parts: [{ text: "Great question, Champ! Rainbows happen when sunlight shines through raindrops." }] }, finishReason: "STOP" }],
-      });
+    // A stand-in for the leaked-password service: only "password1234" is known.
+    const range = url.pathname.match(/^\/pwned\/([0-9A-F]{5})$/);
+    if (range) {
+      const h = createHash("sha1").update("password1234").digest("hex").toUpperCase();
+      res.writeHead(200, { "Content-Type": "text/plain" });
+      return res.end(h.startsWith(range[1]) ? `${h.slice(5)}:126927\r\n${"0".repeat(35)}:0` : `${"0".repeat(35)}:0`);
     }
-    if (url.pathname === "/gemini/last") return json(res, 200, lastAnthropic ?? {});
     if (req.method === "POST" && url.pathname === "/v3/payments") {
       if (req.headers.authorization !== `Bearer ${KEY}`) return json(res, 401, { status: "error" });
       const body = JSON.parse((await readBody(req)) || "{}");

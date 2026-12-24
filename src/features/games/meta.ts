@@ -26,10 +26,13 @@ export function arenaName(key: ArenaGame, faith: boolean) {
 
 export const JIGSAW_IMAGES = {
   faith: [
-    { src: "/placeholders/scene-noah.webp", w: 427, h: 640, alt: "Noah's ark" },
-    { src: "/placeholders/scene-david.webp", w: 427, h: 640, alt: "David" },
-    { src: "/placeholders/scene-moses.webp", w: 427, h: 640, alt: "Moses" },
-    { src: "/placeholders/scene-daniel.webp", w: 640, h: 357, alt: "Daniel" },
+    { src: "/art/story-noah.webp", w: 600, h: 800, alt: "Noah's ark" },
+    { src: "/art/story-david.webp", w: 600, h: 800, alt: "David the shepherd" },
+    { src: "/art/story-moses.webp", w: 600, h: 800, alt: "Moses crossing the sea" },
+    { src: "/art/story-daniel.webp", w: 600, h: 800, alt: "Daniel and the lions" },
+    { src: "/art/story-jonah.webp", w: 600, h: 800, alt: "Jonah and the big fish" },
+    { src: "/art/story-esther.webp", w: 600, h: 800, alt: "Queen Esther" },
+    { src: "/art/story-jacob.webp", w: 600, h: 800, alt: "Jacob's dream" },
   ],
   general: [
     { src: "/art/jigsaw-gate.webp", w: 640, h: 640, alt: "The gate of Champ Town" },

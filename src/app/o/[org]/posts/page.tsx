@@ -24,7 +24,7 @@ export default async function PostsPage({ params }: PageProps<"/o/[org]/posts">)
         <ActionForm action={createPost.bind(null, slug)} className="flex flex-col gap-3">
           <Field label="Title" name="title" required maxLength={100} />
           <label className="flex flex-col gap-1.5 text-sm font-bold">Post
-            <textarea name="body" required maxLength={3000} rows={4} className="rounded-[12px] border border-line bg-surface p-3 text-base font-normal" />
+            <textarea name="body" required maxLength={3000} rows={4} className="rounded-[16px] border-2 border-ink bg-surface p-3 text-base font-normal" />
           </label>
           <label className="flex items-center gap-2 text-sm font-bold"><input type="checkbox" name="publish" defaultChecked className="h-5 w-5" /> Publish on the Clubhouse now</label>
           <div><Submit>Save post</Submit></div>

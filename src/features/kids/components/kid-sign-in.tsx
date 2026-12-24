@@ -42,7 +42,7 @@ export function KidSignIn({ action, club, below }: { action: (prev: ActionState,
             <Submit variant="gold" size="lg" className="min-h-[68px] border-[3px] font-display text-[26px] italic uppercase [font-stretch:80%]">Let&apos;s go</Submit>
           </ActionForm>
         </div>
-        <p className="text-center text-base font-extrabold text-muted">Forgot your pictures? Ask your teacher or your grown-up.</p>
+        <p className="text-center text-base font-extrabold text-muted">Forgot your pictures? <Link className="font-black text-brand underline" href="/forgot-pictures">Pick new ones</Link></p>
         {below}
       </main>
     </div>

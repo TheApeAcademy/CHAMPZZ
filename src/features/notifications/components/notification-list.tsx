@@ -17,7 +17,7 @@ export async function NotificationList({ userId, path }: { userId: string; path:
             <p className="text-xs text-muted">{new Date(n.created_at).toLocaleString("en-GB")}</p>
           </li>
         ))}
-        {items.length === 0 ? <li className="text-sm text-muted">Nothing new.</li> : null}
+        {items.length === 0 ? <li className="text-sm text-muted">You&apos;re all caught up. New things show up here.</li> : null}
       </ul>
     </div>
   );

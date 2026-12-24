@@ -31,7 +31,7 @@ export const GUIDE: GuideRole[] = [
       { title: "Start your club", body: "Create an account, then give your club a name and a web address. Champzz is free, no card needed.", where: "Start your club", art: `${A}/chapel.webp` },
       { title: "Make it yours", body: "Add your logo, colour and motto. Faith mode turns on memory verses, Faith Quest and the Bible games.", where: "Staff HQ › Settings", art: `${A}/card.webp` },
       { title: "Add classes and teachers", body: "Make a class for each age group. Send each teacher an invite link by WhatsApp, text or email.", where: "Staff HQ › Team", art: `${A}/storytime.webp` },
-      { title: "Share your join code", body: "Parents type your join code on your Clubhouse page to add their child. You can pause joining or approve every child.", where: "Staff HQ › Overview", art: `${A}/crew.webp` },
+      { title: "Share your join code", body: "Parents type your join code on your Clubhouse page to add their child. Children can use it to make their own account, then wait for you to let them in.", where: "Staff HQ › Overview", art: `${A}/crew.webp` },
       { title: "Post news and events", body: "Your Clubhouse page is your club's front door: news, events, your motto and the Add your child form.", where: "Clubhouse posts", art: `${A}/town.webp` },
       { title: "Watch it grow", body: "See who came on Sunday, who has not been seen in 3 weeks, and the points kids earn.", where: "Insights", art: `${A}/trophy.webp` },
     ],
@@ -45,7 +45,7 @@ export const GUIDE: GuideRole[] = [
     color: "#1E8F5A",
     ink: "#FFFFFF",
     tint: "#DCF5E6",
-    character: "/landing/teacher.webp",
+    character: "/landing/teacher-wave.webp",
     steps: [
       { title: "Accept your invite", body: "Open the link your club leader sent you and sign in. You land straight in your club's Staff HQ.", where: "Your invite link", art: `${A}/cabin.webp` },
       { title: "Check kids in", body: "Pick your class and tap each child as they arrive. Their parent gets a 4-number pickup code, and you check them out with it.", where: "Check-in", art: `${A}/crew.webp` },
@@ -85,7 +85,8 @@ export const GUIDE: GuideRole[] = [
     tint: "#FCEBC4",
     character: "/landing/daye-sit.webp",
     steps: [
-      { title: "Sign in with pictures", body: "Type your username, then tap your 4 secret pictures in the same order. Forgot them? Ask your teacher.", where: "Hi, Champ!", art: `${A}/rocket.webp` },
+      { title: "Make your account", body: "Say how old you are and pick 4 secret pictures. You get a username and a get-back-in code: copy both down.", where: "Become a Champ", art: `${A}/card.webp` },
+      { title: "Sign in with pictures", body: "Type your username, then tap your 4 secret pictures in the same order. Forgot them? Use your code to pick new ones.", where: "Hi, Champ!", art: `${A}/rocket.webp` },
       { title: "Explore Champ Town", body: "Tap any building to go in: your class, the Arena, Sunday School, the Hall of Champs and your own house.", where: "Champ Town", art: `${A}/town.webp` },
       { title: "Play and earn points", body: "Six Arena games and Road to Champ. Every game gives you Champ Points once a day, so practise as much as you like.", where: "The Arena", art: `${A}/arena.webp` },
       { title: "Keep your Fire Streak", body: "Open your Bible at the desk in My House and follow a reading plan. One rest day never breaks your streak.", where: "My House", art: `${A}/flame.webp` },

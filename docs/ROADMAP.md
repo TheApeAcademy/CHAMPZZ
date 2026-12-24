@@ -9,6 +9,7 @@ What the product vision asks for, and where the code is. Only features marked li
 | Bible Centre | Reader, search, highlights, saved verses, private notes, word meanings, device read-aloud, six reading plans | Recorded audio, more translations (needs licences) |
 | My Class | Lessons, announcements, class work (new, in progress, handed in, reviewed, completed), feedback | Photo and file hand-in for class work |
 | The Arena | Six games and Road to Champ | Teacher-hosted live games beyond the quiz |
+| Joining | Children make their own account, adults with or without an email, recovery codes, two-step sign-in, deletion | Nothing planned |
 | Parents | Progress, reading, class work, announcements, updates they choose, pickup codes, weekly report | Screen-time settings |
 | Town Square, Library, Media House, Creative Studio | Not started | Needs content partners and moderation first |
 

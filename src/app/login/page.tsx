@@ -13,7 +13,7 @@ export const metadata = { title: "Sign in" };
 
 /** One door for everyone: grown-ups (leaders, teachers, parents) here, kids at ?kid=1. */
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
-  const { next, confirm, kid } = await searchParams;
+  const { next, confirm, kid, deleted, twostep } = await searchParams;
   const nextPath = typeof next === "string" ? next : "";
 
   if (kid === "1") {
@@ -21,7 +21,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <KidSignIn
         action={kidSignInAnywhere}
         club={<Link href="/login" className="inline-flex min-h-11 items-center rounded-full border-[2.5px] border-ink bg-[#FFFDF7] px-4 text-sm font-black">Grown-ups</Link>}
-        below={<p className="text-center text-[15px]">New here? <Link className="font-black text-brand underline" href="/start">Start your Champzz account</Link></p>}
+        below={<>{deleted ? <p role="status" className="order-first rounded-[18px] border-2 border-ink bg-[#DCF5E6] px-4 py-3 text-center font-extrabold text-[#0B5A2E]">Your account has been deleted. Bye for now!</p> : null}<p className="text-center text-[15px]">New here? <Link className="font-black text-brand underline" href="/start">Make your own account</Link></p></>}
       />
     );
   }
@@ -32,6 +32,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       {confirm === "failed" ? (
         <Banner tone="warn">That link has expired or was already used. If you were confirming your email, try signing in now. To reset your password, ask for a new link.</Banner>
       ) : null}
+      {deleted ? <Banner tone="ok">Your account has been deleted.</Banner> : null}
+      {twostep === "off" ? <Banner tone="info">Two-step sign-in is off. Sign in, then set it up again from Your account.</Banner> : null}
       <ActionForm action={signIn} className="flex flex-col gap-[18px]">
         <input type="hidden" name="next" value={nextPath} />
         <Field big label="Username or email" name="login" autoComplete="username" autoCapitalize="none" spellCheck={false} placeholder="ada_okafor or you@yourclub.org" required />

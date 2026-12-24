@@ -14,7 +14,6 @@ const ROOMS = {
   class: { title: "My Class", img: "school", line: "Your class is where your Sunday school lessons and memory verses live. It opens when you join a class at your church or club." },
   messages: { title: "My Teacher", img: "cabin", line: "Here you can send your teacher messages. It opens when you join a class and have a teacher." },
   talk: { title: "Ears for You", img: "heart-tree", line: "Worried, scared or sad? Tell your mum, dad or a grown-up you trust right now. When you join a church or club, its grown-ups can listen here too." },
-  buddy: { title: "Champ Buddy", img: "puppy", line: "Champ Buddy is your helper for questions about the Bible and your lessons. It opens when you join a church or club." },
   events: { title: "Events", img: "chapel", line: "See what's coming up at your church or club. It opens when you join one." },
   stuff: { title: "My Stuff", img: "crew", line: "Homework and things your teacher shares with you. It opens when you join a class." },
   verse: { title: "Record-a-verse", img: "book", line: "Record your memory verse for your teacher to hear. It opens when you join a class." },

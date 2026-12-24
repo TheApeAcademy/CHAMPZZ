@@ -11,4 +11,7 @@ export const pinSchema = z.string().regex(/^(1[01]|[0-9])(-(1[01]|[0-9])){3}$/, 
 
 export const usernameSchema = z.string().trim().toLowerCase().regex(/^[a-z]+-[a-z]+-[0-9]{2}$/);
 
-export const POLICY_VERSION = "2026-11-25";
+export const POLICY_VERSION = "2026-12-24";
+
+/** Username-only adults use this too: letters, numbers, dots, underscores. */
+export const recoveryCodeSchema = z.string().trim().toUpperCase().transform((c) => c.replace(/[^A-Z0-9]/g, "")).pipe(z.string().length(12, "Recovery codes have 12 letters and numbers."));

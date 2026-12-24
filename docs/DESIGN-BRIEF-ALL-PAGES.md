@@ -57,7 +57,7 @@ Also: the footer logo sometimes shows only "Cha" (the animation doesn't finish).
 | Page | Route | Who | What it does and what's on it |
 |---|---|---|---|
 | My kids | `/p` | Parent | Each child's points, streak and level; **At the club now** (pickup codes); **Certificates**; **Club events** (add to calendar); **Files from the club** |
-| Child progress | `/p/kids/{id}` | Parent | Level and avatar, **Trophies**, **Certificates**, **Class work** with marks, **Recent visits**, **My Stuff** pictures, **Champ Buddy** history and the yes/no consent, Take-Home card |
+| Child progress | `/p/kids/{id}` | Parent | Level and avatar, **Trophies**, **Certificates**, **Class work** with marks, **Recent visits**, **My Stuff** pictures, Take-Home card |
 | Weekly report | `/p/kids/{id}/report` | Parent | Choose a week (**Weeks**): stars, visits, points, work, missed-Sunday alert. Printable |
 | Certificate | `/p/certificates/{id}` | Parent | The child's certificate, printable |
 
@@ -86,7 +86,6 @@ Also: the footer logo sometimes shows only "Cha" (the animation doesn't finish).
 | Prayer and journal | `/k/{club}/journal` | Private prayers and notes: **Save**, **Mark as answered**, **Delete** |
 | My Stuff | `/k/{club}/stuff` | Upload pictures (**Send to My Stuff**); a grown-up checks them first |
 | Talk to Someone | `/k/{club}/talk` | Tell a trusted adult something, anonymously if they want (**Send**); see replies. A safeguarding page |
-| Champ Buddy | `/k/{club}/buddy` | AI helper chat (**Send**); off unless the club and the parent both say yes; Pro plan only |
 | Alerts | `/k/{club}/alerts` | The kid's notifications |
 
 ### Staff (Org Admin and Teacher)
@@ -115,7 +114,6 @@ Also: the footer logo sometimes shows only "Cha" (the animation doesn't finish).
 | Photo checks | `/o/{club}/moderation` | Kids' pictures waiting for a check: **Approve**, **Reject** |
 | Clubhouse posts | `/o/{club}/posts` | News for the Clubhouse page (**Title**, draft or published, **Save post**, **Delete**) |
 | Digital Bank | `/o/{club}/media` | Club files (**Title**, **Who can see it**, **Upload**, **Delete**) |
-| Champ Buddy log | `/o/{club}/buddy` | Kids' AI chats, **Needs a look** first |
 | Insights | `/o/{club}/insights` | Kids, here today, new, points this week, work handed in, attendance trend, **Not seen in 3 weeks**, **Download your data** |
 | Search | `/o/{club}/search` | Search kids, lessons, class work and events |
 
@@ -123,7 +121,7 @@ Also: the footer logo sometimes shows only "Cha" (the animation doesn't finish).
 | Page | Route | What it does and what's on it |
 |---|---|---|
 | Team | `/o/{club}/team` | **People** (**Change role**, **Save role**, remove), **Invite someone** (**Role**, **Create invite link**), **Invites** (**Cancel invite**) |
-| Club settings | `/o/{club}/settings` | **Club name**, **Tagline**, motto, colour, faith mode, **Time zone**, **Save settings**; **Logo** (**Upload logo**); **Champ Buddy (AI helper)** switch |
+| Club settings | `/o/{club}/settings` | **Club name**, **Tagline**, motto, colour, faith mode, **Time zone**, **Save settings**; **Logo** (**Upload logo**) |
 | Seasons | `/o/{club}/seasons` | **Name**, **Starts**, **Ends**, **Save season**, list |
 | Audit log | `/o/{club}/audit` | Who did what, when |
 

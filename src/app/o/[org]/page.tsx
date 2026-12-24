@@ -7,7 +7,8 @@ import { Banner, Card, Field, Pill, Select, buttonClass } from "@/components/ui/
 import { Submit } from "@/components/ui/submit";
 import { requireOrgRole } from "@/lib/auth/viewer";
 import { supabaseServer } from "@/lib/supabase/server";
-import { addClass, approveKid, awardCollectible, confirmKid, giveStar, regenerateJoinCode, resetKidPin, updateRegistration } from "@/features/org/server/actions";
+import { deleteKid } from "@/features/account/server/actions";
+import { addClass, admitKid, approveKid, awardCollectible, confirmKid, giveStar, regenerateJoinCode, resetKidPin, updateRegistration } from "@/features/org/server/actions";
 import { startCheckout } from "@/features/billing/server/actions";
 import { assignTeacher } from "@/features/classlife/server/actions";
 import { StaffNav } from "@/components/staff-nav";
@@ -23,7 +24,7 @@ function money(minor: number, currency: string) {
 
 export default async function OrgPage({ params, searchParams }: PageProps<"/o/[org]">) {
   const { org: slug } = await params;
-  const { paid } = await searchParams;
+  const { paid, deleted } = await searchParams;
   const { viewer, org, roles } = await requireOrgRole(slug, ["org_admin", "teacher"]);
   const isAdmin = roles.includes("org_admin");
   const supabase = await supabaseServer();
@@ -33,7 +34,7 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
     supabase.from("classes").select("id, name, age_band, class_teachers(user_id)").eq("organization_id", org.id).eq("archived", false).order("name"),
     supabase
       .from("kids")
-      .select("id, first_name, last_initial, username, status, confirmed_at, created_at, classes(name), kid_stats(points_total, streak_current)")
+      .select("id, first_name, last_initial, username, status, confirmed_at, created_at, signup_band, classes(name), kid_stats(points_total, streak_current)")
       .eq("organization_id", org.id)
       .neq("status", "archived")
       .order("created_at", { ascending: false }),
@@ -105,7 +106,7 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
           <ul className="divide-y divide-line">
             {[
               openTalk ? { href: `/o/${slug}/talk`, title: `${openTalk} Talk to Someone ${openTalk === 1 ? "message" : "messages"}`, sub: "A child wants a trusted adult. Open it calmly and soon.", tone: "bg-[#FDE2DE] text-[#8A1B12]", urgent: true, icon: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" } : null,
-              waiting ? { href: "#kids", title: `${waiting} ${waiting === 1 ? "kid" : "kids"} waiting for approval`, sub: "Added by parents with your join code", tone: "bg-[#FCEBC4] text-[#5A3F00]", urgent: false, icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" } : null,
+              waiting ? { href: "#kids", title: `${waiting} ${waiting === 1 ? "kid" : "kids"} waiting for approval`, sub: "They used your join code", tone: "bg-[#FCEBC4] text-[#5A3F00]", urgent: false, icon: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" } : null,
               newKids ? { href: "#kids", title: `${newKids} new ${newKids === 1 ? "kid" : "kids"} to confirm`, sub: "Confirm at their first visit, or check them in", tone: "bg-[#DDE4FF] text-[#1D3BB8]", urgent: false, icon: "M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9" } : null,
               photoChecks ? { href: `/o/${slug}/moderation`, title: `${photoChecks} ${photoChecks === 1 ? "picture" : "pictures"} to check`, sub: "Kids' My Stuff uploads wait for a grown-up", tone: "bg-[#EADCF5] text-[#4A1D6B]", urgent: false, icon: "M3 5h18v14H3zM3 15l5-5 4 4 3-3 6 6" } : null,
             ].filter((x) => x !== null).map((n) => (
@@ -122,6 +123,7 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
         </section>
       ) : null}
 
+      {deleted ? <Banner tone="ok">The account has been deleted.</Banner> : null}
       {paid === "1" && org.status === "active" ? <Banner tone="ok">Payment received. Your club is active.</Banner> : null}
       {PAYMENTS_ENABLED && org.status === "pending" ? (
         <Banner tone="warn">Your club is set up but not active yet. Choose a plan to unlock teachers, parents and kids.</Banner>
@@ -201,7 +203,7 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
           <Card>
             <p className="text-sm font-bold text-muted">Join code</p>
             <p className="font-mono text-[26px] font-extrabold tracking-[.12em]" data-testid="join-code">{code.code}</p>
-            <p className="text-sm text-muted">Parents enter it on your <Link className="font-extrabold text-brand underline" href={`/c/${slug}`}>Clubhouse page</Link>.</p>
+            <p className="text-sm text-muted">Parents enter it on your <Link className="font-extrabold text-brand underline" href={`/c/${slug}`}>Clubhouse page</Link>. Children can use it when they make their own account.</p>
             {isAdmin ? (
               <form action={regenerateJoinCode.bind(null, slug)} className="mt-3">
                 <Submit variant="outline">New code</Submit>
@@ -257,9 +259,10 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
             <h2 className="mb-3 text-lg font-extrabold">Joining</h2>
             <ActionForm action={updateRegistration.bind(null, slug)} className="flex flex-col gap-3">
               <Select label="How kids join" name="mode" defaultValue={details.registration_mode}>
-                <option value="open">Open: a verified parent with the code adds their kid</option>
-                <option value="approval">Approval: every new kid waits for you</option>
+                <option value="open">Open: a parent with the code adds their child straight away</option>
+                <option value="approval">Approval: every new child waits for you</option>
               </Select>
+              <p className="text-sm text-muted">Children can also use the code themselves. They always wait for you.</p>
               <label className="flex items-center gap-2 text-sm font-bold">
                 <input type="checkbox" name="paused" defaultChecked={details.joining_paused} className="h-5 w-5" /> Pause joining
               </label>
@@ -285,7 +288,18 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
               </div>
               <div className="flex flex-wrap gap-2">
                 {k.status === "pending" ? (
-                  <ActionForm action={approveKid.bind(null, slug, k.id)} className="flex flex-col gap-2"><Submit variant="outline">Approve</Submit></ActionForm>
+                  k.signup_band ? (
+                    <details className="w-full max-w-sm" data-testid={`admit-${k.username}`}>
+                      <summary className="min-h-11 cursor-pointer py-2 text-sm font-extrabold underline">They signed up themselves. Let them in</summary>
+                      <ActionForm action={admitKid.bind(null, slug, k.id)} className="flex flex-col gap-3 pt-2">
+                        <p className="text-sm text-muted">Only do this if you know who <strong>{k.username}</strong> is.</p>
+                        <Field label="Their first name" name="firstName" required maxLength={40} />
+                        <Field label="Surname initial" name="lastInitial" maxLength={1} />
+                        <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="consent" required className="mt-0.5 h-5 w-5" /><span>Their parent or guardian has said yes to them using Champzz with our club.</span></label>
+                        <div><Submit variant="outline">Let them in</Submit></div>
+                      </ActionForm>
+                    </details>
+                  ) : <ActionForm action={approveKid.bind(null, slug, k.id)} className="flex flex-col gap-2"><Submit variant="outline">Approve</Submit></ActionForm>
                 ) : null}
                 {k.status === "active" ? (
                   <ActionForm action={giveStar.bind(null, slug, k.id)} className="flex flex-col gap-2"><Submit variant="outline">Give a star</Submit></ActionForm>
@@ -313,6 +327,16 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
                     <div><Submit variant="outline">Set new PIN</Submit></div>
                   </ActionForm>
                 </details>
+                {isAdmin ? (
+                  <details className="w-full max-w-sm">
+                    <summary className="min-h-11 cursor-pointer py-2 text-sm font-extrabold text-danger underline">Delete account</summary>
+                    <ActionForm action={deleteKid.bind(null, k.id, k.username, `/o/${slug}`)} className="flex flex-col gap-3 pt-2">
+                      <p className="text-sm text-muted">Removes their sign-in, points, work and pictures for good. Talk to Someone records are kept for safeguarding.</p>
+                      <Field label={`Type ${k.username} to confirm`} name="username" autoComplete="off" autoCapitalize="none" required />
+                      <div><Submit variant="danger">Delete for good</Submit></div>
+                    </ActionForm>
+                  </details>
+                ) : null}
               </div>
             </li>
           ))}

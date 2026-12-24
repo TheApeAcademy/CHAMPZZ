@@ -72,7 +72,7 @@ test("Kid is locked out after 5 wrong PINs, and a teacher reset lets them back i
   await signOut(page);
   for (let i = 0; i < 4; i++) {
     await kidSignIn(page, org.slug, username, [1, 1, 1, 1]);
-    await expect(alert(page)).toHaveText("That username and picture PIN do not match.");
+    await expect(alert(page)).toContainText("That username and those pictures do not match.");
   }
   await kidSignIn(page, org.slug, username, [1, 1, 1, 1]);
   await expect(alert(page)).toContainText("Too many tries");
