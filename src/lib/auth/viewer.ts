@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
-import { supabaseServer } from "@/lib/supabase/server";
+import { isOutage, supabaseServer } from "@/lib/supabase/server";
 import type { Database } from "@/types/database";
 
 export type OrgRole = Database["public"]["Enums"]["org_role"];
@@ -33,17 +33,20 @@ export type Viewer =
  */
 export const getViewer = cache(async (): Promise<Viewer> => {
   const supabase = await supabaseServer();
-  const { data: auth } = await supabase.auth.getUser();
+  const { data: auth, error: authErr } = await supabase.auth.getUser();
+  // An outage must reach the error page, not look like being signed out.
+  if (isOutage(authErr)) throw new Error("Backend unavailable");
   const user = auth.user;
   if (!user) return { kind: "anonymous" };
 
   if (user.app_metadata?.kind === "kid") {
-    const { data: kid } = await supabase
+    const { data: kid, error: kidErr } = await supabase
       .from("kids")
       .select("id, first_name, username, confirmed_at, organizations!inner(id, slug, name, status)")
       .eq("user_id", user.id)
       .eq("status", "active")
       .maybeSingle();
+    if (kidErr) throw new Error("Could not load the signed-in kid", { cause: kidErr });
     if (!kid) return { kind: "anonymous" };
     const org = kid.organizations;
     return {
@@ -54,7 +57,7 @@ export const getViewer = cache(async (): Promise<Viewer> => {
     };
   }
 
-  const [{ data: profile }, { data: admin }, { data: memberships }] = await Promise.all([
+  const [{ data: profile }, { data: admin }, { data: memberships, error: membershipsErr }] = await Promise.all([
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle(),
     supabase.from("platform_admins").select("user_id").eq("user_id", user.id).maybeSingle(),
     supabase
@@ -63,6 +66,8 @@ export const getViewer = cache(async (): Promise<Viewer> => {
       .eq("user_id", user.id)
       .eq("status", "active"),
   ]);
+
+  if (membershipsErr) throw new Error("Could not load memberships", { cause: membershipsErr });
 
   return {
     kind: "adult",

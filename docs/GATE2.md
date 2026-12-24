@@ -82,6 +82,6 @@ Also clean: `tsc --noEmit`, `eslint .`, `next build`.
 ## Before any deploy
 
 1. Banks confirms the Supabase account and region, and the Vercel team and project names.
-2. Domain bought. Set `APP_URL`, `KID_EMAIL_DOMAIN`, and the Supabase Auth site URL and email sender.
+2. Domain bought. Set `APP_URL` (leave `KID_EMAIL_DOMAIN` alone, see DEPLOY.md) and the Supabase Auth site URL and email sender.
 3. Secrets set in Vercel and Supabase only: `SUPABASE_SECRET_KEY`, `KID_AUTH_SECRET`, `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH`. `ENABLE_TEST_HOOKS` stays `0`.
 4. Banks is added to `platform_admins` with a one-off script against the confirmed project.

@@ -10,7 +10,7 @@ export default function NotFound() {
   return (
     <main className="mx-auto flex min-h-[100svh] w-full max-w-xl flex-col items-start justify-center gap-5 px-5 py-12">
       <Link href="/" aria-label="Champzz home"><Logo size={34} /></Link>
-      <Image src="/placeholders/landing/stone-render.webp" alt="" width={120} height={120} className="h-28 w-28 object-contain" />
+      <Image src="/art/puppy.webp" alt="" width={120} height={120} className="h-28 w-28 object-contain" />
       <h1 className="cz-display text-[clamp(52px,15vw,88px)]">Lost in Champ Town</h1>
       <p className="text-lg text-muted">We could not find that page. It may have moved, or it may belong to a club you are not part of.</p>
       <div className="flex flex-wrap gap-3">

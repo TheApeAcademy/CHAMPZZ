@@ -6,19 +6,19 @@ import { getKidSnapshot } from "@/features/kids/server/data";
 
 export const metadata = { title: "Unlock this room" };
 
-const ART = "/placeholders/landing";
+const ART = "/art";
 
 // Every kid can open every room. These come with a church or club, so kids at
 // home land here and see how to unlock them.
 const ROOMS = {
-  class: { title: "My Class", img: "village-class-house1", line: "Your class is where your Sunday school lessons and memory verses live. It opens when you join a class at your church or club." },
-  messages: { title: "My Teacher", img: "village-messages-teacherhome", line: "Here you can send your teacher messages. It opens when you join a class and have a teacher." },
-  talk: { title: "Ears for You", img: "village-ears-hearttree", line: "Worried, scared or sad? Tell your mum, dad or a grown-up you trust right now. When you join a church or club, its grown-ups can listen here too." },
-  buddy: { title: "Champ Buddy", img: "village-game-rocket", line: "Champ Buddy is your helper for questions about the Bible and your lessons. It opens when you join a church or club." },
-  events: { title: "Events", img: "icons-sunday-school-church", line: "See what's coming up at your church or club. It opens when you join one." },
-  reading: { title: "Reading plans", img: "icons-bible-journey-book", line: "Reading plans come from your teacher. They open when you join a class." },
-  stuff: { title: "My Stuff", img: "feature-class", line: "Homework and things your teacher shares with you. It opens when you join a class." },
-  verse: { title: "Record-a-verse", img: "village-bible-book", line: "Record your memory verse for your teacher to hear. It opens when you join a class." },
+  class: { title: "My Class", img: "school", line: "Your class is where your Sunday school lessons and memory verses live. It opens when you join a class at your church or club." },
+  messages: { title: "My Teacher", img: "cabin", line: "Here you can send your teacher messages. It opens when you join a class and have a teacher." },
+  talk: { title: "Ears for You", img: "heart-tree", line: "Worried, scared or sad? Tell your mum, dad or a grown-up you trust right now. When you join a church or club, its grown-ups can listen here too." },
+  buddy: { title: "Champ Buddy", img: "puppy", line: "Champ Buddy is your helper for questions about the Bible and your lessons. It opens when you join a church or club." },
+  events: { title: "Events", img: "chapel", line: "See what's coming up at your church or club. It opens when you join one." },
+  reading: { title: "Reading plans", img: "bible", line: "Reading plans come from your teacher. They open when you join a class." },
+  stuff: { title: "My Stuff", img: "crew", line: "Homework and things your teacher shares with you. It opens when you join a class." },
+  verse: { title: "Record-a-verse", img: "book", line: "Record your memory verse for your teacher to hear. It opens when you join a class." },
 } as const;
 
 export default async function FindClubPage({ params, searchParams }: PageProps<"/k/[org]/find-club">) {

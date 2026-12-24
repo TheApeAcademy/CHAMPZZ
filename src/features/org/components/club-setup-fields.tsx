@@ -3,10 +3,10 @@ import Image from "next/image";
 import { useState } from "react";
 
 const KINDS = [
-  { value: "church", label: "Church or children's ministry", img: "/placeholders/landing/icons-sunday-school-church.webp" },
-  { value: "club", label: "Kids' club", img: "/placeholders/landing/feature-rocket.webp" },
-  { value: "school", label: "School", img: "/placeholders/landing/feature-class.webp" },
-  { value: "other", label: "Other", img: "/placeholders/landing/feature-achievements.webp" },
+  { value: "church", label: "Church or children's ministry", img: "/art/chapel.webp" },
+  { value: "club", label: "Kids' club", img: "/art/rocket.webp" },
+  { value: "school", label: "School", img: "/art/crew.webp" },
+  { value: "other", label: "Other", img: "/art/coins.webp" },
 ] as const;
 
 const toSlug = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);

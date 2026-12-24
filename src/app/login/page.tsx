@@ -44,9 +44,9 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <Link href="/signup" className={buttonClass("outline", "lg")}>Start your club</Link>
         <Link href={`/signup?next=${encodeURIComponent(nextPath || "/p")}`} className={buttonClass("outline", "lg")}>I&apos;m a parent</Link>
       </div>
-      <p className="text-[15px] text-muted">Want to teach? <Link className="font-extrabold text-brand underline" href="/clubs">Find your club</Link> and ask to join. Starting a club comes with 14 days free.</p>
+      <p className="text-[15px] text-muted">Want to teach? <Link className="font-extrabold text-brand underline" href="/clubs">Find your club</Link> and ask to join. Starting a club is free.</p>
       <Link href="/login?kid=1" className="flex items-center gap-3.5 rounded-[20px] bg-[#DDE4FF] px-4 py-3.5 text-base font-extrabold text-[#1D3BB8]">
-        <Image src="/placeholders/landing/feature-class.webp" alt="" width={44} height={44} className="h-11 w-11 flex-none object-contain" />
+        <Image src="/art/crew.webp" alt="" width={44} height={44} className="h-11 w-11 flex-none object-contain" />
         <span>Are you a kid? Sign in with your username and 4 pictures.</span>
       </Link>
     </AuthFrame>

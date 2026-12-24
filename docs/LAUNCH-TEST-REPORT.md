@@ -211,7 +211,7 @@ Date: 2026-11-26. Tested using a full local copy of the app: the real database s
 
 ### 4.3 Domain
 - [ ] Buy the domain and add it in Vercel.
-- [ ] Set `APP_URL=https://<domain>` and `KID_EMAIL_DOMAIN=kids.<domain>` in Vercel production. Today they fall back to `champzz.vercel.app`, which works but changes later.
+- [ ] Set `APP_URL=https://<domain>` in Vercel production. Leave `KID_EMAIL_DOMAIN` as it is: changing it would lock out everyone who signs in with a username.
 
 ### 4.4 Champ Buddy (optional, Pro plan feature)
 - [ ] Set `ANTHROPIC_API_KEY` in Vercel. Until then, Champ Buddy shows as unavailable, which is safe.

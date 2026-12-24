@@ -11,9 +11,10 @@ export const metadata = { title: "Pricing", description: "Simple monthly plans p
 const NAMES = { NGN: "₦ Naira", GBP: "£ Pounds", EUR: "€ Euros", USD: "$ Dollars" } as const;
 
 export default async function PricingPage({ searchParams }: PageProps<"/pricing">) {
+  // Read the request first: it keeps this page out of the static build, where the redirect would be frozen.
+  const asked = (await searchParams).currency;
   // Champzz is free: the pricing page is parked until payments come back.
   if (!PAYMENTS_ENABLED) redirect("/#free");
-  const asked = (await searchParams).currency;
   const currency = isCurrency(asked) ? asked : await visitorCurrency();
   const plans = await getPublicPlans(currency);
   return (

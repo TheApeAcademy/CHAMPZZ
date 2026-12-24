@@ -13,7 +13,7 @@ export default function FeaturesPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4">
           <p className="text-sm font-extrabold uppercase tracking-widest text-gold">Everything inside</p>
           <h1 className="font-display text-5xl font-black italic uppercase leading-none">Features</h1>
-          <p className="max-w-2xl text-lg text-[#E4E1D6]">{FEATURES.length} features across four kinds of people. {live} are live today; the rest are marked Coming soon and arrive release by release.</p>
+          <p className="max-w-2xl text-lg text-[#E4E1D6]">{FEATURES.length} features across four kinds of people. {live === FEATURES.length ? "All of them work today." : `${live} work today. The rest are marked Coming soon.`}</p>
           <nav aria-label="Jump to" className="flex flex-wrap gap-2">
             {AUDIENCES.map((a) => <a key={a.key} href={`#${a.key}`} className="min-h-11 rounded-full border-2 border-cream/40 px-4 py-2.5 text-sm font-extrabold">{a.title}</a>)}
           </nav>

@@ -5,22 +5,22 @@ import { getKidSnapshot } from "@/features/kids/server/data";
 
 export const metadata = { title: "Extras" };
 
-const ART = "/placeholders/landing";
+const ART = "/art";
 
 // Rooms that are not buildings on the map. They used to sit under the town,
 // where kids never looked; now they live behind Extras in the town's bottom bar.
 // `club` rooms come with a church or club: kids at home see them locked.
 const ROOMS = [
-  { title: "Road to Champ", path: "road", bg: "linear-gradient(155deg,#2A2F4A,#0B1026)", ink: "#F2B33D", img: "feature-quiz" },
-  { title: "Reading plans", path: "reading", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "icons-bible-journey-book", faithOnly: true, club: true },
-  { title: "Record-a-verse", path: "verse", bg: "linear-gradient(155deg,#FF8FB3,#B3263E)", ink: "#fff", img: "village-bible-book", faithOnly: true, club: true },
-  { title: "Champ Buddy", path: "buddy", bg: "linear-gradient(155deg,#7EE0B5,#1E8F5A)", ink: "#0B1026", img: "village-game-rocket", club: true },
-  { title: "My Journal", path: "journal", bg: "linear-gradient(155deg,#FFB4A3,#FF5A3C)", ink: "#0B1026", img: "village-ears-hearttree" },
-  { title: "My Stuff", path: "stuff", bg: "linear-gradient(155deg,#6E8BFF,#2F5BFF)", ink: "#fff", img: "feature-class", club: true },
-  { title: "Collection", path: "collection", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "feature-achievements" },
-  { title: "Events", path: "events", bg: "linear-gradient(155deg,#C9CBE0,#4D5172)", ink: "#fff", img: "icons-sunday-school-church", club: true },
-  { title: "Trophies", path: "trophies", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "feature-achievements" },
-  { title: "My Champ", path: "my-champ", bg: "linear-gradient(155deg,#8FB0FF,#1D3BB8)", ink: "#fff", img: "village-home-brickbuilding" },
+  { title: "Road to Champ", path: "road", bg: "linear-gradient(155deg,#2A2F4A,#0B1026)", ink: "#F2B33D", img: "quiz" },
+  { title: "Reading plans", path: "reading", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "bible", faithOnly: true, club: true },
+  { title: "Record-a-verse", path: "verse", bg: "linear-gradient(155deg,#FF8FB3,#B3263E)", ink: "#fff", img: "book", faithOnly: true, club: true },
+  { title: "Champ Buddy", path: "buddy", bg: "linear-gradient(155deg,#7EE0B5,#1E8F5A)", ink: "#0B1026", img: "puppy", club: true },
+  { title: "My Journal", path: "journal", bg: "linear-gradient(155deg,#FFB4A3,#FF5A3C)", ink: "#0B1026", img: "heart-tree" },
+  { title: "My Stuff", path: "stuff", bg: "linear-gradient(155deg,#6E8BFF,#2F5BFF)", ink: "#fff", img: "crew", club: true },
+  { title: "Collection", path: "collection", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "coins" },
+  { title: "Events", path: "events", bg: "linear-gradient(155deg,#C9CBE0,#4D5172)", ink: "#fff", img: "chapel", club: true },
+  { title: "Trophies", path: "trophies", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "trophy" },
+  { title: "My Champ", path: "my-champ", bg: "linear-gradient(155deg,#8FB0FF,#1D3BB8)", ink: "#fff", img: "champ" },
 ] as const;
 
 export default async function KidExtrasPage({ params }: PageProps<"/k/[org]/extras">) {
@@ -36,11 +36,11 @@ export default async function KidExtrasPage({ params }: PageProps<"/k/[org]/extr
         <p className="-mt-2 text-sm font-bold text-muted">{k.next ? `${k.next.min_points - k.points} more to ${k.next.name}` : "Top level! You're a Champ."}</p>
         <div className="grid grid-cols-2 gap-2">
           <span className="flex items-center gap-2 rounded-[16px] bg-cream p-3 font-extrabold">
-            <Image src={`${ART}/icons-streak-flame.webp`} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+            <Image src={`${ART}/flame.webp`} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
             <span><span className="block text-2xl leading-none">{k.streak}</span><span className="text-xs text-muted">day Fire Streak</span></span>
           </span>
           <Link href={`/k/${org}/trophies`} className="flex items-center gap-2 rounded-[16px] bg-cream p-3 font-extrabold">
-            <Image src={`${ART}/feature-achievements.webp`} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
+            <Image src={`${ART}/coins.webp`} alt="" width={36} height={36} className="h-9 w-9 object-contain" />
             <span><span className="block text-2xl leading-none">{k.trophies}</span><span className="text-xs text-muted">Trophies</span></span>
           </Link>
         </div>

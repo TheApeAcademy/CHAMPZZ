@@ -16,7 +16,7 @@ export default async function ResetPasswordPage() {
     return (
       <AuthFrame art="reset">
         <BoldCard className="flex flex-col gap-[18px]">
-          <Image src="/placeholders/landing/stone-render.webp" alt="" width={96} height={96} className="h-24 w-24 object-contain" />
+          <Image src="/art/puppy.webp" alt="" width={96} height={96} className="h-24 w-24 object-contain" />
           <h1 className="cz-display text-[clamp(44px,11vw,64px)]">That link has expired</h1>
           <p role="alert" className="font-bold">This reset link has expired or was already used.</p>
           <p>Reset links work for one hour, once. Ask for a fresh one and use it straight away.</p>
@@ -29,7 +29,7 @@ export default async function ResetPasswordPage() {
     <AuthFrame art="reset">
       <AuthTitle title="Choose a new password" lead="At least 10 characters. A short sentence is easy to remember." />
       <ActionForm action={setNewPassword} className="flex flex-col gap-[18px]">
-        <PasswordField label="New password" name="password" autoComplete="new-password" minLength={10} required meter />
+        <PasswordField label="New password" name="password" autoComplete="new-password" minLength={8} required meter />
         <PasswordField label="Type it again" name="confirm" autoComplete="new-password" required />
         <Submit variant="gold" size="lg">Save new password</Submit>
       </ActionForm>

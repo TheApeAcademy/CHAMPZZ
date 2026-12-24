@@ -7,7 +7,7 @@ import { todayIn } from "@/lib/time";
 
 export const metadata = { title: "Sunday School" };
 
-const ART = "/placeholders/landing";
+const ART = "/art";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const TINTS = ["#DDE4FF", "#DCF5E6", "#FDE2DE", "#FCEBC4", "#EADCF5"];
@@ -75,7 +75,7 @@ export default async function SundaySchoolPage({ params, searchParams }: PagePro
 
       {months.length === 0 ? (
         <div className="flex flex-col items-center gap-3 rounded-[28px] border-[2.5px] border-dashed border-ink/40 bg-[#FFFDF7] p-6 text-center">
-          <Image src={`${ART}/icons-sunday-school-church.webp`} alt="" width={96} height={96} className="h-24 w-24 object-contain" />
+          <Image src={`${ART}/chapel.webp`} alt="" width={96} height={96} className="h-24 w-24 object-contain" />
           <p className="text-lg font-black">{k.home ? "Sundays live in your club" : "Your first Sunday is coming"}</p>
           <p className="text-[15px] text-muted">{k.home ? "Ask a grown-up to find your church or club on Champzz. Until then, try a Faith Quest or a Reading Plan." : "When your teacher adds this week's lesson, it shows up here."}</p>
         </div>

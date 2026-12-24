@@ -12,7 +12,8 @@ const serverSchema = z.object({
   // either is safe: the next PIN sign-in re-derives the password.
   KID_AUTH_SECRET: z.string().min(32).optional(),
   // Synthetic emails for kid auth users. Never emailed. Must be a domain
-  // Champzz controls once one exists.
+  // Champzz controls once one exists. Every existing sign-in is keyed on it,
+  // so the fallback is fixed: it must not follow a new custom domain.
   KID_EMAIL_DOMAIN: z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/),
   FLUTTERWAVE_SECRET_KEY: z.string().optional(),
   FLUTTERWAVE_WEBHOOK_HASH: z.string().optional(),
@@ -36,11 +37,10 @@ export function env(): ServerEnv {
     const vercelHost = process.env.VERCEL_ENV === "production"
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL
       : process.env.VERCEL_BRANCH_URL ?? process.env.VERCEL_URL;
-    const prodHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
     const parsed = serverSchema.safeParse({
       ...process.env,
       APP_URL: process.env.APP_URL || (vercelHost ? `https://${vercelHost}` : undefined),
-      KID_EMAIL_DOMAIN: process.env.KID_EMAIL_DOMAIN || (prodHost ? `kids.${prodHost}` : undefined),
+      KID_EMAIL_DOMAIN: process.env.KID_EMAIL_DOMAIN || (process.env.VERCEL ? "kids.champzz.vercel.app" : undefined),
     });
     if (!parsed.success) {
       throw new Error(`Invalid server environment: ${parsed.error.issues.map((i) => i.path.join(".")).join(", ")}`);

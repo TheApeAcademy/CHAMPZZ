@@ -16,7 +16,7 @@
 - Address: `https://champzz.vercel.app`. Vercel deploys the `main` branch to production, so every push to `main` deploys to that address.
 - Vercel Authentication protects every non-custom-domain address, so only signed-in team members can open it for now.
 - Set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `OFFLINE_BANK_NAME`, `OFFLINE_ACCOUNT_NUMBER`, `OFFLINE_ACCOUNT_NAME`, `ENABLE_TEST_HOOKS=0`.
-- Derived automatically until a domain exists: `APP_URL` (the deployment address) and `KID_EMAIL_DOMAIN` (`kids.champzz.vercel.app`). `KID_AUTH_SECRET` is derived from `SUPABASE_SECRET_KEY` when unset.
+- Derived automatically until a domain exists: `APP_URL` (the deployment address). `KID_EMAIL_DOMAIN` falls back to the fixed value `kids.champzz.vercel.app`: keep it when a domain is added, because username sign-ins are keyed on it. `KID_AUTH_SECRET` is derived from `SUPABASE_SECRET_KEY` when unset.
 
 ## Still to do (Banks)
 

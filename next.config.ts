@@ -26,6 +26,11 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
         ],
       },
+      {
+        // The 3D town is a few megabytes: do not fetch it again on every visit.
+        source: "/:dir(town|art)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=604800" }],
+      },
     ];
   },
 };

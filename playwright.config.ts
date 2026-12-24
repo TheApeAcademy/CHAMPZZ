@@ -23,5 +23,13 @@ export default defineConfig({
       reuseExistingServer: true,
       timeout: 120_000,
     },
+    {
+      // The same build with paid plans switched on, for the billing specs.
+      command: "npm run start -- -p 3001",
+      url: "http://localhost:3001",
+      env: { PAYMENTS_ENABLED: "true", APP_URL: "http://localhost:3001" },
+      reuseExistingServer: true,
+      timeout: 120_000,
+    },
   ],
 });

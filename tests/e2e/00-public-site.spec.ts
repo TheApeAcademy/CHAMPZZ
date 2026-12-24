@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { FEATURES } from "../../src/content/features";
+import { withPaidPlans } from "./helpers";
 
 const PAGES = ["/", "/features", "/safety", "/pricing", "/privacy", "/terms"];
 
@@ -35,26 +36,30 @@ for (const path of PAGES) {
   });
 }
 
-test("pricing comes from the database: Starter, Basic, Pro and Network", async ({ page }) => {
-  await page.goto("/pricing");
-  const cards = page.getByTestId("pricing-cards");
-  await expect(cards).toContainText("Starter");
-  await expect(cards).toContainText("₦20,000");
-  await expect(cards).toContainText("Basic");
-  await expect(cards).toContainText("₦45,000");
-  await expect(cards).toContainText("Pro");
-  await expect(cards).toContainText("₦85,000");
-  await expect(cards).toContainText("Network");
-});
+test.describe("pricing page, with paid plans on", () => {
+  withPaidPlans();
 
-test("pricing switches between naira, pounds, euros and dollars", async ({ page }) => {
-  await page.goto("/pricing");
-  const sw = page.getByTestId("currency-switch");
-  for (const [label, prices] of [["£ Pounds", ["£20", "£45", "£85"]], ["€ Euros", ["€20", "€45", "€85"]], ["$ Dollars", ["$20", "$45", "$85"]], ["₦ Naira", ["₦20,000", "₦45,000", "₦85,000"]]] as const) {
-    await sw.getByRole("link", { name: label }).click();
-    await expect(sw.getByRole("link", { name: label })).toHaveAttribute("aria-current", "true");
-    for (const p of prices) await expect(page.getByTestId("pricing-cards")).toContainText(p);
-  }
+  test("pricing comes from the database: Starter, Basic, Pro and Network", async ({ page }) => {
+    await page.goto("/pricing");
+    const cards = page.getByTestId("pricing-cards");
+    await expect(cards).toContainText("Starter");
+    await expect(cards).toContainText("₦20,000");
+    await expect(cards).toContainText("Basic");
+    await expect(cards).toContainText("₦45,000");
+    await expect(cards).toContainText("Pro");
+    await expect(cards).toContainText("₦85,000");
+    await expect(cards).toContainText("Network");
+  });
+
+  test("pricing switches between naira, pounds, euros and dollars", async ({ page }) => {
+    await page.goto("/pricing");
+    const sw = page.getByTestId("currency-switch");
+    for (const [label, prices] of [["£ Pounds", ["£20", "£45", "£85"]], ["€ Euros", ["€20", "€45", "€85"]], ["$ Dollars", ["$20", "$45", "$85"]], ["₦ Naira", ["₦20,000", "₦45,000", "₦85,000"]]] as const) {
+      await sw.getByRole("link", { name: label }).click();
+      await expect(sw.getByRole("link", { name: label })).toHaveAttribute("aria-current", "true");
+      for (const p of prices) await expect(page.getByTestId("pricing-cards")).toContainText(p);
+    }
+  });
 });
 
 test("features page tags exactly the unfinished features as Coming soon", async ({ page }) => {
@@ -70,14 +75,14 @@ test("features page tags exactly the unfinished features as Coming soon", async 
 test("landing footer reaches every public page, and the landing reaches sign up and sign in", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/");
-  for (const [name, path] of [["Features", "/features"], ["Safety", "/safety"], ["Pricing", "/pricing"], ["Privacy", "/privacy"], ["Terms", "/terms"]] as const) {
+  for (const [name, path] of [["Features", "/features"], ["Safety", "/safety"], ["Privacy", "/privacy"], ["Terms", "/terms"]] as const) {
     await page.getByRole("navigation", { name: "Product" }).getByRole("link", { name, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await page.goto("/");
   }
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Start your club" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Get started free" }).click();
   await expect(page).toHaveURL(/#start$/);
-  await page.locator("#start").getByRole("link", { name: "Start your club" }).click();
+  await page.locator("#start").getByRole("link", { name: "Get started free" }).click();
   await expect(page).toHaveURL(/\/signup$/);
   await page.goto("/");
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Sign in" }).click();
@@ -88,16 +93,18 @@ test("phone header keeps sign in and start on screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.goto("/");
   const main = page.getByRole("navigation", { name: "Main" });
-  for (const name of ["Sign in", "Start your club"]) {
+  for (const name of ["Sign in", "Get started free"]) {
     const box = await main.getByRole("link", { name }).boundingBox();
     expect(box).not.toBeNull();
     expect(box!.x + box!.width).toBeLessThanOrEqual(360);
   }
 });
 
-test("landing shows the live NGN prices from the plans table", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.locator("#pricing")).toContainText("₦45,000");
+test("Champzz is free: the landing says so and the old pricing address leads there", async ({ page }) => {
+  await page.goto("/pricing");
+  await expect(page).toHaveURL(/\/#free$/);
+  await expect(page.locator("#free")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("14 days");
 });
 
 test("the logo reads Champzz, never just Champ", async ({ page }) => {

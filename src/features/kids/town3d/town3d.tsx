@@ -1,42 +1,139 @@
 "use client";
-import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { AvatarConfig } from "@/features/kids/avatar";
+import type { Town, TownState } from "./world";
+import { DOORS, MY_DAY, placeLabel, type DayKey, type OverlayKind, type PlaceId } from "./life";
+import { Overlay, Sheet } from "./overlays";
+import type { Sound } from "./sound";
 
-// Markup and styles from the design "Champ Town 3D" screen.
-const CSS = "\nhtml,body{margin:0;height:100%;overflow:hidden;background:#BFE3F7;font-family:'Nunito Sans',sans-serif;color:#0B1026;-webkit-tap-highlight-color:transparent}\n*{box-sizing:border-box}\na{color:#2F5BFF}\ncanvas{display:block;touch-action:none}\n.disp{font-family:Archivo,sans-serif;font-stretch:62%;font-variation-settings:'wdth' 62;font-weight:900;font-style:italic;text-transform:uppercase}\n.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:2.5px solid #0B1026;background:#FFFDF7;color:#0B1026;font-weight:900;font-size:14px;text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:0 4px 0 #0B1026;transition:transform .12s,box-shadow .12s,background .2s}\n.chip:active{transform:translateY(3px);box-shadow:0 1px 0 #0B1026}\n.chip[aria-pressed=\"true\"]{background:#F2B33D}\n#top{position:fixed;left:0;right:0;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:10px clamp(10px,2vw,20px);pointer-events:none}\n#top>*{pointer-events:auto}\n#modes{display:flex;gap:6px;padding:5px;border-radius:999px;background:rgba(255,253,247,.88);border:2.5px solid #0B1026;backdrop-filter:blur(8px);box-shadow:0 4px 0 #0B1026;overflow-x:auto;scrollbar-width:none;max-width:calc(100vw - 24px)}\n#modes button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:#0B1026;font:900 13px 'Nunito Sans',sans-serif;cursor:pointer;white-space:nowrap}\n#modes button[aria-pressed=\"true\"]{background:#0B1026;color:#FFF8EC}\n#labels{position:fixed;inset:0;pointer-events:none;z-index:5}\n.lbl{position:absolute;transform:translate(-50%,-100%);padding:3px 9px;border-radius:999px;background:rgba(11,16,38,.82);color:#FFF8EC;font-weight:900;font-size:11.5px;white-space:nowrap;border:2px solid #FFF8EC;box-shadow:0 6px 16px -6px rgba(11,16,38,.5);pointer-events:auto;cursor:pointer;transition:opacity .2s, background .2s}\n.tag{position:absolute;transform:translate(-50%,-100%);padding:4px 10px;border-radius:999px;background:rgba(255,253,247,.94);color:#0B1026;font-weight:900;font-size:12px;white-space:nowrap;border:2px solid #0B1026;pointer-events:none;transition:opacity .2s}\n.tag.near{background:#F2B33D}\n.lbl.on{background:#F2B33D;color:#0B1026;border-color:#0B1026}\n#panel{position:fixed;left:50%;bottom:clamp(14px,3vw,24px);transform:translate(-50%,140%);z-index:12;width:min(calc(100vw - 24px),460px);display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:26px;background:#FFFDF7;border:3px solid #0B1026;box-shadow:0 8px 0 #0B1026;transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}\n#panel.show{transform:translate(-50%,0)}\n#panel.mini{bottom:auto!important;top:74px;width:min(calc(100vw - 24px),520px);padding:12px 14px;gap:6px;transform:translate(-50%,-160%)}\n#panel.mini.show{transform:translate(-50%,0)}\n#panel.mini h2{font-size:28px}\n#panel.mini p{display:none}\n#panel h2{margin:0;font-size:clamp(34px,6vw,46px);line-height:.88}\n#panel p{margin:0;color:#4D5172;font-size:15px}\n#panel .row{display:flex;gap:8px;flex-wrap:wrap}\n.go{background:#F2B33D}\n#pad{position:fixed;left:clamp(12px,3vw,24px);bottom:112px;z-index:11;display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:6px}\n#pad.show{display:grid}\n#pad button{border-radius:16px;border:2.5px solid #0B1026;background:rgba(255,253,247,.92);box-shadow:0 4px 0 #0B1026;display:grid;place-items:center;cursor:pointer;touch-action:none}\n#dock{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:12;display:flex;gap:2px;transition:transform .35s cubic-bezier(.2,.9,.3,1);max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;padding:5px;border-radius:20px;background:rgba(255,253,247,.9);border:2.5px solid #0B1026;box-shadow:0 5px 0 #0B1026;backdrop-filter:blur(8px)}\n#dock button{flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;width:76px;padding:4px 2px;border-radius:16px;border:2px solid transparent;background:transparent;cursor:pointer;font:900 10px 'Nunito Sans',sans-serif;color:#0B1026;white-space:nowrap;transition:transform .15s, background .2s}\n#dock button:hover{transform:translateY(-3px)}\n#dock button.on{background:#F2B33D;border-color:#0B1026}\n#dock img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(11,16,38,.25))}\n#use{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:14;display:none;align-items:center;gap:10px;min-height:54px;padding:0 22px 0 10px;border-radius:999px;border:3px solid #0B1026;background:#F2B33D;color:#0B1026;font:900 16px 'Nunito Sans',sans-serif;box-shadow:0 5px 0 #0B1026;cursor:pointer;white-space:nowrap;animation:usePulse 1.4s ease-in-out infinite}\n#use.show{display:inline-flex}\n#use kbd{display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;border-radius:10px;background:#0B1026;color:#FFF8EC;font:900 13px 'Nunito Sans'}\n@keyframes usePulse{0%,100%{transform:translateX(-50%) scale(.96)}50%{transform:translateX(-50%) scale(1.03)}}\n#tablet{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(11,16,38,.55);padding:16px}\n#tablet.show{display:grid}\n#tabletIn{width:min(100%,760px);display:flex;flex-direction:column;gap:18px;padding:24px;border-radius:34px;background:#0B1026;border:14px solid #E4E7EC;box-shadow:0 40px 80px -20px rgba(0,0,0,.7);transform:perspective(1200px) rotateX(8deg)}\n#tabletApps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 10px}\n#tabletApps a{display:flex;flex-direction:column;align-items:center;gap:8px;color:#FFF8EC;text-decoration:none;font-weight:800;font-size:14px;text-align:center}\n#tabletApps a span{width:clamp(56px,10vw,84px);aspect-ratio:1;border-radius:26%;display:grid;place-items:center;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(0,0,0,.2);transition:transform .15s}\n#tabletApps a:hover span{transform:scale(1.08)}\n#dock.hide{transform:translate(-50%,calc(100% + 14px))}\n#dockT{position:fixed;right:12px;bottom:14px;z-index:13;width:44px;height:44px;border-radius:50%;border:2.5px solid #0B1026;background:#FFFDF7;box-shadow:0 3px 0 #0B1026;cursor:pointer;display:grid;place-items:center}\n#panel.side{left:auto;right:14px;bottom:auto!important;top:76px;transform:translateX(120%);width:min(340px,calc(100vw - 24px));padding:14px 16px;gap:8px}\n#panel.side.show{transform:none}\n#panel.side h2{font-size:32px}\n#panel.side p{font-size:14px}\n#fade{position:fixed;inset:0;z-index:25;background:#FFF8EC;opacity:0;pointer-events:none;transition:opacity .45s}\n#fade.on{opacity:1}\n#panel{bottom:112px!important}\n#joy{position:fixed;left:clamp(16px,4vw,32px);bottom:118px;z-index:11;width:132px;height:132px;border-radius:50%;background:rgba(11,16,38,.28);border:3px solid rgba(255,255,255,.75);backdrop-filter:blur(6px);display:none;touch-action:none;box-shadow:0 10px 30px -10px rgba(11,16,38,.5)}\n#joy.show{display:block}\n#knob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#FFFFFF;box-shadow:0 6px 16px rgba(11,16,38,.35), inset 0 -4px 0 rgba(11,16,38,.12);transition:transform .15s}\n#joy.active #knob{transition:none}\n#hint{position:fixed;left:clamp(10px,2vw,20px);top:72px;transform:none;max-width:250px;font-size:12px!important;padding:8px 12px!important;text-align:center;transition:opacity .5s;z-index:11;max-width:280px;padding:10px 14px;border-radius:16px;background:rgba(11,16,38,.86);color:#FFF8EC;font-size:13px;font-weight:700;line-height:1.4}\n#loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#BFE3F7;transition:opacity .6s}\n#loading.done{opacity:0;pointer-events:none}\n@media (prefers-reduced-motion:reduce){*{transition:none!important}}\n";
-const MARKUP = "\n<div id=\"loading\"><div style=\"text-align:center\"><div class=\"disp\" style=\"font-size:clamp(48px,9vw,96px);line-height:.85\">Champ Town</div><div style=\"font-weight:900;margin-top:10px\">Building the village\u2026</div></div></div>\n<div id=\"top\">\n  <a class=\"chip\" href=\"__HOME__\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M15 18l-6-6 6-6\"></path></svg>Flat map</a>\n  <span style=\"flex:1\"></span>\n  <div id=\"modes\" role=\"group\" aria-label=\"Camera\">\n    <button data-mode=\"aerial\" aria-pressed=\"true\">Aerial</button>\n    <button data-mode=\"orbit\" aria-pressed=\"false\">Free look</button>\n    <button data-mode=\"tour\" aria-pressed=\"false\">Tour</button>\n    <button data-mode=\"walk\" aria-pressed=\"false\">Walk</button>\n  </div>\n</div>\n<div id=\"labels\"></div>\n<div id=\"panel\" role=\"dialog\" aria-label=\"Building\">\n  <span id=\"pkicker\" style=\"font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#4D5172\"></span>\n  <h2 id=\"ptitle\" class=\"disp\"></h2>\n  <p id=\"pbody\"></p>\n  <div class=\"row\"><button id=\"penter\" class=\"chip go\" type=\"button\">Go inside \u2192</button><a id=\"popen\" class=\"chip\" href=\"#\" style=\"display:none\">Open screen</a><button id=\"pclose\" class=\"chip\" type=\"button\">Keep exploring</button></div>\n</div>\n<div id=\"pad\" aria-label=\"Walk controls\">\n  <span></span><button data-k=\"f\" aria-label=\"Walk forward\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0B1026\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 15l6-6 6 6\"/></svg></button><span></span>\n  <button data-k=\"l\" aria-label=\"Turn left\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0B1026\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 18l-6-6 6-6\"/></svg></button><span></span><button data-k=\"r\" aria-label=\"Turn right\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0B1026\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18l6-6-6-6\"/></svg></button>\n  <span></span><button data-k=\"b\" aria-label=\"Walk back\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0B1026\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button><span></span>\n</div>\n<button id=\"use\" type=\"button\"></button>\n<div id=\"tablet\" role=\"dialog\" aria-label=\"Smart table\"><div id=\"tabletIn\"><div style=\"display:flex;justify-content:space-between;align-items:center;gap:10px\"><b class=\"disp\" style=\"font-size:34px;color:#FFF8EC\">Good to see you, __NAME__</b><button id=\"tabletX\" class=\"chip\" type=\"button\">Close</button></div><div id=\"tabletApps\"></div><p style=\"margin:0;color:#F2B33D;font-weight:800\">\"Be strong and of a good courage.\" Joshua 1:9</p></div></div>\n<nav id=\"dock\" aria-label=\"Buildings\"></nav>\n<div id=\"fade\"></div>\n<button id=\"dockT\" type=\"button\" aria-label=\"Hide building bar\" aria-expanded=\"true\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#0B1026\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg></button>\n<div id=\"joy\" aria-label=\"Move joystick\"><div id=\"knob\"></div></div>\n<div id=\"hint\">Tap a building to visit it. Drag to look around.</div>\n\n";
+const OUTDOORS = [["gate", "The town gate"], ["square", "The fountain"], ["playground", "The playground"], ["pond", "The duck pond"], ["garden", "The garden"], ["pitch", "The football pitch"], ["campfire", "The campfire"]] as const;
+const today = () => new Intl.DateTimeFormat("en-CA").format(new Date());
+const chip = "pointer-events-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-[#FFFDF7] px-3.5 text-sm font-black text-ink shadow-[0_4px_0_var(--ink)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--ink)]";
+const Icon = ({ d, size = 20 }: { d: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
-const ROOM: Record<string, string> = { class: "class", messages: "messages", ears: "talk", game: "games", profile: "card", bible: "sunday", home: "my-champ", leaderboard: "hall" };
-const GAME: Record<string, string> = { scramble: "scramble", match: "memory", who: "whoami", word: "wordsearch", jig: "jigsaw", ark: "catch" };
-const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+/** Champ Town in 3D: walk about as your own Champ. three.js and the town load only when this page opens. */
+export function Town3D({ slug, firstName, avatar, faith, home, points, level }: { slug: string; firstName: string; avatar: AvatarConfig; faith: boolean; home: boolean; points: number; level: string }) {
+  const host = useRef<HTMLDivElement>(null), town = useRef<Town | null>(null), router = useRouter();
+  const [s, setS] = useState<TownState>({ phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false });
+  const [sheet, setSheet] = useState<"places" | "day" | "help" | null>(null), [overlay, setOverlay] = useState<{ kind: OverlayKind; sound: Sound } | null>(null), [toast, setToast] = useState<{ n: number; text: string } | null>(null);
+  const [muted, setMuted] = useState(false), [done, setDone] = useState<DayKey[]>([]);
+  const base = `/k/${encodeURIComponent(slug)}`;
+  const say = useCallback((text: string) => setToast((t) => ({ n: (t?.n ?? 0) + 1, text })), []);
+  const tickOff = useCallback((k: DayKey) => setDone((d) => {
+    if (d.includes(k) || !MY_DAY.some((m) => m.key === k)) return d;
+    const n = [...d, k]; try { localStorage.setItem("cz-town-day", JSON.stringify({ date: today(), done: n })); } catch { /* private mode */ } return n;
+  }), []);
+  const go = useCallback((path: string) => router.push(`${base}/${path}`), [router, base]);
 
-/** The walkable 3D Champ Town. three.js loads only when this page opens. */
-export function Town3D({ slug, firstName }: { slug: string; firstName: string }) {
-  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let cleanup: (() => void) | undefined;
-    let cancelled = false;
-    const base = `/k/${slug}`;
-    const room = (id: string) => `${base}/${ROOM[id] ?? "home"}`;
-    const link = (href: string) => {
-      const [file, hash = ""] = href.split("#");
-      if (file.startsWith("Champ Town Village")) return room(hash);
-      if (file.startsWith("Sunday School")) return `${base}/${hash === "reading" ? "reading" : hash === "quest" ? "quest" : "sunday"}`;
-      if (file.startsWith("Champ Arena")) return hash === "quiz" ? `${base}/road` : GAME[hash] ? `${base}/arena/${GAME[hash]}` : `${base}/games`;
-      if (file.startsWith("Champ Collection")) return `${base}/collection`;
-      if (file.startsWith("Clubhouse")) return `/c/${slug}`;
-      return `${base}/home`;
-    };
-    import("@/features/kids/town3d/scene.js").then(({ mountTown }) => {
-      if (cancelled || !root.current) return;
-      cleanup = mountTown(root.current, { name: firstName, room, link });
-    });
-    return () => { cancelled = true; cleanup?.(); };
-  }, [slug, firstName]);
-  const html = MARKUP.replace("__HOME__", `/k/${encodeURIComponent(slug)}/home`).replace("__NAME__", escapeHtml(firstName));
+    let dead = false, quiet = false;
+    try { quiet = localStorage.getItem("cz-town-muted") === "1"; const d = JSON.parse(localStorage.getItem("cz-town-day") ?? "null"); queueMicrotask(() => { if (dead) return; setMuted(quiet); if (d?.date === today()) setDone(d.done); if (!localStorage.getItem("cz-town-helped")) setSheet("help"); }); } catch { /* private mode */ }
+    import("./world").then(({ Town }) => {
+      if (dead || !host.current) return;
+      town.current = new Town(host.current, { name: firstName, avatar, faith, points, level, muted: quiet, calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: setS, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff });
+      if (process.env.NODE_ENV !== "production" || location.hostname === "localhost") (window as unknown as { __town?: Town }).__town = town.current;
+    }).catch(() => { if (!dead) setS((q) => ({ ...q, phase: "failed" })); });
+    return () => { dead = true; town.current?.dispose(); town.current = null; };
+    // The town is built once per visit; a changed Champ shows next time it opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 3600); return () => clearTimeout(t); }, [toast]);
+  const closeHelp = () => { setSheet(null); try { localStorage.setItem("cz-town-helped", "1"); } catch { /* private mode */ } };
+  const visit = (p: Parameters<Town["visit"]>[0]) => { setSheet(null); void town.current?.visit(p); };
+
   return (
-    <div ref={root} className="town3d fixed inset-0 overflow-hidden">
-      <style>{CSS}</style>
-      <div dangerouslySetInnerHTML={{ __html: html }} />
+    <div className="fixed inset-0 select-none overflow-hidden bg-[#BFE3F7] text-ink" data-testid="town3d" data-phase={s.phase} data-place={s.place ?? "outside"}>
+      <h1 className="sr-only">Champ Town in 3D</h1>
+      <div ref={host} className="absolute inset-0" />
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 bg-ink transition-opacity duration-200 motion-reduce:transition-none ${s.busy ? "opacity-100" : "opacity-0"}`} />
+
+      {s.phase !== "ready" ? (
+        <div className="absolute inset-0 z-20 grid place-items-center bg-[#BFE3F7] p-6 text-center">
+          <div className="flex w-full max-w-sm flex-col items-center gap-4">
+            <p className="font-display text-[clamp(48px,14vw,92px)] font-black uppercase italic leading-[.85] [font-stretch:70%]">Champ Town</p>
+            {s.phase === "loading" ? (
+              <>
+                <div className="h-4 w-full overflow-hidden rounded-full border-[2.5px] border-ink bg-white" role="progressbar" aria-label="Opening the town" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(s.progress * 100)}><div className="h-full bg-gold transition-[width] duration-500" style={{ width: `${8 + s.progress * 92}%` }} /></div>
+                <p className="font-extrabold">Opening the gates</p>
+              </>
+            ) : (
+              <>
+                <p className="text-lg font-extrabold">The 3D town could not open on this device. Everything in it is on the map too.</p>
+                <Link href={`${base}/home`} className={chip}>Go to the map</Link>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]">
+        <Link href={`${base}/home`} className={chip} aria-label="Back to the map"><Icon d="M15 18l-6-6 6-6" /><span>Map</span></Link>
+        <span className="flex-1" />
+        <button type="button" className={chip} onClick={() => setSheet("places")} disabled={s.phase !== "ready"}><Icon d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" /><span className="max-[359px]:sr-only">Places</span></button>
+        <button type="button" className={chip} onClick={() => setSheet("day")}><Icon d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /><span className="max-[359px]:sr-only">My day</span></button>
+        <button type="button" className={`${chip} !px-0 w-11 justify-center`} aria-label="Sound" aria-pressed={!muted} onClick={() => { const m = !muted; setMuted(m); town.current?.sound.unlock(); town.current?.sound.setMuted(m); try { localStorage.setItem("cz-town-muted", m ? "1" : "0"); } catch { /* private mode */ } }}>
+          <Icon d={muted ? "M4 9v6h4l5 5V4L8 9zM22 9l-6 6M16 9l6 6" : "M4 9v6h4l5 5V4L8 9zM17 8a5 5 0 0 1 0 8"} />
+        </button>
+      </div>
+
+      {s.phase === "ready" ? (
+        <>
+          <Stick onMove={(x, y) => town.current?.setStick(x, y)} />
+          <button type="button" aria-label="Jump" onPointerDown={() => town.current?.jump()} onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat) town.current?.jump(); }} className="absolute bottom-[max(34px,calc(env(safe-area-inset-bottom)+18px))] right-5 z-10 grid h-[72px] w-[72px] touch-none place-items-center rounded-full border-[3px] border-ink bg-[#FFFDF7] shadow-[0_5px_0_var(--ink)] active:translate-y-1 active:shadow-[0_1px_0_var(--ink)]"><Icon d="M6 13l6-7 6 7M6 20l6-7 6 7" size={30} /></button>
+          {s.action && !s.busy ? <button type="button" data-testid="town-action" onClick={() => town.current?.use()} className="absolute bottom-[max(128px,calc(env(safe-area-inset-bottom)+112px))] left-1/2 z-10 inline-flex min-h-14 max-w-[calc(100vw-32px)] -translate-x-1/2 items-center rounded-full border-[3px] border-ink bg-gold px-6 text-[17px] font-black shadow-[0_5px_0_var(--ink)] active:translate-y-1 active:shadow-[0_1px_0_var(--ink)] sm:bottom-10">{s.action}</button> : null}
+        </>
+      ) : null}
+      <p role="status" className={`pointer-events-none absolute left-1/2 top-[calc(max(12px,env(safe-area-inset-top))+64px)] z-10 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[18px] bg-ink px-5 py-2.5 text-center text-[15px] font-extrabold text-cream transition-opacity duration-200 ${toast ? "opacity-100" : "opacity-0"}`}>{toast?.text}</p>
+
+      {sheet === "places" ? (
+        <Sheet title="Go to" onClose={() => setSheet(null)} wide>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {(Object.keys(DOORS) as PlaceId[]).map((id) => <li key={id}><button type="button" onClick={() => visit(id)} className="flex min-h-16 w-full flex-col justify-center rounded-[18px] border-[2.5px] border-ink bg-[#FFF3D6] px-4 py-2 text-left active:bg-gold"><span className="text-[17px] font-black">{placeLabel(id, faith)}</span><span className="text-sm font-bold text-muted">{DOORS[id].about}</span></button></li>)}
+          </ul>
+          <h3 className="text-lg font-black">Outside</h3>
+          <ul className="flex flex-wrap gap-2">{OUTDOORS.map(([id, l]) => <li key={id}><button type="button" onClick={() => visit(id)} className="min-h-11 rounded-full border-2 border-ink bg-white px-4 text-[15px] font-extrabold active:bg-gold">{l}</button></li>)}</ul>
+        </Sheet>
+      ) : null}
+      {sheet === "day" ? (
+        <Sheet title="My day" onClose={() => setSheet(null)}>
+          <ul className="flex flex-col gap-2">
+            {MY_DAY.map((m) => { const on = done.includes(m.key); return (
+              <li key={m.key} className={`flex items-center gap-3 rounded-[18px] border-2 border-ink px-3 py-2.5 ${on ? "bg-[#D9F5E6]" : "bg-white"}`}>
+                <span className={`grid h-8 w-8 flex-none place-items-center rounded-full border-[2.5px] border-ink ${on ? "bg-[#1E8F5A] text-white" : ""}`}>{on ? <Icon d="M5 12l5 5 9-10" size={17} /> : null}</span>
+                <span><span className="block text-[16px] font-black">{m.label}{on ? <span className="sr-only"> (done)</span> : null}</span><span className="block text-sm font-bold text-muted">{m.hint}</span></span>
+              </li>); })}
+          </ul>
+          <p className="text-sm font-bold text-muted">Do as many as you like. A new list starts every morning.</p>
+        </Sheet>
+      ) : null}
+      {sheet === "help" && s.phase === "ready" ? (
+        <Sheet title={`Welcome, ${firstName}`} onClose={closeHelp}>
+          <ul className="flex flex-col gap-3 text-[17px] font-bold">
+            <li>Tap anywhere to walk there. Tap a door to go in.</li>
+            <li>Drag to look around.<span className="hidden [@media(pointer:fine)]:inline"> Arrow keys walk, space jumps, E uses things.</span></li>
+            <li>When a gold button shows up, press it to see what happens.</li>
+          </ul>
+          <button type="button" onClick={closeHelp} className="min-h-12 rounded-full border-[2.5px] border-ink bg-gold px-5 text-[17px] font-black shadow-[0_4px_0_var(--ink)]">Let me in</button>
+        </Sheet>
+      ) : null}
+      {overlay ? <Overlay {...overlay} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
+    </div>
+  );
+}
+
+/** Thumb stick for touch screens. */
+function Stick({ onMove }: { onMove: (x: number, y: number) => void }) {
+  const [k, setK] = useState<[number, number] | null>(null), id = useRef<number | null>(null);
+  const move = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (id.current !== e.pointerId) return; const r = e.currentTarget.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 46, y = (e.clientY - r.top - r.height / 2) / 46; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } setK([x, y]); onMove(x, -y);
+  };
+  const end = (e: React.PointerEvent) => { if (id.current === e.pointerId) { id.current = null; setK(null); onMove(0, 0); } };
+  return (
+    <div aria-hidden="true" onPointerDown={(e) => { id.current = e.pointerId; e.currentTarget.setPointerCapture(e.pointerId); move(e); }} onPointerMove={move} onPointerUp={end} onPointerCancel={end}
+      className="absolute bottom-[max(18px,calc(env(safe-area-inset-bottom)+6px))] left-3 z-10 hidden h-[132px] w-[132px] touch-none place-items-center rounded-full border-[3px] border-white/80 bg-[rgba(11,16,38,.3)] [@media(pointer:coarse)]:grid">
+      <span className="h-[60px] w-[60px] rounded-full border-[2.5px] border-ink bg-[#FFFDF7]" style={{ transform: k ? `translate(${k[0] * 38}px,${k[1] * 38}px)` : undefined }} />
     </div>
   );
 }

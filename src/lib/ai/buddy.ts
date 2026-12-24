@@ -19,9 +19,9 @@ export function buddyConfigured(): boolean {
 }
 
 const DISTRESS = [
-  /\b(kill|hurt|cut|harm)\s+(my ?self|me)\b/i, /\bsuicid/i, /\bwant(ed)? to die\b/i, /\bdon'?t want to (live|be alive)\b/i,
+  /\b(kill|hurt|cut|harm)\s+(my ?self|me)\b/i, /\bsuicid/i, /\b(want(ed)? to|wanna|wish i (was|were|could)|going to|gonna) (die|be dead|dead)\b/i, /\b(don'?t|do not) (want to|wanna) (live|be alive|be here( any ?more)?|wake up)\b/i, /\bkms\b/i, /\bend (it all|my life)\b/i, /\bself.?harm/i,
   /\b(hits?|hitting|beats?|beating|touch(ed|es|ing)?)\s+me\b/i, /\babus(e|ed|ing)\b/i, /\b(not|don'?t feel) safe\b/i, /\bunsafe\b/i,
-  /\brun(ning)? away\b/i, /\bscared (at|of going) home\b/i, /\bbully(ing)? me\b/i, /\bsecret (touch|game)\b/i,
+  /\brun(ning)? away\b/i, /\b(scared|afraid|frightened) (at|of|to go) (going )?(home|my (mum|mom|dad|uncle|aunt|step\w+|teacher))\b/i, /\bstarv(e|ing) (my ?self|me)\b/i, /\bbully(ing)? me\b/i, /\bsecret (touch|game)\b/i,
 ];
 const CONTACT = [/[\w.+-]+@[\w-]+\.[\w.]+/, /(?:\d[\s-]?){7,}/, /\b(my|our) (address|house number|postcode|zip code)\b/i];
 

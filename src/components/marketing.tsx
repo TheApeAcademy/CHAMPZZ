@@ -116,7 +116,7 @@ export function PhoneMock() {
   );
 }
 
-/** Placeholder art from /public/placeholders (listed in docs/ASSETS.md). Decorative, so alt is empty. */
+/** Pictures rendered from the town models (tools/town/art.py). Decorative, so alt is empty. */
 export function Art({ name, size, className = "" }: { name: string; size: number; className?: string }) {
-  return <Image src={`/placeholders/${name}.webp`} alt="" width={size} height={size} className={`h-auto object-contain ${className}`} style={{ width: size }} loading="lazy" />;
+  return <Image src={`/art/${name}.webp`} alt="" width={size} height={size} className={`h-auto object-contain ${className}`} style={{ width: size }} loading="lazy" />;
 }

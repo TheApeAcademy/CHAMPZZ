@@ -2,7 +2,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { supabaseServer } from "@/lib/supabase/server";
+import { isOutage, OUTAGE_MESSAGE, supabaseServer } from "@/lib/supabase/server";
 import { getViewer, homeFor } from "@/lib/auth/viewer";
 import { env } from "@/lib/env";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -43,7 +43,7 @@ export async function signUp(_prev: ActionState, data: FormData): Promise<Action
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]!.trim() || h.get("x-real-ip") || "unknown";
   const { data: allowed, error: throttleErr } = await supabaseAdmin().rpc("svc_signup_allowed", { p_ip: ip });
-  if (throttleErr) return { error: "We could not create your account. Please try again." };
+  if (throttleErr) return { error: OUTAGE_MESSAGE };
   if (!allowed) return { error: "Lots of accounts were made from this network just now. Please try again later." };
   const supabase = await supabaseServer();
 
@@ -104,6 +104,7 @@ export async function signIn(_prev: ActionState, data: FormData): Promise<Action
   const { error } = await supabase.auth.signInWithPassword({ email, password: parsed.data.password });
   if (error) {
     if (error.code === "email_not_confirmed") return { error: "Please confirm your email first. Check your inbox, or resend the link from the sign-up page." };
+    if (isOutage(error)) return { error: OUTAGE_MESSAGE };
     return { error: "That username/email and password do not match." };
   }
   const next = safeNext(parsed.data.next);
@@ -136,7 +137,7 @@ export async function requestPasswordReset(_prev: ActionState, data: FormData): 
 }
 
 const resetSchema = z.object({
-  password: z.string().min(10, "Use at least 10 characters.").max(128),
+  password: z.string().min(8, "Use at least 8 characters.").max(128),
   confirm: z.string(),
 }).refine((v) => v.password === v.confirm, { message: "The two passwords do not match.", path: ["confirm"] });
 

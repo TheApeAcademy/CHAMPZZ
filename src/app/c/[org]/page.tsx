@@ -29,11 +29,12 @@ export default async function ClubhousePage({ params }: PageProps<"/c/[org]">) {
   const slug = slugSchema.safeParse(rawSlug);
   if (!slug.success) notFound();
   const supabase = await supabaseServer();
-  const [{ data }, { data: posts }] = await Promise.all([
+  const [{ data, error }, { data: posts }] = await Promise.all([
     supabase.rpc("get_clubhouse", { p_slug: slug.data }),
     supabase.rpc("get_clubhouse_posts", { p_slug: slug.data }),
   ]);
   const club = data?.[0];
+  if (error) throw new Error("Could not load the clubhouse", { cause: error });
   if (!club) notFound();
   const viewer = await getViewer();
   const logo = logoUrl(club.logo_path);

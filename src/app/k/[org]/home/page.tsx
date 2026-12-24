@@ -8,7 +8,7 @@ import { getViewer } from "@/lib/auth/viewer";
 
 export const metadata = { title: "Champ Town" };
 
-const ART = "/placeholders/landing";
+const ART = "/art";
 
 const glass = "bg-[rgba(11,16,38,.74)] border-[1.5px] border-[rgba(255,248,236,.18)] backdrop-blur-[14px] text-cream";
 
@@ -21,7 +21,7 @@ export default async function KidHomePage({ params }: PageProps<"/k/[org]/home">
   const spots = villageSpots(k.org.faithMode, k.home);
   const dock = [
     ...spots.map((s) => ({ key: s.key, label: s.key === "games" ? "Games: The Arena" : s.label, path: s.path, img: s.image })),
-    ...(spots.some((s) => s.key === "trophies") ? [] : [{ key: "trophies", label: "Trophies", path: "trophies", img: `${ART}/feature-achievements.webp` }]),
+    ...(spots.some((s) => s.key === "trophies") ? [] : [{ key: "trophies", label: "Trophies", path: "trophies", img: `${ART}/trophy.webp` }]),
   ];
 
   return (
@@ -53,15 +53,14 @@ export default async function KidHomePage({ params }: PageProps<"/k/[org]/home">
         </div>
       </header>
 
-      {k.org.faithMode ? (
-        <a href={`/k/${org}/town`} className="fixed right-3 top-[84px] z-[70] inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-gold py-0 pl-2.5 pr-4 text-sm font-black text-ink shadow-[0_4px_0_var(--ink)]">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></svg>3D town
-        </a>
-      ) : null}
+      {/* A full page load on purpose: the town is heavy and frees its memory when it is left. */}
+      <a href={`/k/${org}/town`} data-testid="open-town" className="fixed right-3 top-[84px] z-[70] inline-flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full border-[2.5px] border-ink bg-gold pl-3 pr-4 text-[15px] font-black text-ink shadow-[0_4px_0_var(--ink)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--ink)]">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7z" /><path d="M12 22V12M21 7l-9 5-9-5" /></svg>Walk in 3D
+      </a>
 
       <main className="relative z-10 pb-[calc(110px+env(safe-area-inset-bottom))]">
         <h1 className="sr-only">Champ Town</h1>
-        <VillageMap slug={org} spots={spots} avatar={<ChampAvatar a={k.avatar} level={k.level.sort} size={48} />} />
+        <VillageMap faith={k.org.faithMode} slug={org} spots={spots} avatar={<ChampAvatar a={k.avatar} level={k.level.sort} size={48} />} />
 
       </main>
 

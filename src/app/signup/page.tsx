@@ -20,7 +20,7 @@ export default async function SignupPage({ searchParams }: PageProps<"/signup">)
         className="flex flex-col gap-[18px]"
         okPanel={{
           title: "Check your inbox.",
-          art: <Image src="/placeholders/landing/feature-rocket.webp" alt="" width={96} height={96} className="h-24 w-24 object-contain" />,
+          art: <Image src="/art/rocket.webp" alt="" width={96} height={96} className="h-24 w-24 object-contain" />,
           footer: <>Nothing there? Check spam, or <Link href={`/signup${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`} className="font-black text-brand underline">try again</Link>.</>,
         }}
       >

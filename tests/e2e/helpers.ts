@@ -1,5 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { testEnv } from "./env";
 
@@ -99,4 +100,16 @@ export async function kidSignIn(page: Page, slug: string, username: string, pin:
   await tapPin(page, pin);
   await page.getByRole("button", { name: "Let's go" }).click();
   await expect(alert(page).or(page.getByTestId("kid-greeting"))).toBeVisible();
+}
+
+/**
+ * Champzz is free today, but the billing code is kept behind one switch and
+ * has to keep working. Call inside a describe block: its tests use the server
+ * and database with paid plans on, and the switch goes back off afterwards.
+ */
+export function withPaidPlans() {
+  const flip = (on: boolean) => { execFileSync("npx", ["supabase", "db", "query", `update app.settings set payments_enabled = ${on}`], { stdio: "ignore" }); };
+  test.use({ baseURL: "http://localhost:3001" });
+  test.beforeAll(() => flip(true));
+  test.afterAll(() => flip(false));
 }

@@ -18,20 +18,20 @@ export type Feature = {
 
 export const FEATURES: Feature[] = [
   // kids
-  { key: "pin", audience: "kids", status: "live", name: "Picture PIN sign-in", blurb: "No email, no password to forget. Kids tap 4 pictures. Too many wrong tries and the account locks until a teacher helps.", art: "champ-card" },
+  { key: "pin", audience: "kids", status: "live", name: "Picture PIN sign-in", blurb: "No email, no password to forget. Kids tap 4 pictures. Too many wrong tries and the account locks until a teacher helps.", art: "card" },
   { key: "town", audience: "kids", status: "live", name: "Champ Town", blurb: "A bright home base that grows with them. Little Champs mode for ages 4 to 8 with big buttons and fewer words.", art: "house" },
   { key: "road", audience: "kids", status: "live", name: "Road to Champ", blurb: "The quiz show. Climb from Rookie to Champ with power-ups and a shot clock. Teams or solo, on one big screen, even offline.", art: "quiz" },
-  { key: "arena", audience: "kids", status: "live", name: "The Arena", blurb: "Six games: Verse Scramble, Memory Match, Who Am I?, Word Search, Jigsaw and Ark Catch. Clubs add their own content.", art: "game-rocket" },
+  { key: "arena", audience: "kids", status: "live", name: "The Arena", blurb: "Six games: Verse Scramble, Memory Match, Who Am I?, Word Search, Jigsaw and Ark Catch. Clubs add their own content.", art: "arena" },
   { key: "quest", audience: "kids", status: "live", name: "Faith Quest", blurb: "Bite-size lessons with checkpoints. Called Quest in clubs that switch faith content off.", faithOnly: false, art: "bible" },
   { key: "points", audience: "kids", status: "live", name: "Champ Points, Fire Streak and Trophies", blurb: "Points for learning and playing, a daily streak, and trophies including limited-time seasonal ones.", art: "flame" },
   { key: "hall", audience: "kids", status: "live", name: "Hall of Champs", blurb: "Leaderboards inside the class only, first names only. Never public.", art: "trophy" },
-  { key: "mychamp", audience: "kids", status: "live", name: "My Champ", blurb: "An avatar that grows as they level up.", art: "robot-coins" },
+  { key: "mychamp", audience: "kids", status: "live", name: "My Champ", blurb: "An avatar that grows as they level up.", art: "coins" },
   { key: "classroom", audience: "kids", status: "live", name: "My Class", blurb: "Lessons, class work and messages with their teachers, all in one place. Hand in work and earn Champ Points.", art: "school" },
-  { key: "card", audience: "kids", status: "live", name: "Champ Card", blurb: "A digital ID card, plus printable name tags for check-in.", art: "champ-card" },
+  { key: "card", audience: "kids", status: "live", name: "Champ Card", blurb: "A digital ID card, plus printable name tags for check-in.", art: "card" },
   { key: "talk", audience: "kids", status: "live", name: "Talk to Someone", blurb: "A calm, private way to tell a trusted adult something is wrong, with anonymity protected by the database itself.", art: "heart-tree" },
   { key: "verse", audience: "kids", status: "live", name: "Record-a-verse", blurb: "Kids record their memory verse and teachers award stars.", faithOnly: true, art: "book" },
   // teachers
-  { key: "classes", audience: "teachers", status: "live", name: "Classes and kid list", blurb: "Every kid in your club in one list, with a one-tap confirm for new kids at their first visit.", art: "class" },
+  { key: "classes", audience: "teachers", status: "live", name: "Classes and kid list", blurb: "Every kid in your club in one list, with a one-tap confirm for new kids at their first visit.", art: "crew" },
   { key: "stars", audience: "teachers", status: "live", name: "Give stars", blurb: "Spot a kid doing well? Give a star worth 10 Champ Points. Up to 5 per kid a day.", art: "trophy" },
   { key: "pinreset", audience: "teachers", status: "live", name: "PIN resets", blurb: "A kid forgot their pictures? Set new ones in seconds. Every reset is logged." },
   { key: "inbox", audience: "teachers", status: "live", name: "Talk to Someone inbox", blurb: "Urgent alerts, replies, private staff notes and escalation. Every time a message is opened it is logged." },
@@ -60,7 +60,7 @@ export const FEATURES: Feature[] = [
 
 export const AUDIENCES: { key: Audience; title: string; lead: string; art: string }[] = [
   { key: "kids", title: "For kids", lead: "Big buttons, bright colours, games worth coming back for.", art: "house" },
-  { key: "teachers", title: "For teachers", lead: "Run a class from your phone in minutes, not hours.", art: "teacher" },
+  { key: "teachers", title: "For teachers", lead: "Run a class from your phone in minutes, not hours.", art: "storytime" },
   { key: "leaders", title: "For club leaders", lead: "Everything your club needs, under your name.", art: "school" },
   { key: "parents", title: "For parents", lead: "Know what your child is learning, and that they are safe.", art: "heart-tree" },
 ];

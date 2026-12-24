@@ -12,10 +12,11 @@ export default async function ClubsPage({ searchParams }: PageProps<"/clubs">) {
   const query = typeof q === "string" ? q.slice(0, 60) : "";
   const supabase = await supabaseServer();
   const viewer = await getViewer();
-  const [{ data: clubs }, follows] = await Promise.all([
+  const [{ data: clubs, error: clubsErr }, follows] = await Promise.all([
     supabase.rpc("list_clubs", { p_query: query || undefined }),
     viewer.kind === "adult" ? supabase.from("club_follows").select("organizations!inner(slug)") : Promise.resolve({ data: [] as { organizations: { slug: string } }[] }),
   ]);
+  if (clubsErr) throw new Error("Could not load the club directory", { cause: clubsErr });
   const followed = new Set((follows.data ?? []).map((f) => f.organizations.slug));
 
   return (

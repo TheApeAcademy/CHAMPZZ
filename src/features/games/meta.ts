@@ -32,9 +32,9 @@ export const JIGSAW_IMAGES = {
     { src: "/placeholders/scene-daniel.webp", w: 640, h: 357, alt: "Daniel" },
   ],
   general: [
-    { src: "/placeholders/rocket.webp", w: 360, h: 360, alt: "A rocket" },
-    { src: "/placeholders/game-rocket.webp", w: 360, h: 351, alt: "A game rocket" },
-    { src: "/placeholders/teacher.webp", w: 400, h: 400, alt: "A teacher" },
-    { src: "/placeholders/trophy.webp", w: 279, h: 360, alt: "A trophy" },
+    { src: "/art/jigsaw-gate.webp", w: 640, h: 640, alt: "The gate of Champ Town" },
+    { src: "/art/jigsaw-arena.webp", w: 640, h: 640, alt: "Inside the Arena" },
+    { src: "/art/jigsaw-class.webp", w: 640, h: 640, alt: "The classroom" },
+    { src: "/art/jigsaw-pond.webp", w: 640, h: 640, alt: "The duck pond" },
   ],
 };
