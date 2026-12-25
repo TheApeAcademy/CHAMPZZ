@@ -5,11 +5,11 @@ const CHOICE = "cz-town-quality", LEARNT = "cz-town-learnt";
 const read = (k: string): string | null => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } };
 
-export const QUALITY: Record<Quality, { ratio: number; smooth: boolean; fog: [number, number]; small: number; friends: number; lite: boolean; gap: number }> = {
-  // ratio: most pixels per point. small: how far off flowers and grass are drawn. gap: least time between frames.
-  low: { ratio: 1, smooth: false, fog: [24, 72], small: 14, friends: 2, lite: true, gap: 1 / 31 },
-  medium: { ratio: 1.5, smooth: true, fog: [42, 125], small: 26, friends: 4, lite: false, gap: 0 },
-  high: { ratio: 2, smooth: true, fog: [42, 125], small: 30, friends: 5, lite: false, gap: 0 },
+export const QUALITY: Record<Quality, { ratio: number; smooth: boolean; fog: [number, number]; small: number; friends: number; lite: boolean; gap: number; grass: number; shade: number }> = {
+  // ratio: most pixels per point. grass: tufts round the kid. shade: size of the sun's shadow picture. small: how far off flowers and grass are drawn. gap: least time between frames.
+  low: { ratio: 1, smooth: false, fog: [24, 72], small: 14, friends: 2, lite: true, gap: 1 / 31, grass: 0, shade: 0 },
+  medium: { ratio: 1.5, smooth: true, fog: [42, 125], small: 26, friends: 4, lite: false, gap: 0, grass: 3000, shade: 1024 },
+  high: { ratio: 2, smooth: true, fog: [42, 125], small: 30, friends: 5, lite: false, gap: 0, grass: 6500, shade: 2048 },
 };
 
 export const getChoice = (): Choice => { const v = read(CHOICE); return v === "low" || v === "medium" || v === "high" ? v : "auto"; };

@@ -12,15 +12,26 @@ const out = path.resolve(import.meta.dirname, "../../public/town");
 fs.mkdirSync(out, { recursive: true });
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
-const names = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard"];
-const data = {};
+// node pack.mjs <work folder> [names…]: with names, only those are packed again.
+const all = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard", "things", "decor"], only = process.argv.slice(3);
+const names = only.length ? all.filter((n) => only.includes(n)) : all;
+const data = only.length ? JSON.parse(fs.readFileSync(`${out}/town.json`)) : {};
+const FILM = { quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 16, quantizeColor: 8 };
 for (const n of names) {
   const doc = await io.read(`${work}/${n}.glb`);
-  await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeNormal: 8 }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 8 }));
+  await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize(FILM), meshopt({ encoder: MeshoptEncoder, level: "high", ...FILM }));
   fs.writeFileSync(`${out}/${n}.glb`, await io.writeBinary(doc));
   if (fs.existsSync(`${work}/${n}.json`)) data[n] = JSON.parse(fs.readFileSync(`${work}/${n}.json`));
   console.log(n, Math.round(fs.statSync(`${out}/${n}.glb`).size / 1024) + " KB");
+  for (const when of ["day", "night"]) if (fs.existsSync(`${work}/${n}-${when}.png`)) {
+    const src = `${work}/${n}-${when}.png`;
+    await sharp(src).webp({ quality: 86, effort: 5 }).toFile(`${out}/${n}-${when}.webp`);
+    await sharp(src).resize(1024).webp({ quality: 82, effort: 5 }).toFile(`${out}/${n}-${when}-small.webp`);
+    console.log(` ${when}`, Math.round(fs.statSync(`${out}/${n}-${when}.webp`).size / 1024) + " KB");
+  }
 }
+await sharp(`${work}/surfaces.png`).webp({ quality: 80, effort: 6 }).toFile(`${out}/surfaces.webp`);
+if (only.length) { fs.writeFileSync(`${out}/town.json`, JSON.stringify(data)); process.exit(0); }
 // The same town with far fewer triangles, for budget phones (quality.ts decides who gets it).
 {
   const doc = await io.read(`${work}/town.glb`);

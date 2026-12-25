@@ -46,15 +46,17 @@ begin
 end $$;
 
 -- ---------- opening an account ----------
-select is(tests.open('ada', 'under_13', null), 'active', 'a young child''s own account opens at once');
-select is(tests.open('tobi', '13_17', ''), 'active', 'and a teenager''s');
+select throws_ok($$select public.svc_open_kid_account('under_13', '1-2-3-4', null, 'x')$$, 'P0001', 'grown_up_first', 'a young child on their own is a guest, with no account');
+select is(tests.open('tobi', '13_17', ''), 'active', 'a teenager''s own account opens at once');
+-- an account from before the rule: still held back until a grown-up joins
+select is(tests.open('ada', '13_17', null), 'active', 'a second one'); update public.kids set signup_band = 'under_13' where id = tests.id('ada');
 select is((select organization_id from public.kids where id = tests.id('ada')), app.home_org(true), 'at home, with no club');
 select ok((select first_name || '' = initcap(replace(regexp_replace(username, '-[0-9]+$', ''), '-', ' ')) from public.kids where id = tests.id('ada')), 'the name is made up from the username');
 select throws_ok($$select public.svc_open_kid_account('9', '1-2-3-4', null, 'x')$$, 'P0001', 'bad_age', 'only the two bands');
-select throws_ok($$select public.svc_open_kid_account('under_13', '1-2-3', null, 'x')$$, 'P0001', 'bad_pin', 'four pictures');
+select throws_ok($$select public.svc_open_kid_account('13_17', '1-2-3', null, 'x')$$, 'P0001', 'bad_pin', 'four pictures');
 select throws_ok($$select public.svc_open_kid_account('under_13', '1-2-3-4', 'NOPE-2345', 'x')$$, 'P0001', 'invalid_join_code', 'a wrong club code is refused');
 insert into public.signup_attempts (ip, kind) select '9.9.9.9', 'kid' from generate_series(1, 60);
-select throws_ok($$select public.svc_open_kid_account('under_13', '1-2-3-4', null, '9.9.9.9')$$, 'P0001', 'too_many_signups', 'a flood from one place stops');
+select throws_ok($$select public.svc_open_kid_account('13_17', '1-2-3-4', null, '9.9.9.9')$$, 'P0001', 'too_many_signups', 'a flood from one place stops');
 
 -- ---------- own words wait for a grown-up ----------
 select tests.act_as(tests.id('u_ada'));
@@ -140,7 +142,7 @@ select is((select count(*)::int from public.organizations where id = tests.id('a
 select lives_ok(format('select public.svc_delete_adult(%L)', tests.id('admin')), 'then their own account');
 
 -- ---------- clearing old data ----------
-select tests.open('old', 'under_13', null); select tests.open('back', 'under_13', null); select tests.open('looked', 'under_13', null);
+select tests.open('old', '13_17', null); select tests.open('back', '13_17', null); select tests.open('looked', '13_17', null);
 update public.kids set created_at = now() - interval '2 years' where id in (tests.id('old'), tests.id('back'), tests.id('looked'));
 update auth.users set last_sign_in_at = now() - interval '5 days' where id = tests.id('u_back');
 insert into public.guardians (organization_id, kid_id, user_id) values (app.home_org(true), tests.id('looked'), tests.id('mum'));

@@ -25,9 +25,9 @@ export const ACTIONS: Record<string, string> = {
   "house:desk": "Sit at my desk", "house:notices": "Read my noticeboard", "house:calendar": "Look at my calendar", "house:books": "My bookshelf",
   exit: "Go outside", sit: "Sit down", "act:sit": "Sit down", "act:desk": "Sit at a desk", "act:sleep": "Go to sleep", "act:lamp": "Touch the lamp", "act:fire": "Warm up", "act:tablet": "Use my tablet",
   "act:draw": "Draw a picture", "act:breathe": "Slow breathing", "act:brush": "Brush my teeth", "act:piano": "Play the piano", "act:xylo": "Play the xylophone", "act:guitar": "Play the guitar", "act:drums": "Play the drums",
-  "act:cook": "Make pancakes", "act:snack": "Get a snack", "act:popcorn": "Get popcorn", "act:cocoa": "Make cocoa", "act:tv": "Watch TV", "act:toys": "Open the toy box", "act:paint": "Paint the walls", "act:globe": "Spin the globe", "act:fish": "Feed the fish", "act:post": "Post a kind note",
-  "act:hockey": "Play air hockey", "act:hoop": "Shoot a hoop", "act:podium": "Stand on the podium", "act:gong": "Hit the gong", "market:fruit": "Pick some fruit", "market:toys": "Try the toys", "market:books": "Look at the books",
-  fountain: "Make a wish", ducks: "Feed the ducks", slide: "Go down the slide", swing: "Swing", trampoline: "Bounce", sandpit: "Build a sandcastle", garden: "Water my plant",
+  "act:cook": "Cook something", "act:table": "Cook something", "act:train": "Drive the train", fish: "Go fishing", "act:snack": "Get a snack", "act:popcorn": "Get popcorn", "act:cocoa": "Make cocoa", "act:tv": "Watch TV", "act:toys": "Open the toy box", "act:paint": "Paint the walls", "act:globe": "Spin the globe", "act:fish": "Feed the fish", "act:post": "Post a kind note",
+  "act:hockey": "Play air hockey", "act:hoop": "Shoot a hoop", "act:podium": "Stand on the podium", "act:gong": "Hit the gong", "market:fruit": "Pick some fruit", "market:toys": "Look in the shop", "market:books": "Look at the books",
+  fountain: "Make a wish", ducks: "Feed the ducks", slide: "Go down the slide", swing: "Swing", trampoline: "Bounce", sandpit: "Build a sandcastle",
 };
 
 /** Multiplied over white, so the baked light still shows. */
@@ -56,7 +56,7 @@ export const MY_DAY: { key: DayKey; label: string; hint: string }[] = [
   { key: "class", label: "Go to class", hint: "My Class, by the clock tower" },
   { key: "read", label: "Read", hint: "The reading corner" },
   { key: "play", label: "Play outside", hint: "Swings, slide or football" },
-  { key: "garden", label: "Water my plant", hint: "The garden behind My House" },
+  { key: "garden", label: "Look after the garden", hint: "The beds behind My House" },
   { key: "friend", label: "Say hello to a friend", hint: "Look along the path" },
   { key: "sleep", label: "Go to sleep", hint: "Your bed in My House" },
 ];

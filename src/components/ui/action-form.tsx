@@ -2,7 +2,7 @@
 import { useActionState, type ReactNode } from "react";
 import { Banner, buttonClass } from "./primitives";
 
-export type ActionState = { error?: string; ok?: string; value?: string; valueLabel?: string; next?: string; nextLabel?: string; username?: string } | null;
+export type ActionState = { error?: string; ok?: string; value?: string; valueLabel?: string; next?: string; nextLabel?: string; alt?: string; altLabel?: string; username?: string } | null;
 
 /** A code shown once, big enough to copy down. */
 export function CodeToKeep({ label, value, testId = "code-to-keep" }: { label: string; value: string; testId?: string }) {
@@ -40,6 +40,7 @@ export function ActionForm({
         {state.username ? <CodeToKeep label="Your username" value={state.username} testId="new-username" /> : null}
         {state.value ? <CodeToKeep label={state.valueLabel ?? "Keep this safe"} value={state.value} /> : null}
         {state.next ? <a href={state.next} className={buttonClass("gold", "lg")}>{state.nextLabel ?? "Continue"}</a> : null}
+        {state.alt ? <a href={state.alt} className={buttonClass("outline", "lg")}>{state.altLabel}</a> : null}
         {okPanel.footer ? <div className="text-[15px] text-muted">{okPanel.footer}</div> : null}
       </div>
     );

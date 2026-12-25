@@ -1,5 +1,12 @@
-// Small synthesised sounds, so the town needs no audio files. Nothing plays
-// until the kid has touched the screen, and the mute choice is remembered.
+// Real recordings for steps, doors, splashes and birds, packed in one small
+// file, plus chimes made on the spot (which also stand in until it loads).
+// Music is streamed and turns down when somebody talks. Nothing plays until the
+// kid has touched the screen, and the mute choice is remembered.
+import packed from "./sounds.json";
+
+type Clip = keyof typeof packed;
+type Tune = "day" | "home" | "night";
+const LOUD = 0.5, MUSIC: Record<Tune, number> = { day: 0.16, home: 0.11, night: 0.2 };
 
 export type SoundName = "step" | "pop" | "door" | "splash" | "boing" | "ding" | "cheer" | "quack" | "bark" | "whoosh" | "eat" | "kick" | "sizzle" | "gong" | "snore" | "drum";
 const SCALE = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
@@ -7,14 +14,23 @@ const SCALE = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
 export class Sound {
   private ctx: AudioContext | null = null;
   private out: GainNode | null = null;
-  private birds = 0;
+  private birds = 0; private clips: AudioBuffer | null = null; private hum: { of: Clip; src: AudioBufferSourceNode; g: GainNode } | null = null;
+  private tunes: Partial<Record<Tune, HTMLAudioElement>> = {}; private last = "";
+  /** Set while somebody is speaking. */
+  quiet = false; inside = false;
   muted: boolean;
   constructor(muted: boolean) { this.muted = muted; }
   unlock() {
     if (this.ctx || typeof AudioContext === "undefined") { void this.ctx?.resume(); return; }
-    try { this.ctx = new AudioContext(); this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : 0.5; this.out.connect(this.ctx.destination); } catch { this.ctx = null; }
+    try { this.ctx = new AudioContext(); this.out = this.ctx.createGain(); this.out.gain.value = this.muted ? 0 : LOUD; this.out.connect(this.ctx.destination); void fetch("/town/audio/sounds.mp3").then((q) => q.arrayBuffer()).then((b) => this.ctx?.decodeAudioData(b)).then((b) => { this.clips = b ?? null; }).catch(() => undefined); } catch { this.ctx = null; }
   }
-  setMuted(m: boolean) { this.muted = m; if (this.out && this.ctx) this.out.gain.setTargetAtTime(m ? 0 : 0.5, this.ctx.currentTime, 0.03); }
+  setMuted(m: boolean) { this.muted = m; if (this.out && this.ctx) this.out.gain.setTargetAtTime(m ? 0 : LOUD, this.ctx.currentTime, 0.03); if (m) for (const a of Object.values(this.tunes)) a.pause(); }
+  /** Play one of the recordings of this sound, never the same one twice running. */
+  private real(k: Clip, g = 1, rate = 1): boolean {
+    if (!this.ctx || !this.out || !this.clips) return false; if (this.muted) return true;
+    const all = packed[k] as number[][]; let i = Math.floor(Math.random() * all.length); if (all.length > 1 && this.last === k + i) i = (i + 1) % all.length; this.last = k + i;
+    const s = this.ctx.createBufferSource(), v = this.ctx.createGain(); s.buffer = this.clips; s.playbackRate.value = rate * (0.95 + Math.random() * 0.1); v.gain.value = g; s.connect(v).connect(this.out); s.start(0, all[i]![0], all[i]![1]); return true;
+  }
   private tone(f: number, d: number, o: { type?: OscillatorType; g?: number; to?: number; at?: number; a?: number } = {}) {
     if (!this.ctx || !this.out || this.muted) return;
     const t = this.ctx.currentTime + (o.at ?? 0), osc = this.ctx.createOscillator(), g = this.ctx.createGain();
@@ -33,6 +49,7 @@ export class Sound {
     this.tone(f, kind === "xylo" ? 0.7 : 1.3, { type: kind === "guitar" ? "triangle" : "sine", g: 0.32 }); this.tone(f * (kind === "xylo" ? 4 : 2), 0.5, { g: 0.09 }); if (kind === "guitar") this.tone(f * 3, 0.4, { g: 0.05, type: "sawtooth" });
   }
   play(n: SoundName) {
+    if (n === "step" ? this.real(this.inside ? "floor" : "grass", 0.55) : n === "bark" ? this.real("bark", 0.8, 1.35) : n === "splash" || n === "pop" || n === "eat" || n === "door" ? this.real(n, 0.8) : false) return;
     const T = this.tone.bind(this), N = this.noise.bind(this);
     switch (n) {
       case "step": return N(0.05, 420 + Math.random() * 160, 0.12);
@@ -53,12 +70,29 @@ export class Sound {
       case "drum": T(130, 0.22, { to: 55, g: 0.5 }); return N(0.06, 300, 0.25);
     }
   }
-  /** Birds by day, crickets by night. */
+  /** Birds by day, crickets by night, and the tune for where the kid is. */
   ambient(dt: number, outside: boolean, night: number) {
-    if (!outside) return;
-    this.birds -= dt; if (this.birds > 0) return;
+    this.inside = !outside; if (!this.ctx || !this.out) return; this.music(dt, night > 0.6 ? "night" : outside ? "day" : "home");
+    const want: Clip | null = outside && !this.muted ? (night > 0.6 ? "night" : "birds") : null;
+    if (this.clips) {
+      if (this.hum && this.hum.of !== want) { const h = this.hum; h.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.4); h.src.stop(this.ctx.currentTime + 2); this.hum = null; }
+      if (want && !this.hum) { const [at, d] = packed[want][0] as [number, number], src = this.ctx.createBufferSource(), g = this.ctx.createGain(); src.buffer = this.clips; src.loop = true; src.loopStart = at; src.loopEnd = at + d; g.gain.value = 0; g.gain.setTargetAtTime(want === "night" ? 0.16 : 0.3, this.ctx.currentTime, 1.2); src.connect(g).connect(this.out); src.start(0, at); this.hum = { of: want, src, g }; }
+      return;
+    }
+    if (!outside) return; this.birds -= dt; if (this.birds > 0) return;
     if (night > 0.6) { this.birds = 1.2 + Math.random(); for (let i = 0; i < 3; i++) this.tone(4300, 0.05, { at: i * 0.075, g: 0.012 }); }
     else { this.birds = 2.5 + Math.random() * 5; const f = 2100 + Math.random() * 1300; for (let i = 0; i < 2 + Math.random() * 3; i++) this.tone(f, 0.09, { at: i * 0.13, to: f * (1.1 + Math.random() * 0.3), g: 0.02 }); }
   }
-  dispose() { void this.ctx?.close().catch(() => undefined); this.ctx = null; }
+  private music(dt: number, want: Tune) {
+    if (this.muted) return;
+    // people who asked their phone to save data get the sounds without the music
+    if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+    let a = this.tunes[want]; if (!a) { a = this.tunes[want] = new Audio(`/town/audio/${want}.mp3`); a.loop = true; a.volume = 0; }
+    if (a.paused && a.dataset.no !== "1") { const el = a; el.dataset.no = "1"; void el.play().then(() => { el.dataset.no = ""; }).catch(() => { setTimeout(() => { el.dataset.no = ""; }, 4000); }); }
+    for (const [k, t] of Object.entries(this.tunes) as [Tune, HTMLAudioElement][]) { const to = k === want ? MUSIC[k] * (this.quiet ? 0.3 : 1) : 0, v = t.volume + (to - t.volume) * Math.min(1, dt * 1.6); t.volume = v < 0.002 ? 0 : v; if (k !== want && t.volume === 0 && !t.paused) t.pause(); }
+  }
+  /** Stop for now: the page is hidden. */
+  rest() { for (const a of Object.values(this.tunes)) a.pause(); void this.ctx?.suspend().catch(() => undefined); }
+  wake() { void this.ctx?.resume().catch(() => undefined); }
+  dispose() { for (const a of Object.values(this.tunes)) { a.pause(); a.removeAttribute("src"); } void this.ctx?.close().catch(() => undefined); this.ctx = null; }
 }

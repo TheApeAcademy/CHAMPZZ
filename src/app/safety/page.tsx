@@ -7,11 +7,11 @@ const LIVE = [
   { t: "Nothing about a child is public", d: "No page that a stranger can open shows a child's name, photo, profile or scores. A club's public Clubhouse page shows the club, never its kids." },
   { t: "A forwarded code is not enough", d: "A child who uses a club's code themselves waits until a leader who knows them lets them in. Parents can only add a few children each, and a sudden rush of sign-ups pauses joining by itself." },
   { t: "Picture PINs that lock", d: "Kids sign in with 4 pictures. Five wrong tries locks the account for 15 minutes, longer each time, until it is reset by a teacher, a grown-up on the account or the child's own get-back-in code. Usernames are made up, never the child's real name." },
-  { t: "Under 13s on their own share less", d: "A child can make an account with just their age and 4 pictures. If they are under 13, writing, recording and uploading stay closed until a parent, guardian or club says yes, and we keep a dated record of that yes." },
+  { t: "Under 13s need a grown-up's yes", d: "A child under 13 can look round Champ Town as a guest, and what they do stays on their own device. An account opens only when a parent or guardian makes it, or a club confirms it has a parent's permission. We keep a dated record of that yes." },
   { t: "Collect the minimum", d: "Children who sign up themselves give us no name at all, and we keep an age group, not an age. Clubs and parents add a first name and a surname initial. No child email, phone number or birthday." },
   { t: "Everything sensitive is logged", d: "PIN resets, approvals, suspensions and code changes go into an audit log that nobody can edit." },
   { t: "Delete means delete", d: "Children, parents and club leaders can each delete an account themselves, and the data goes straight away. Accounts children made on their own are cleared after a year without a visit. Safeguarding records stay with the club." },
-  { t: "Talk to Someone", d: "A child can tell a trusted adult something is wrong. If they choose to stay anonymous, the database hides who they are even from the adults reading it, and serious messages escalate to the club's safeguarding lead." },
+  { t: "Talk to Someone", d: "A child can tell a trusted adult something is wrong. If they choose to stay anonymous, the database hides who they are even from the adults reading it, and each club names the adult who reads them." },
   { t: "No hidden one-to-one channels", d: "Messages between adults and children are visible to the club's leaders, by default." },
   { t: "Pictures are checked", d: "Anything a child uploads waits for a teacher to look at it before their family sees it." },
 ];

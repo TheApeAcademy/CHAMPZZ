@@ -56,7 +56,8 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
   const teacherName = new Map((teacherProfiles ?? []).map((p) => [p.id, p.full_name || "Teacher"]));
   const tz = details.timezone || "UTC";
   const todayLocal = todayIn(tz);
-  const [{ data: concerns }, { count: photoChecks }, { count: hereToday }] = await Promise.all([
+  const [{ data: lead }, { data: concerns }, { count: photoChecks }, { count: hereToday }] = await Promise.all([
+    supabase.rpc("my_talk_lead", { p_org: org.id }),
     supabase.rpc("staff_concerns", { p_org: org.id }),
     supabase.from("kid_uploads").select("id", { count: "exact", head: true }).eq("organization_id", org.id).eq("status", "pending"),
     supabase.from("attendance").select("id", { count: "exact", head: true }).eq("organization_id", org.id).eq("day", todayLocal),
@@ -99,6 +100,10 @@ export default async function OrgPage({ params, searchParams }: PageProps<"/o/[o
           <span>Club <span data-testid="org-status">{org.status}</span>{isAdmin && sub?.plans?.name ? <> · {sub.plans.name} plan</> : null}</span>
         </span>
       </div>
+
+      {isAdmin && lead && !lead.length ? (
+        <Banner tone="warn">Before children join, choose the adult who reads Talk to Someone messages. <Link href={`/o/${slug}/settings#talk-lead`} className="font-extrabold underline">Choose now</Link></Banner>
+      ) : null}
 
       {openTalk + waiting + newKids + (photoChecks ?? 0) > 0 ? (
         <section aria-label="Needs you" className="overflow-hidden rounded-[22px] border border-line bg-surface">

@@ -30,4 +30,22 @@ credit. They were simplified and recoloured. Thank you to the people who made th
 | Wooden Barrel | John Carlo | feaf6a22-158f-4b9b-893d-5f79c6041d84 |
 | Wooden Canoe | OuterSpaceSimon  | a6a39894-5474-47c4-a657-dc8b7a1a5a44 |
 
+## Music and sounds
+
+All from OpenGameArt under CC0, trimmed and evened out.
+
+| Used for | Title | Page |
+|---|---|---|
+| Outside, daytime | Hot Springs Town, by Kistol | opengameart.org/content/hot-springs-town |
+| Indoors | Cozy Puzzle Title | opengameart.org/content/cozy-puzzle-title |
+| Evening | A small fire will do | opengameart.org/content/a-small-fire-will-do-calming-loop |
+| Footsteps | Fantozzi's Footsteps | opengameart.org/content/fantozzis-footsteps-grasssand-stone |
+| Puppy | 80 CC0 creature SFX | opengameart.org/content/80-cc0-creature-sfx |
+| Water | 40 CC0 water / splash / slime SFX | opengameart.org/content/40-cc0-water-splash-slime-sfx |
+| Eating | 7 Eating Crunches | opengameart.org/content/7-eating-crunches |
+| Pops | Pop sounds | opengameart.org/content/pop-sounds-0 |
+| Doors | Door Open, Door Close Set, by qubodup | opengameart.org/content/door-open-door-close-set |
+| Birds | Ambient Bird Sounds, by isaiah658 | opengameart.org/content/ambient-bird-sounds |
+| Crickets | Crickets ambient noise | opengameart.org/content/crickets-ambient-noise-loopable |
+
 Lettering: Archivo Black, SIL Open Font License 1.1.

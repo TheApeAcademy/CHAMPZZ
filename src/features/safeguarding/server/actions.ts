@@ -57,3 +57,14 @@ export async function addConcernNote(slug: string, concernId: string, _prev: Act
   revalidatePath(`/o/${slug}/talk/${id.data}`);
   return { ok: "Note saved. Only staff can see notes." };
 }
+
+/** The one adult a club promises will read every message. */
+export async function setTalkLead(slug: string, _prev: ActionState, data: FormData): Promise<ActionState> {
+  const { org } = await requireOrgRole(slug, ["org_admin"]);
+  const user = uuid.safeParse(data.get("user"));
+  if (!user.success) return { error: "Pick someone from the list." };
+  const { error } = await (await supabaseServer()).rpc("set_talk_lead", { p_org: org.id, p_user: user.data });
+  if (error) return { error: friendlyError(error) };
+  revalidatePath(`/o/${slug}`, "layout");
+  return { ok: "Saved. Children will see this name on Talk to Someone." };
+}

@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { ipFrom } from "@/lib/request-ip";
+import { forwardVisitor } from "@/lib/supabase/forward";
 
 // Refreshes the Supabase session cookie on navigation so Server Components see
 // a valid user. Authorisation is NOT decided here: every page and action
@@ -11,6 +13,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
+    global: { fetch: forwardVisitor(fetch, () => ipFrom(request.headers), 0) },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (items) => {

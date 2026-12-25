@@ -24,6 +24,8 @@ const messages: Record<string, string> = {
   too_many_invites: "You have a lot of open invites. Revoke some first.",
   invite_invalid: "This invite link has expired, been used, or been cancelled. Ask the club leader for a new one.",
   needs_grown_up: "Ask a grown-up to add themselves to your account first. Then you can write and record here.",
+  grown_up_first: "Under 13s need a grown-up or a club code to make an account.",
+  not_a_leader: "Pick someone who is a leader or teacher in your club.",
   bad_age: "Pick your age.",
   only_admin: "You are the only leader of a club. Make someone else an Org Admin, or close the club, then try again.",
   open_concerns: "This club still has an open Talk to Someone message. Look after it and mark it resolved first.",

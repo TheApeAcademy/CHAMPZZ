@@ -10,11 +10,11 @@ import { resendConfirmation, signUp } from "@/features/auth/server/actions";
 export const metadata = { title: "Create an account" };
 
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
-  const { next } = await searchParams;
-  const nextPath = typeof next === "string" ? next : "";
+  const { next, for: who } = await searchParams, child = who === "child";
+  const nextPath = typeof next === "string" ? next : child ? "/p" : "";
   return (
     <AuthFrame art="signup">
-      <AuthTitle title="Create account" lead="For leaders, teachers and parents aged 18 or over. Pick a username and password and you are in." />
+      <AuthTitle title="Create account" lead={child ? "First make your own account. Then you can add your child on the next page." : "For leaders, teachers and parents aged 18 or over. Pick a username and password and you are in."} />
       <ActionForm
         action={signUp}
         className="flex flex-col gap-[18px]"

@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 import type { Database } from "@/types/database";
 import { env } from "@/lib/env";
+import { requestIp } from "@/lib/request-ip";
+import { forwardVisitor } from "./forward";
 
 /** Same as fetch, but an unreachable or failing backend shows up in the server logs instead of looking like empty data. */
 const watchedFetch: typeof fetch = async (input, init) => {
@@ -28,7 +30,7 @@ export async function supabaseServer() {
   const cookieStore = await cookies();
   const e = env();
   return createServerClient<Database>(e.NEXT_PUBLIC_SUPABASE_URL, e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
-    global: { fetch: watchedFetch },
+    global: { fetch: forwardVisitor(watchedFetch, requestIp) },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll: (items) => {

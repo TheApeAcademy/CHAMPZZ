@@ -5,7 +5,7 @@ import { Submit } from "@/components/ui/submit";
 import { startKidAccount } from "@/features/kids/server/actions";
 import { PicturePin } from "@/features/kids/components/picture-pin";
 
-export const metadata = { title: "Make your Champzz account", description: "Say how old you are, pick 4 secret pictures and walk into Champ Town." };
+export const metadata = { title: "Make your Champzz account", description: "Say how old you are and walk into Champ Town." };
 
 const box = "cz-input min-h-[60px] w-full min-w-0 rounded-[18px] border-[2.5px] border-ink bg-cream px-4 text-[20px] font-extrabold text-ink";
 
@@ -17,7 +17,7 @@ export default function StartPage() {
         <Link href="/" aria-label="Champzz home" className="self-start"><Logo size={30} /></Link>
         <div>
           <h1 className="cz-rise cz-display text-[clamp(56px,17vw,104px)] text-coral [text-shadow:3px_3px_0_#D9452A,6px_6px_0_var(--ink)]">Become a Champ</h1>
-          <p className="mt-3 text-muted">No name, no email. We make you a username and you&apos;re in.</p>
+          <p className="mt-3 text-muted">No name, no email. Tell us your age, pick 4 pictures and come in.</p>
         </div>
         <div className="rounded-[36px] border-4 border-ink bg-[#FFFDF7] p-[clamp(16px,5vw,22px)] shadow-[0_10px_0_var(--ink)]">
           <ActionForm action={startKidAccount} className="flex flex-col gap-[18px]" okPanel={{ title: "You did it!" }}>
@@ -42,7 +42,7 @@ export default function StartPage() {
               <input type="checkbox" name="agree" required className="mt-0.5 h-6 w-6 flex-none" />
               <span>I told the truth about my age, and I agree to the <Link className="text-brand underline" href="/terms">rules</Link> and how Champzz <Link className="text-brand underline" href="/privacy">looks after my information</Link>.</span>
             </label>
-            <Submit variant="gold" size="lg">Make my account</Submit>
+            <Submit variant="gold" size="lg">Let me in</Submit>
           </ActionForm>
         </div>
         <p className="text-center text-[15px] text-muted">Already a Champ? <Link className="font-black text-brand underline" href="/login?kid=1">Sign in</Link></p>

@@ -27,7 +27,7 @@ def shade(c, k): return np.clip(lin(c) * k, 0, 1)
 BLUE, GOLD, CORAL, INK, CREAM = '#2F5BFF', '#F2B33D', '#FF5A3C', '#0B1026', '#FFF8EC'
 WOOD, WOODD, WOODL = '#A8693A', '#7A4A28', '#D3A06A'
 STONE, STONED, PINK, MINT, LAV = '#D8CFBF', '#A89F90', '#FF8FB3', '#7EDDB4', '#B08CE8'
-LEAF, LEAFL, LEAFD = '#5DAE43', '#8CCB55', '#3C8A3C'
+LEAF, LEAFL, LEAFD = '#5E9E3E', '#A2C855', '#3B7434'
 
 class Acc:
     """Accumulates geometry per (group, material)."""
@@ -275,11 +275,27 @@ def bunting(p, q, n=10, sag=.6, cols=(CORAL, GOLD, BLUE, MINT, PINK)):
     for i in range(n):
         m = pt((i + .5) / n); poly([(-.17, 0), (.17, 0), (0, -.36)], .02, m.x, m.y, m.z, cols[i % len(cols)], b=0, ry=ang)
 
+def leafy(r, x, y, z, c, n=70, size=.34, sy=.9, core=True, lift=.35, seed=None):
+    """A cloud of real leaves round a dark heart. c = (shade colour, sun colour)."""
+    lo, hi = lin(c[0]), lin(c[1])
+    if core: sph(r * .87, x, y, z, (shade(c[0], .7), mix(c[0], c[1], .3)), sy=sy, sub=1, noise=.05, mat='leaf')
+    V, F, C = [], [], []
+    for i in range(n):  # spread evenly over the ball
+        t = math.acos(1 - 2 * (i + .5) / n); p = i * 2.39996 + rnd(-.25, .25); d = Vector((math.sin(t) * math.cos(p), math.cos(t), math.sin(t) * math.sin(p)))
+        if d.y < -.72: continue
+        m = d * r * rnd(.8, 1.04); m.y *= sy; a = Vector((rnd(-1, 1), rnd(-1, .35), rnd(-1, 1))); a = (a - d * a.dot(d)).normalized(); nn = (d + Vector((rnd(-1, 1), rnd(-.4, 1), rnd(-1, 1))) * lift).normalized(); b = nn.cross(a).normalized(); a = b.cross(nn); s = size * rnd(.75, 1.25); w = s * .3
+        q = [m - a * s * .5, m - b * w - a * s * .1 + nn * w * .3, m + a * s * .62, m + b * w - a * s * .1 + nn * w * .3]; o = len(V); V += [(v.x + x, v.y + y, v.z + z) for v in q]; F += [[o, o + 1, o + 2], [o, o + 2, o + 3]]
+        k = min(1, max(0, .5 + d.y * .55 + rnd(-.14, .14))); cc = (lo * (1 - k) + hi * k) * rnd(.93, 1.06); C += [np.clip(cc * .9, 0, 1), np.clip(cc, 0, 1), np.clip(cc * 1.06, 0, 1), np.clip(cc, 0, 1)]
+    # every leaf faces outwards
+    for f in F:
+        a, b, e = (Vector(V[q]) for q in f); nn = (b - a).cross(e - a); m = (a + b + e) / 3 - Vector((x, y, z))
+        if nn.dot(m) < 0: f.reverse()
+    emit(V, F, np.array(C), T(), 'leaf', False, 0)
 def bush(x, z, r=.7, y=0, c=None, flowers=None, seed=0):
     g = c or (LEAFD, LEAFL)
-    for i in range(3): sph(r * rnd(.7, 1), x + rnd(-.5, .5) * r, y + r * .55, z + rnd(-.4, .4) * r, g, sy=.85, noise=.09, seed=seed + i, mat='leaf')
+    for i in range(3): leafy(r * rnd(.75, 1), x + rnd(-.5, .5) * r, y + r * .5, z + rnd(-.4, .4) * r, g, 80, .2 * (r / .7) ** .5, .85)
     if flowers:
-        for i in range(9): a = rnd(0, 6.28); e = rnd(.3, 1.2); sph(.08, x + math.cos(a) * r * 1.05 * math.cos(e), y + r * .6 + r * .85 * math.sin(e), z + math.sin(a) * r * math.cos(e), flowers, sub=1)
+        for i in range(12): a = rnd(0, 6.28); e = rnd(.25, 1.3); sph(.065, x + math.cos(a) * r * 1.2 * math.cos(e), y + r * .55 + r * .95 * math.sin(e), z + math.sin(a) * r * 1.1 * math.cos(e), flowers, sub=1)
 
 def potplant(x, z, y=0, s=1, pot=CORAL, kind=0):
     with at(x, y, z, s=s):

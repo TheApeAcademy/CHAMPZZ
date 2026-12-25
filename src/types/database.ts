@@ -3,7 +3,25 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "activity_days": {
                   Row: {
@@ -747,6 +765,26 @@ isOneToOne: false
       referencedColumns: ["organization_id","id"]
     }
                   ]
+                },"kid_towns": {
+                  Row: {
+                    "kid_id": string,"organization_id": string,"state": NonNullable<Json>,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "kid_id": string,"organization_id": string,"state": NonNullable<Json>,"updated_at"?: string
+                  }
+                  Update: {
+                    "kid_id"?: string,"organization_id"?: string,"state"?: NonNullable<Json>,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "kid_towns_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"kid_uploads": {
                   Row: {
                     "caption": string | null,"created_at": string,"id": string,"kid_id": string,"organization_id": string,"path": string,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
@@ -935,14 +973,14 @@ isOneToOne: true
                   ]
                 },"organizations": {
                   Row: {
-                    "billing_currency": string,"country": string,"created_at": string,"created_by": string | null,"demo": boolean,"faith_mode": boolean,"id": string,"joining_paused": boolean,"joining_paused_reason": string | null,"kind": string,"name": string,"registration_mode": string,"slug": string,"status": Database["public"]['Enums']["org_status"],"suspended_from": Database["public"]['Enums']["org_status"] | null,"timezone": string,"updated_at": string
+                    "billing_currency": string,"country": string,"created_at": string,"created_by": string | null,"demo": boolean,"faith_mode": boolean,"id": string,"joining_paused": boolean,"joining_paused_reason": string | null,"kind": string,"name": string,"registration_mode": string,"slug": string,"status": Database["public"]['Enums']["org_status"],"suspended_from": Database["public"]['Enums']["org_status"] | null,"talk_lead": string | null,"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind": string,"name": string,"registration_mode"?: string,"slug": string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"timezone"?: string,"updated_at"?: string
+                    "billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind": string,"name": string,"registration_mode"?: string,"slug": string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"talk_lead"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind"?: string,"name"?: string,"registration_mode"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"timezone"?: string,"updated_at"?: string
+                    "billing_currency"?: string,"country"?: string,"created_at"?: string,"created_by"?: string | null,"demo"?: boolean,"faith_mode"?: boolean,"id"?: string,"joining_paused"?: boolean,"joining_paused_reason"?: string | null,"kind"?: string,"name"?: string,"registration_mode"?: string,"slug"?: string,"status"?: Database["public"]['Enums']["org_status"],"suspended_from"?: Database["public"]['Enums']["org_status"] | null,"talk_lead"?: string | null,"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1725,6 +1763,11 @@ isOneToOne: false
               "attendance_id": string,"checked_in_at": string,"club": string,"day": string,"first_name": string,"kid_id": string,"pickup_code": string
             }[]
                            },
+"my_talk_lead":
+{ Args: { "p_org"?: string }; Returns: {
+              "full_name": string,"user_id": string
+            }[]
+                           },
 "record_my_visit":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1746,6 +1789,9 @@ isOneToOne: false
 "revoke_team_invite":
 { Args: { "p_invite": string }; Returns: undefined
                            },
+"save_my_town":
+{ Args: { "p_state": Json }; Returns: boolean
+                           },
 "save_quiz_match":
 { Args: { "p_client_id": string,"p_org": string,"p_pack": string,"p_played_at"?: string,"p_questions": number,"p_teams": Json }; Returns: string
                            },
@@ -1754,6 +1800,9 @@ isOneToOne: false
                            },
 "set_concern_status":
 { Args: { "p_concern": string,"p_status": string }; Returns: undefined
+                           },
+"set_talk_lead":
+{ Args: { "p_org": string,"p_user": string }; Returns: undefined
                            },
 "staff_concern":
 { Args: { "p_concern": string }; Returns: {
@@ -2006,7 +2055,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             "kid_status": ["pending", "active", "archived"],"org_role": ["org_admin", "teacher", "parent"],"org_status": ["pending", "active", "grace", "read_only", "suspended"]
           }

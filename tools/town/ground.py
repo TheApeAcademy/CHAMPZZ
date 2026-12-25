@@ -12,10 +12,10 @@ def paint(path, verts):
         a = rs.rand(int(H / cell) + 3, int(W / cell) + 3); return zoom(a, (H / (a.shape[0] - 1), W / (a.shape[1] - 1)), order=1 if cell < 6 else 3)[:H, :W]
     n1, n2, n3 = noise(260), noise(70), noise(3)
     g = np.clip(n1 * .6 + n2 * .4, 0, 1)[..., None]
-    img = srgb('#79BE48') * (1 - g) + srgb('#9AD45E') * g
+    img = srgb('#6FA83F') * (1 - g) + srgb('#97C352') * g
     img *= (.955 + .09 * n3)[..., None]
     # sprinkle clover and daisies as painted dots
-    for col, n, r in (('#6DB03F', 9000, 2.6), ('#B7E27A', 7000, 2), ('#FFFFFF', 900, 1.7), ('#FFE27A', 600, 1.7)):
+    for col, n, r in (('#5F9A38', 9000, 2.6), ('#B4D26C', 7000, 2), ('#FFFFFF', 900, 1.7), ('#FFE27A', 600, 1.7)):
         m = np.zeros((H, W), 'f4'); m[rs.randint(0, H, n), rs.randint(0, W, n)] = 1; m = np.clip(gaussian_filter(m, r) * r * r * 7, 0, 1)[..., None]; img = img * (1 - m) + srgb(col) * m
     # distance to every path
     dist = np.full((H, W), 99., 'f4')

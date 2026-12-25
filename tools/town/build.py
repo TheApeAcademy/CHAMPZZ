@@ -64,7 +64,7 @@ def sun_shadows(objs, made, floor):
     s.render.resolution_x, s.render.resolution_y = round(w * 17), round(h * 17); s.render.filepath = WORK + '/shade.png'; bpy.ops.render.render(write_still=True)
     base = Image.open(WORK + '/ground.png').convert('RGB'); sh = np.asarray(Image.open(WORK + '/shade.png').convert('L').resize(base.size, Image.BICUBIC), 'f4') / 255; sh = np.clip(sh / np.percentile(sh, 90), 0, 1)[..., None]
     a = np.asarray(base, 'f4'); a = a * (np.array([.56, .63, .74]) * (1 - sh) + sh); H, W = a.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; e = np.clip(np.minimum(np.minimum(xx, W - xx), np.minimum(yy, H - yy)) / 70, 0, 1)[..., None]
-    a = a * e + np.array([116, 196, 84]) * (1 - e); Image.fromarray(np.clip(a, 0, 255).astype('u1')).save(WORK + '/ground_lit.png')
+    a = a * e + np.array([131, 182, 73]) * (1 - e); Image.fromarray(np.clip(a, 0, 255).astype('u1')).save(WORK + '/ground_lit.png')
 
 # ------------------------------------------------------------------ light, baked into the vertices
 def lights(L):
@@ -131,6 +131,7 @@ def info(name, A, **more):
     """Everything the game needs that is not a mesh."""
     r = lambda k: [list(x) for x in k]; json.dump(dict(solids=r(A.solids), spots=A.spots, **more), open(f'{WORK}/{name}.json', 'w'), separators=(',', ':'))
 
+JB = ('torso', 'arm_l', 'arm_r', 'leg_l', 'leg_r')
 if __name__ == '__main__':
     what = sys.argv[1]; bpy.ops.wm.read_factory_settings(use_empty=True); t0 = time.time()
     if what == 'town':
@@ -147,21 +148,34 @@ if __name__ == '__main__':
             for o in loose: o.location = (0, 0, 0)
             sun_shadows(objs, realize(objs, A), g)
     elif what == 'champ':
-        import champ
-        kit.reset(); champ.champ(); champ.dog(); objs = kit.build(); assign(objs); cam = [o for o in objs]
-        for o in objs: j = champ.JOINTS.get('head' if o['grp'].startswith(('hair', 'eyes')) or o['grp'] in ('x_crown', 'x_headband') else 'torso' if o['grp'].startswith('x_') else o['grp'], (0, 0, 0)); o['j'] = j
-        glb(f'{WORK}/champ.glb', {o.name: pull(o, lambda L: 1) for o in objs}, True); print('champ tris', tris(objs))
+        import people as P
+        kit.reset(); P.champ(); P.neighbours(); P.dog(); objs = kit.build(); assign(objs)
+        glb(f'{WORK}/champ.glb', {o.name: pull(o, lambda L: 1) for o in objs}, True); print('people tris', tris(objs)); by = {}
+        for o in objs: k = o['grp'].split('.')[0] if '.' in o['grp'] else o['grp']; by[k] = by.get(k, 0) + tris([o])
+        print(by)
         if '--preview' in sys.argv:
             tint = [dict(skin='#8D5524', outfit='#2F5BFF', hair='#1B1B1B'), dict(skin='#F6D3B3', outfit='#FF5A3C', hair='#D9A441'), dict(skin='#4A2C1A', outfit='#F2B33D', hair='#1B1B1B'), dict(skin='#C68642', outfit='#1E8F5A', hair='#4A2C1A'), dict(skin='#6B4226', outfit='#8A4FFF', hair='#1B1B1B'), dict(skin='#E0AC69', outfit='#FF7AB6', hair='#8B5A2B')]
-            for i, t in enumerate(tint):
+            who = [('', i, t) for i, t in enumerate(tint)] + [(n, 0, dict(skin=c, hair='#1B1512')) for n, c in (('bisi', '#7A4A28'), ('okoro', '#5A3520'), ('femi', '#8D5524'), ('musa', '#6B4226'), ('ada', '#A86A3A'), ('teju', '#4A2C1A'))]
+            for i, (n, h, t) in enumerate(who):
+                sc = 1 if not n else 1.42; X = (i % 6 - 2.5) * .62 * (1 if not n else 1.15); Z = 0 if not n else -1.3; turn = [0, .45, -.5, .2, -.3, .5][i % 6]
                 for o in objs:
-                    g = o['grp']
-                    if g.startswith('dog'): continue
-                    if g.startswith('hair_') and g != f'hair_{i}' or g.startswith('x_') and g != [0, 'x_headband', 'x_cape', 'x_medal', 'x_crown', 0][i]: continue
-                    n = bpy.data.objects.new('c', o.data.copy()); x, y, z = o['j']; n.location = b2((x + (i - 2.5) * .85, y + (.255 if g == 'eyes' else 0), z)); n.rotation_euler = (0, 0, [0, .5, 2.6, -.4, 0, .3][i]); bpy.context.collection.objects.link(n)
-                    if any(g == p for p in ('arm_l', 'arm_r', 'leg_l', 'leg_r')) : a = n.rotation_euler.z; n.location = b2(((i - 2.5) * .85, y, 0)) + Vector((x * math.cos(a), x * math.sin(a), 0))
-                    if o['mat'] in t: m = bpy.data.materials.new('t'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (*kit.lin(t[o['mat']]), 1); m.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .8; n.data.materials.clear(); n.data.materials.append(m)
-            for o in objs: o.hide_render = True
+                    g = o['grp']; own = '.' in g
+                    if g.startswith('dog') or own != bool(n) or (own and not g.startswith(n + '.')): continue
+                    g = g.split('.')[-1]
+                    if g.startswith('hair_') and g != f'hair_{h}' or g.startswith('x_') and g != [0, 'x_headband', 'x_cape', 'x_medal', 'x_crown', 0][h] or g == 'mouth' and i % 3 != 1 or g == 'smile' and i % 3 == 1: continue
+                    hd = P.JOINTS['head']; j = P.JOINTS.get(g) or (P.JOINTS['torso'] if g in ('x_medal', 'x_cape') else hd)
+                    if g[:4] in ('eye_', 'lid_'): s = -1 if g[-1] == 'l' else 1; j = (s * P.EYE[0], hd[1] + P.EYE[1], hd[2] + P.EYE[2])
+                    if g == 'brow': j = (0, hd[1] + P.EYE[1], hd[2])
+                    if g == 'mouth': q = P.skull((0, -.46, .9)); j = (q[0], hd[1] + q[1], hd[2] + q[2])
+                    q = bpy.data.objects.new('c', o.data.copy()); hs = 1 if not n else (.8 if g not in JB else 1); rz = Matrix.Rotation(turn, 4, 'Z'); jj = Vector(b2(j)); 
+                    if n and g not in JB: jj = Vector(b2(hd)) + (jj - Vector(b2(hd))) * hs
+                    ax = Matrix.Rotation((-.16 if g == 'arm_r' else .16), 4, 'Y') if g.startswith('arm') else Matrix.Rotation(-.78, 4, 'X') if g.startswith('lid') else Matrix.Identity(4)
+                    q.matrix_world = Matrix.Translation(b2((X, 0, Z))) @ rz @ Matrix.Scale(sc, 4) @ Matrix.Translation(jj) @ Matrix.Scale(hs, 4) @ ax; bpy.context.collection.objects.link(q)
+                    if o['mat'] in t: m = bpy.data.materials.new('t'); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']; mx = nt.nodes.new('ShaderNodeVectorMath'); mx.operation = 'MULTIPLY'; a = nt.nodes.new('ShaderNodeVertexColor'); a.layer_name = 'Col'; mx.inputs[1].default_value = tuple(kit.lin(t[o['mat']])); nt.links.new(a.outputs[0], mx.inputs[0]); nt.links.new(mx.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .6; q.data.materials.clear(); q.data.materials.append(m)
+                    elif o['mat'] in ('eye', 'glint'): q.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .12
+            for o in objs:
+                if not o['grp'].startswith('dog'): o.hide_render = True; continue
+                o.location = b2((1.9 + (0 if 'ear' not in o['grp'] else (-.09 if o['grp'][-1] == 'l' else .09)), dict(dog_head=.36, dog_tail=.29, dog_leg=.17).get(o['grp'], 0) + (.45 if 'ear' in o['grp'] else 0), .4 + dict(dog_head=.17, dog_tail=-.16, dog_leg=.1).get(o['grp'], 0) + (.19 if 'ear' in o['grp'] else 0)))
             shots()
     else:
         import rooms

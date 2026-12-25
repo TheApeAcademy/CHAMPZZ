@@ -1,6 +1,8 @@
 """The outside of Champ Town: every building, park and prop, at walking scale."""
 from kit import *
 import kit
+# the town's colours: the brand's, with the sun on them
+BLUE, GOLD, CORAL, POST = '#2C62CF', '#EBAE40', '#EB6242', '#2D4A4C'
 MW, MD = 66, 110
 def W(x, y): return ((x / 100 - .5) * MW, (y / 100 - .5) * MD)
 PLACES = dict(**{'class': (34, 18), 'messages': (75, 16), 'ears': (14, 22), 'game': (73, 33), 'profile': (36, 47), 'bible': (80, 58), 'home': (32, 76), 'leaderboard': (78, 85)})
@@ -91,7 +93,7 @@ def heart_tree():
     for a, l in ((.4, 3.2), (2.6, 3.1), (4.2, 2.6), (5.4, 2.7), (1.5, 2)): tube([(0, 4.6, 0), (math.cos(a) * l * .5, 6, math.sin(a) * l * .4), (math.cos(a) * l, 7.4, math.sin(a) * l * .5)], .42, bark, 8)
     # heart-shaped canopy built of leaf clouds
     for i, (px, py) in enumerate([(p[0] * k, p[1] * k) for k in (1, .62, .25) for p in heart_pts(int(18 * k) + 3)]):
-        r = 1.25 + rnd(-.2, .25); sph(r, px * 4.5, 8.6 + py * 3.9, rnd(-1, 1) + (1 if i % 2 else -.6), ('#E8557F', '#FFA6C1') if i % 3 else ('#D9476F', '#FF8FB3'), noise=.09, seed=i, mat='leaf')
+        r = 1.25 + rnd(-.2, .25); leafy(r, px * 4.5, 8.6 + py * 3.9, rnd(-1, 1) + (1 if i % 2 else -.6), ('#C9446C', '#FFB3CB') if i % 3 else ('#B93A62', '#FF96B6'), 130, .36)
     door(0, .1, 1.72, 1.35, 2.1, '#8B5CF6', '#F4D7B0')
     window(0, 3.35, 1.5, .8, .8, '#F4D7B0', arch=True, sill=False); window(1.35, 2.5, .6, .6, .7, '#F4D7B0', arch=True, sill=False, ry=1.15)
     for i in range(12):
@@ -240,7 +242,7 @@ def hall():
 
 # ------------------------------------------------------------------ parks
 def gate():
-    pur = '#5B3B8C'
+    pur = '#8C5A38'
     for s in (1, -1):
         box(1.3, .5, 1.3, s * 4.2, 0, 0, STONE, b=.08); box(1, 5.6, 1, s * 4.2, .4, 0, (shade(pur, .8), pur), b=.08); box(1.3, .3, 1.3, s * 4.2, 5.9, 0, GOLD, b=.08); poly(star_pts(), .25, s * 4.2, 6.9, 0, GOLD, s=.6, b=.05); solid(1.3, 1.3, s * 4.2, 0)
         for y in (1.6, 3.4): poly(star_pts(), .06, s * 4.2, y, .52, GOLD, s=.3)
@@ -262,7 +264,7 @@ def bench(x, z, ry=0):
     with at(x, 0, z, ry=ry):
         for i in range(4): box(1.9, .07, .13, 0, .46, -.21 + i * .15, shade(WOODL, rnd(.9, 1.1)), b=.02)
         for i in range(3): box(1.9, .13, .06, 0, .62 + i * .17, -.31 - i * .04, shade(WOODL, rnd(.9, 1.1)), b=.02, rx=-.15)
-        for sx in (-.75, .75): box(.09, .46, .5, sx, 0, 0, '#5B3B8C', b=.02); box(.09, .62, .07, sx, .45, -.36, '#5B3B8C', b=.02, rx=-.15); box(.1, .06, .5, sx, .7, 0, '#5B3B8C', b=.02)
+        for sx in (-.75, .75): box(.09, .46, .5, sx, 0, 0, POST, b=.02); box(.09, .62, .07, sx, .45, -.36, POST, b=.02, rx=-.15); box(.1, .06, .5, sx, .7, 0, POST, b=.02)
         solid(1.9, .6, h=1); spot('sit', 0, .0, .52, 0, 1.3)
 def pond():
     x, z, rx, rz = POND
@@ -278,12 +280,13 @@ def pond():
         # dock and canoe
         with at(rx * .92, 0, rz * .42, ry=-.42):
             planks(3.6, .1, 1.5, -.9, .38, 0, WOODL, 11); [cyl(.1, .1, .75, sx, 0, sz, WOODD, 8) for sx in (-2.4, -.6, .8) for sz in (-.75, .75)]
-            prop('canoe', -1.4, .06, -1.6, .1, s=.8, tint=CORAL, k=.6); spot('ducks', .7, 0, .6, -math.pi / 2, 2.2)
+            prop('canoe', -1.4, .06, -1.6, .1, s=.8, tint=CORAL, k=.6); spot('fish', .55, 0, .6, -math.pi / 2, 1.5)
         for i in range(12):
             a = rnd(0, 6.28); k = rnd(.45, .85); px, pz = math.cos(a) * rx * k, math.sin(a) * rz * k; cyl(.32, .32, .03, px, .11, pz, '#5FB84F', 9); i % 3 == 0 and sph(.13, px, .2, pz, PINK, sub=1)
         for i in range(26):
             a = rnd(1.6, 4.6); px, pz = math.cos(a) * (rx + rnd(-.6, .3)), math.sin(a) * (rz + rnd(-.6, .3)); h = rnd(.8, 1.5); rod((px, 0, pz), (px + rnd(-.1, .1), h, pz), .025, '#5C9A3E', 4); i % 2 and cyl(.06, .06, .28, px, h - .1, pz, WOODD, 6)
         for k in range(6): solid(rx * 1.86 * abs(math.cos(k * math.pi / 12)) + .01, rz * 1.86 * abs(math.sin(k * math.pi / 12 + .13)) + .01, 0, 0, 1.3)
+        spot('ducks', -1.5, rz + 1.0, .6, math.pi, 1.7)
 def playground():
     with at(PLAY[0], 0, PLAY[1]):
         # tower with slide
@@ -325,13 +328,14 @@ def garden():
         for j, (kind) in enumerate(('carrot', 'cabbage', 'tomato', 'sun')):
             with at(-1.6 + (j % 2) * 4.4, 0, -1.6 + (j // 2) * 3.6):
                 box(3.6, .32, 2.2, 0, 0, 0, WOOD, b=.05); box(3.3, .05, 1.9, 0, .31, 0, '#5A3B26', b=0); solid(3.6, 2.2, h=.6)
+                if j > 1: [spot(f'plot:{(j - 2) * 3 + q}', -1.12 + q * 1.12, .35, .36, 0, 1.55) for q in range(3)]; [box(.05, .03, 1.85, -.56 + q * 1.12, .35, 0, WOODL, b=0) for q in range(2)]; continue
                 for i in range(12):
                     px, pz = -1.35 + (i % 6) * .54, -.5 + (i // 6) * 1
                     if kind == 'carrot': cyl(.03, .1, .16, px, .32, pz, '#F07F2E', 7); [rod((px, .46, pz), (px + math.cos(a) * .14, .75, pz + math.sin(a) * .14), .02, LEAF, 4) for a in (0, 2, 4)]
                     elif kind == 'cabbage': sph(.24, px, .46, pz, ('#6FAE4A', '#B9E08A'), noise=.12, seed=i, sub=1)
                     elif kind == 'tomato': rod((px, .3, pz), (px, 1.1, pz), .02, WOODL, 4); sph(.2, px, .8, pz, LEAFD, noise=.12, seed=i, sub=1); [sph(.07, px + rnd(-.2, .2), .7 + rnd(0, .3), pz + .18, '#E23B2E', sub=1) for _ in range(3)]
                     elif i % 2 == 0: prop('sunflower', px, .3, pz, rnd(0, 6), h=1.7)
-        spot('garden', .6, .2, .6, 0, 2.2); prop('barrel', 5.2, 0, -.5); lathe([(.24, 0), (.24, .4), (.2, .42)], 5, 0, .8, BLUE, 12); solid(.7, .7, 5.2, -.5, 1)
+        prop('barrel', 5.2, 0, -.5); lathe([(.24, 0), (.24, .4), (.2, .42)], 5, 0, .8, BLUE, 12); solid(.7, .7, 5.2, -.5, 1)
         # scarecrow
         with at(.6, 0, -4.2): rod((0, 0, 0), (0, 1.9, 0), .05, WOOD); rod((-.8, 1.4, 0), (.8, 1.4, 0), .045, WOOD); box(.6, .75, .3, 0, .9, 0, CORAL, b=.08); sph(.24, 0, 1.95, 0, '#EBCF94'); cyl(.45, .45, .04, 0, 2.1, 0, WOODL, 14); cyl(.24, .16, .3, 0, 2.12, 0, WOODL, 12)
 def market():
@@ -371,32 +375,46 @@ def storybook(x, z, ry, h):
 def protos():
     with group('proto_tree'):
         lathe([(.34, 0), (.22, .5), (.17, 1.6), (.14, 2.5)], c=(WOODD, WOOD), seg=8); rod((0, 1.6, 0), (.7, 2.5, .2), .08, WOOD, 6); rod((0, 1.8, 0), (-.6, 2.6, -.3), .08, WOOD, 6)
-        for i, (x, y, z, r) in enumerate([(0, 3.5, 0, 1.25), (.85, 2.9, .3, .85), (-.8, 3, -.3, .9), (.1, 2.9, -.85, .8), (-.2, 2.8, .85, .8), (.35, 4.3, .1, .8)]): sph(r, x, y, z, (LEAFD, LEAFL), sy=.9, noise=.085, seed=i, mat='leaf')
+        for i, (x, y, z, r) in enumerate([(0, 3.5, 0, 1.25), (.9, 2.9, .3, .85), (-.85, 3, -.3, .9), (.1, 2.9, -.9, .8), (-.2, 2.8, .9, .8), (.35, 4.3, .1, .8)]): leafy(r, x, y, z, (LEAFD, LEAFL), int(185 * r), .27)
+    with group('proto_far'):
+        cyl(.24, .15, 2.4, 0, 0, 0, WOODD, 6); [leafy(r, x, y, z, (LEAFD, LEAFL), int(62 * r), .46) for x, y, z, r in ((0, 3.6, 0, 1.4), (.8, 2.9, .3, .95), (-.8, 3, -.2, 1))]
     with group('proto_blossom'):
         lathe([(.3, 0), (.18, .5), (.15, 2.2)], c=(WOODD, WOOD), seg=8); rod((0, 1.4, 0), (.8, 2.3, .1), .07, WOOD, 6); rod((0, 1.5, 0), (-.8, 2.4, 0), .07, WOOD, 6)
-        for i, (x, y, z, r) in enumerate([(0, 3, 0, 1.05), (.95, 2.6, .1, .75), (-.95, 2.7, 0, .78), (0, 2.6, .8, .7), (0, 2.7, -.8, .7)]): sph(r, x, y, z, ('#F07FA5', '#FFD0DE'), sy=.85, noise=.09, seed=i + 9, mat='leaf')
+        for i, (x, y, z, r) in enumerate([(0, 3, 0, 1.05), (.95, 2.6, .1, .75), (-.95, 2.7, 0, .78), (0, 2.6, .85, .7), (0, 2.7, -.85, .7)]): leafy(r, x, y, z, ('#D9668E', '#FFD3E0'), int(190 * r), .22)
     with group('proto_pine'):
         cyl(.2, .14, 1.2, 0, 0, 0, WOODD, 8)
-        for i in range(4): cyl(1.35 - i * .3, .12, 1.45, 0, .8 + i * .85, 0, ('#2F7A48', '#58A85A'), 9, smooth=False, mat='leaf', ry=i * .4)
+        for i in range(5):
+            r, y = 1.45 - i * .27, .75 + i * .72; cyl(r * .72, .08, 1.15, 0, y, 0, ('#1F4F35', '#2F6B42'), 9, smooth=False, mat='leaf', ry=i * .4); m = 15 - i * 2; V, F, C = [], [], []
+            for ring, (rr, yy) in enumerate(((1, 0), (.7, .32), (.42, .66))):
+                for q in range(m):
+                    a = 2 * math.pi * (q + ring * .5 + rnd(-.15, .15)) / m; d = Vector((math.cos(a), 0, math.sin(a))); t = Vector((-math.sin(a), 0, math.cos(a))); p = d * r * (rr - .42) + Vector((0, y + yy + .34, 0)); tip = d * r * (rr + rnd(-.05, .07)) + Vector((0, y + yy - .1, 0)); w = .2 * r; o = len(V); mid = (p + tip) / 2 + Vector((0, .07, 0))
+                    V += [tuple(v) for v in (p, mid + t * w, tip, mid - t * w)]; F += [[o, o + 1, o + 2], [o, o + 2, o + 3]]; c = mix('#2C6B45', '#6FAE5E', min(1, .2 + i * .14 + rnd(0, .3))); C += [c * .7, c, np.clip(c * 1.25, 0, 1), c]
+            emit(V, F, np.array(C), T(), 'leaf', False, 0)
     with group('proto_palm'):
         pts = [(0, 0, 0), (.12, 1.3, 0), (.34, 2.6, 0), (.7, 3.9, 0)]; tube(pts, .15, '#B98A5A', 8); [torus(.15, .03, p[0], p[1], 0, WOOD, 8, 4, rx=math.pi / 2) for p in pts[1:]]
-        for i in range(9):
-            a = i * .698; prev = (.7, 3.95, 0)
-            for k in range(1, 5): r = k * .48; q = (.7 + math.cos(a) * r, 3.95 + .35 * math.sin(k * .8) - .11 * k * k * .55, math.sin(a) * r); d = math.atan2(q[1] - prev[1], .48); box(.5, .03, .46 - k * .065, (prev[0] + q[0]) / 2, (prev[1] + q[1]) / 2, (prev[2] + q[2]) / 2, (LEAF if k < 3 else LEAFL), b=0, ry=-a, rz=d, mat='leaf'); prev = q
+        for i in range(11):
+            a = i * .571 + rnd(-.1, .1); up = rnd(.25, .6); d = Vector((math.cos(a), 0, math.sin(a))); t = Vector((-math.sin(a), 0, math.cos(a))); pt = lambda k: Vector((.7, 3.95, 0)) + d * 2.1 * k + Vector((0, up * math.sin(k * 2.4) * 1.1 - 1.25 * k * k, 0)); V, F, C = [], [], []
+            for q in range(11):
+                k = (q + 1) / 12; p, p2 = pt(k), pt(k + .1); l = .62 * math.sin(min(1, k * 1.5 + .12) * math.pi * .75)
+                for sd in (-1, 1):
+                    tip = p2 + t * sd * l - Vector((0, .3 * l + .05, 0)); o = len(V); V += [tuple(v) for v in (p, p2, tip)]; F += [[o, o + 1, o + 2] if sd < 0 else [o + 1, o, o + 2], [o + 1, o, o + 2] if sd < 0 else [o, o + 1, o + 2]]; c = mix(LEAFD, LEAFL, min(1, k * .9 + rnd(0, .25))); C += [c * .8, c, np.clip(c * 1.15, 0, 1)]
+            emit(V, F, np.array(C), T(), 'leaf', False, 0); tube([tuple(pt(k / 5)) for k in range(6)], .025, '#8DA84A', 4)
         [sph(.13, .7 + math.cos(a) * .2, 3.75, math.sin(a) * .2, '#8A5A32', sub=1) for a in (0, 2, 4)]
     with group('proto_bush'):
-        for i in range(4): sph(.55, [-.4, .4, 0, .1][i], .42 + (i == 3) * .25, [0, .1, .35, -.25][i], (LEAFD, LEAFL), sy=.85, noise=.09, seed=i + 3, mat='leaf')
+        for i in range(4): leafy(.52, [-.4, .4, 0, .1][i], .4 + (i == 3) * .25, [0, .1, .35, -.25][i], (LEAFD, LEAFL), 92, .18, .85)
     for nm, c in (('flower_a', CORAL), ('flower_b', GOLD), ('flower_c', '#FFFFFF'), ('flower_d', LAV)):
         with group('proto_' + nm):
             for i in range(4):
-                x, z, h, a = rnd(-.3, .3), rnd(-.3, .3), rnd(.22, .42), rnd(0, 1.2); poly([(-.012, 0), (.012, 0), (0, h)], .012, x, 0, z, LEAF, b=0, mat='leaf')
-                poly([((.1 if k % 2 == 0 else .045) * math.cos(a + k * .628), (.1 if k % 2 == 0 else .045) * math.sin(a + k * .628)) for k in range(10)], .02, x, h, z, c, b=0, rx=-1.15, mat='leaf'); cyl(.038, .025, .03, x, h, z, GOLD if c != GOLD else CORAL, 6, rx=.4, mat='leaf')
+                x, z, h, a = rnd(-.3, .3), rnd(-.3, .3), rnd(.22, .42), rnd(0, 1.2); poly([(-.012, 0), (.012, 0), (0, h)], .012, x, 0, z, LEAF, b=0, mat='leaf'); V, F, C = [], [], []
+                for k in range(5):
+                    q = a + k * 1.2566; o = len(V); V += [(0, 0, 0)] + [(math.cos(q + e) * r, up, math.sin(q + e) * r) for e, r, up in ((.5, .065, .012), (.22, .1, .02), (-.22, .1, .02), (-.5, .065, .012))]; F += [[o, o + 1, o + 2], [o, o + 2, o + 3], [o, o + 3, o + 4]]; C += [shade(c, .72)] + [lin(c)] * 4
+                with at(x, h, z, rx=.35): emit(V, F, np.array(C), T(), 'leaf', False, 0); cyl(.036, .022, .022, 0, .004, 0, GOLD if c != GOLD else CORAL, 6, mat='leaf')
     with group('proto_grass'):
         for i in range(7): a = rnd(0, 6.28); poly([(-.025, 0), (.025, 0), (.0, rnd(.18, .34))], .006, rnd(-.18, .18), 0, rnd(-.18, .18), shade(LEAFL, rnd(.8, 1.1)), b=0, ry=a, rx=rnd(-.3, .3), mat='leaf')
     with group('proto_lamp'):
-        pur = '#5B3B8C'; lathe([(.24, 0), (.24, .12), (.1, .3), (.065, .5), (.055, 2.7), (.12, 2.8)], c=pur, seg=10); cyl(.15, .25, .42, 0, 2.8, 0, '#FFE9A8', 8, mat='glow'); cyl(.34, .05, .3, 0, 3.2, 0, pur, 8); sph(.07, 0, 3.54, 0, GOLD, sub=1)
+        pur = POST; lathe([(.24, 0), (.24, .12), (.1, .3), (.065, .5), (.055, 2.7), (.12, 2.8)], c=pur, seg=10); cyl(.15, .25, .42, 0, 2.8, 0, '#FFE9A8', 8, mat='glow'); cyl(.34, .05, .3, 0, 3.2, 0, pur, 8); sph(.07, 0, 3.54, 0, GOLD, sub=1)
     with group('proto_fence'):
-        for x in (-1, 1): box(.14, 1, .14, x, 0, 0, '#5B3B8C', b=0); cyl(.1, .0, .16, x, 1, 0, GOLD, 6, smooth=False)
+        for x in (-1, 1): box(.14, 1, .14, x, 0, 0, POST, b=0); cyl(.1, .0, .16, x, 1, 0, GOLD, 6, smooth=False)
         for i in range(5): poly([(-.1, 0), (.1, 0), (.1, .7), (0, .84), (-.1, .7)], .05, -.67 + i * .335, 0, 0, WOODL, b=0)
         for y in (.24, .55): box(2, .08, .05, 0, y, -.05, WOOD, b=0)
     with group('proto_rock'):
@@ -425,7 +443,7 @@ def free(x, z, r=1.2):
         c, s = math.cos(ry), math.sin(ry); dx, dz = x - sx, z - sz; lx, lz = dx * c - dz * s, dx * s + dz * c
         if abs(lx) < hx + r and abs(lz) < hz + r: return False
     if pathdist(x, z) < r * .7 + 1.7: return False
-    for cx, cz, rr in [(*SQUARE[:2], SQUARE[2]), (*PLAY, 7.4), (27, -5, 4.6), (-24, 31, 7.6)]:
+    for cx, cz, rr in [(*SQUARE[:2], SQUARE[2]), (*PLAY, 7.4), (27, -5, 4.6), (-24, 31, 7.6), (-8, 14.6, 1.4), (-20, 33.6, 1.4), (1.4, 5, 1.4), (-13.2, -1.2, 1.6), (11.6, 21, 1.4), (14.8, 13.2, 1.4)]:
         if math.hypot(x - cx, z - cz) < rr + r: return False
     if abs(x - PITCH[0]) < PITCH[2] + r and abs(z - PITCH[1]) < PITCH[3] + r: return False
     if ((x - POND[0]) / (POND[2] + r + .6)) ** 2 + ((z - POND[1]) / (POND[3] + r + .6)) ** 2 < 1: return False
@@ -458,8 +476,10 @@ def outside():
         for x, z, ry in ((-3.4, -21, 1.2), (-7.4, 11.4, 2.2), (9.6, 32, -1.4), (-15.4, -11.8, -.4), (6, -39, -1.2)): bench(x, z, ry)
         for x, z, ry, words in ((-2.6, 42, .25, ('MY HOUSE', 'HALL OF CHAMPS')), (-1.8, -27.5, .2, ('MY CLASS', 'MY TEACHER')), (-1.2, 9, .3, ('PLAYGROUND', 'SUNDAY SCHOOL'))):
             with at(x, 0, z, ry=ry):
-                cyl(.09, .07, 2.7, 0, 0, 0, '#5B3B8C', 8); sph(.14, 0, 2.75, 0, GOLD); solid(.4, .4, h=2)
+                cyl(.09, .07, 2.7, 0, 0, 0, POST, 8); sph(.14, 0, 2.75, 0, GOLD); solid(.4, .4, h=2)
                 for i, w in enumerate(words): sg = 1 if i else -1; poly([(-.95, -.2), (.75, -.2), (1.05, 0), (.75, .2), (-.95, .2)] if sg > 0 else [(.95, -.2), (-.75, -.2), (-1.05, 0), (-.75, .2), (.95, .2)], .08, sg * .35, 2.35 - i * .5, .06, [BLUE, CORAL][i], b=.02); [wordy(q, .23, sg * .32, 2.35 - i * .5, .12, g) for g, q in ((('faith', w), ('plain', 'STORY HALL')) if w == 'SUNDAY SCHOOL' else ((None, w),))]
+    # the neighbours, each by the thing they do
+    for n, x, z, ry in (('bisi', -8.0, 14.6, .9), ('okoro', -20.0, 33.6, -.7), ('femi', 1.4, 5.0, .2), ('musa', -17.5, 1.1, -2.49), ('ada', 11.6, 21.0, .7), ('teju', 14.8, 13.2, -.7)): spot('who:' + n, x, z, .8, ry, 1.9); solid(.5, .5, x, z, 1.5)
     # planting
     r = random.Random(11); kinds = ['tree'] * 5 + ['blossom'] * 2 + ['palm'] * 2 + ['pine']
     placed = []
@@ -473,13 +493,13 @@ def outside():
             elif gap: placed.append((x, z, .3)); solid(1.1 * s, 1.1 * s, x, z, .7 * s)
     put('any', 46, 1.7, -32, 32, -52, 54, 1.6); put('bush', 60, .9, -32, 32, -52, 54, .5, .7, 1.2)
     for k in 'abcd': put('flower_' + k, 85, .35, -32, 32, -52, 54, 0, .9, 1.5)
-    put('grass', 700, .15, -33, 33, -53, 56, 0, .8, 1.5); put('rock', 16, .8, -32, 32, -52, 54, .5, .6, 1.2)
+    put('grass', 260, .15, -33, 33, -53, 56, 0, .8, 1.5); put('rock', 16, .8, -32, 32, -52, 54, .5, .6, 1.2)
     # forest edge
     for i in range(120):
         side = i % 4; t = r.random()
         x, z = [(-36 - r.random() * 11, -58 + t * 122), (36 + r.random() * 11, -58 + t * 122), (-44 + t * 88, -57 - r.random() * 9), (-44 + t * 88, 61 + r.random() * 8)][side]
         if abs(x) < 4 and z > 50: continue
-        inst(r.choice(['pine', 'pine', 'tree', 'blossom'] if side != 3 else ['tree', 'palm']), x, z, 0, r.random() * 6, r.uniform(1, 1.7))
+        inst(r.choice(['pine', 'pine', 'far', 'far'] if side != 3 else ['far', 'palm']), x, z, 0, r.random() * 6, r.uniform(1, 1.7))
     # lamps along the path, fences round the edge
     for i in range(6, len(MAIN) - 6, 12):
         a, b = np.array(MAIN[i]), np.array(MAIN[i + 1]); d = (b - a) / np.linalg.norm(b - a); s = 1 if (i // 12) % 2 else -1; p = a + np.array((-d[1], d[0])) * 2.35 * s

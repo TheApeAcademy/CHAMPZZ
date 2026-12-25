@@ -17,7 +17,8 @@ export default function TermsPage() {
         <h2>2. Who can use Champzz</h2>
         <ul>
           <li>Adult accounts are for people aged 18 or over.</li>
-          <li>Children can make their own account after telling us how old they are. You must give your real age. Some features stay closed to under 13s until a parent, guardian or club agrees.</li>
+          <li>Young people aged 13 to 17 can make their own account after telling us how old they are. You must give your real age.</li>
+          <li>Children under 13 can look round Champ Town as a guest. They can only have an account if a parent or guardian makes it for them, or a club lets them in and confirms that a parent or guardian has agreed.</li>
           <li>If you are under 18, please show these terms to a parent or guardian. If the law where you live says you need their permission, you must have it before you use Champzz.</li>
           <li>To use Champzz with a club, the club has to let you in.</li>
           <li>You must give accurate information and keep your password or PIN private. You are responsible for what happens under your account. Tell us straight away if you think someone else is using it.</li>
@@ -28,7 +29,7 @@ export default function TermsPage() {
         <ul>
           <li>who it invites as leaders and teachers, and making appropriate safeguarding checks on adults who work with children;</li>
           <li>getting consent from parents or guardians where the law requires it before adding a child or letting one in;</li>
-          <li>acting on Talk to Someone reports and safeguarding concerns in line with its own policies and the law;</li>
+          <li>naming an adult who reads Talk to Someone messages, and acting on those reports and safeguarding concerns in line with its own policies and the law;</li>
           <li>the content its members add, and using Champzz in line with our <Link href="/privacy" className="font-bold underline">Privacy Policy</Link>.</li>
         </ul>
 

@@ -12,14 +12,14 @@ export default async function KidTalkPage({ params }: PageProps<"/k/[org]/talk">
   const { org } = await params;
   const k = await getKidSnapshot(org, { clubOnly: "talk" });
   const supabase = await supabaseServer();
-  const { data: mine } = await supabase.rpc("my_concerns");
+  const [{ data: mine }, { data: lead }] = await Promise.all([supabase.rpc("my_concerns"), supabase.rpc("my_talk_lead")]), reader = lead?.[0]?.full_name;
   const threads = await Promise.all((mine ?? []).map(async (c) => ({ c, replies: (await supabase.rpc("my_concern_replies", { p_concern: c.id })).data ?? [] })));
   const path = `/k/${org}/talk`;
   return (
     <KidShell slug={org} clubName={k.org.name} active="other" little={k.little}>
       <section className="flex flex-col gap-3 rounded-[24px] border-2 border-[#9CC8B0] bg-[#E8F5EE] p-5">
         <h1 className="text-2xl font-extrabold text-[#123D29]">Talk to Someone</h1>
-        <p className="text-[#123D29]">If something is wrong, or you feel worried, scared or sad, you can tell a trusted adult here. Only the grown-ups who look after children in your club can read it.</p>
+        <p className="text-[#123D29]">If something is wrong, or you feel worried, scared or sad, you can tell a trusted adult here. Only the grown-ups who look after children in your club can read it.{reader ? <> <strong>{reader}</strong> reads every message.</> : null}</p>
         <p className="text-sm text-[#123D29]">If you are in danger right now, tell an adult near you straight away.</p>
       </section>
       <ActionForm action={kidSendConcern.bind(null, org)} className="flex flex-col gap-3 rounded-[24px] bg-surface p-5">

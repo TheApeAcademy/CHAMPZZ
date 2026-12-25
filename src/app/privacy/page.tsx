@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <MarketingPage>
       <LegalDoc
         title="Privacy Policy"
-        intro={<>The short version: we collect as little as we can about children, we never sell anyone&apos;s data, we show no adverts, a child can join without giving us a name, and anyone can delete their account themselves.</>}
+        intro={<>The short version: we collect as little as we can about children, we never sell anyone&apos;s data, we show no adverts, children under 13 need a grown-up&apos;s yes before we keep an account for them, and anyone can delete their account themselves.</>}
       >
         <h2>1. Who we are</h2>
         <p>Champzz is run by {LEGAL.operator} (&quot;we&quot;, &quot;us&quot;). This policy explains what we collect, why, who it is shared with and the rights you have. It applies to everyone who uses Champzz: club leaders, teachers, parents and guardians, and children.</p>
@@ -27,8 +27,9 @@ export default function PrivacyPage() {
         </ul>
         <h3>Children</h3>
         <ul>
-          <li><strong>When a child makes their own account:</strong> whether they are under 13 or aged 13 to 17 (we ask their age but do not keep it), a username we make up, and a picture PIN and recovery code (stored hashed). We do not ask for their name.</li>
+          <li><strong>When someone aged 13 to 17 makes their own account, or a child uses a club&apos;s code:</strong> whether they are under 13 or aged 13 to 17 (we ask their age but do not keep it), a username we make up, and a picture PIN and recovery code (stored hashed). We do not ask for their name.</li>
           <li><strong>When a parent or club adds or lets in a child:</strong> also a first name and surname initial.</li>
+          <li>What they do in Champ Town: coins, house, puppy, garden and the neighbours they have helped.</li>
           <li>Points, trophies, streaks, game scores and the character they choose and, in a club, their class, attendance and check-in records.</li>
           <li>What they create: journal entries and Bible notes and highlights (only the child can read these in the app), uploads (checked by a teacher before anyone else sees them), verse recordings, quiz answers and messages with their teacher.</li>
           <li>&quot;Talk to Someone&quot; reports, where a child tells a trusted adult they are worried. These are safeguarding records and are treated with extra care.</li>
@@ -45,16 +46,16 @@ export default function PrivacyPage() {
           <li><strong>To provide Champzz</strong> to clubs and their members (performing our contract with the club and with you).</li>
           <li><strong>To keep children safe</strong>, including Talk to Someone and content checks (legitimate interests and, where it applies, legal obligations around child protection).</li>
           <li><strong>To keep accounts secure</strong> and stop abuse, for example limiting repeated sign-ups or wrong PINs (legitimate interests).</li>
-          <li><strong>To let an under-13 write, record and upload</strong> (consent from their parent or guardian, given to us or to their club, which can be withdrawn at any time).</li>
+          <li><strong>To give an under-13 an account</strong> (consent from their parent or guardian, given to us or to their club, which can be withdrawn at any time).</li>
         </ul>
         <p>We do not use anyone&apos;s data for advertising, we do not sell or rent it, and we do not build marketing profiles of children.</p>
 
-        <h2>5. Children who make their own account</h2>
-        <p>Children can make a Champzz account themselves. We ask how old they are, and everyone aged 18 or over is sent to adult sign-up instead.</p>
+        <h2>5. Children and their accounts</h2>
+        <p>We ask how old someone is before anything else. Everyone aged 18 or over is sent to adult sign-up.</p>
         <ul>
-          <li><strong>Under 13, on their own:</strong> they can explore Champ Town, read the Bible, follow reading plans, play and collect. Journals, notes, voice recordings, uploads and messages stay closed. The only things we hold are the made-up username, the age group, hashed sign-in details, their progress in the app and short-lived security records. We use these to run and protect Champzz and for nothing else: we do not contact the child, build a profile of them, or share them with anyone for their own use.</li>
-          <li><strong>Under 13, with a grown-up or a club:</strong> writing, recording and uploading open once a parent or guardian adds themselves and agrees, or a club confirms that they have agreed. We keep a dated record of it.</li>
-          <li><strong>13 to 17:</strong> these are open from the start. A parent or guardian can still be added at any time.</li>
+          <li><strong>Under 13, as a guest:</strong> they can explore Champ Town without an account. What they do is kept on their own device and is not sent to us. We do not ask for a name or any contact details. If they say they are under 13, a cookie remembers that for one hour.</li>
+          <li><strong>Under 13, with an account:</strong> a parent or guardian makes the account and agrees, or the child uses a club&apos;s code and the club confirms that a parent or guardian has agreed. Until the club lets them in we hold only a made-up username, the age group, hashed sign-in details and short-lived security records, and the account cannot be used. We keep a dated record of the agreement. It can be withdrawn at any time by deleting the account.</li>
+          <li><strong>13 to 17:</strong> they can make their own account. A parent or guardian can be added at any time.</li>
         </ul>
         <p>A child who uses a club&apos;s code waits until a leader lets them in. Parents and guardians can see how their own child is doing, ask us what we hold, and have it deleted, whether or not they have an account. Send us the child&apos;s username, using the contact in section 14.</p>
 
@@ -91,7 +92,7 @@ export default function PrivacyPage() {
         <p>If you are unhappy, you can complain to the <strong>Nigeria Data Protection Commission</strong> or, in the EU, to your local data protection authority. We would like the chance to put things right first.</p>
 
         <h2>12. Cookies</h2>
-        <p>We only use the cookies needed to keep you signed in and keep Champzz secure. We use no advertising or tracking cookies, so there is nothing to opt out of.</p>
+        <p>We only use the cookies needed to keep you signed in, keep Champzz secure and apply our age rule. Champ Town also keeps your progress and settings on your device. We use no advertising or tracking cookies, so there is nothing to opt out of.</p>
 
         <h2>13. Changes</h2>
         <p>If we make an important change to this policy we will tell club leaders by email or in Champzz before it takes effect. The date at the top shows when it last changed.</p>

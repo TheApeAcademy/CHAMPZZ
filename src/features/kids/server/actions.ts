@@ -1,4 +1,5 @@
 "use server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -28,14 +29,22 @@ const startSchema = z.object({
   agree: z.literal("on", { error: "Tick the box to say you agree to our rules." }),
 });
 
-/** A kid makes their own account. We keep only an age band, never the age, and ask for no name. */
+/** Remembers for an hour that this device said "under 13", so going back and picking another age changes nothing. */
+const YOUNG = "cz_young";
+
+/** 13 and over make their own account. Under 13s need a club code, or a grown-up; until then they are guests. We keep only an age band, never the age, and ask for no name. */
 export async function startKidAccount(_prev: ActionState, data: FormData): Promise<ActionState> {
   const parsed = startSchema.safeParse(Object.fromEntries(data));
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form." };
   const { age, pin, joinCode } = parsed.data;
   if (age >= 18) redirect("/signup");
+  const jar = await cookies(), young = age < 13 || jar.has(YOUNG);
+  if (young) jar.set(YOUNG, "1", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 3600, path: "/" });
+  if (young && !joinCode) {
+    return { ok: "Come in and play as a guest right now! What you do stays on this device only. To keep it safe and use every part of Champzz, ask a grown-up to make your account with you.", next: "/tour", nextLabel: "Play now", alt: "/signup?for=child", altLabel: "I am the grown-up" };
+  }
   const admin = supabaseAdmin();
-  const { data: rows, error } = await admin.rpc("svc_open_kid_account", { p_band: age < 13 ? "under_13" : "13_17", p_pin: pin, p_join_code: joinCode, p_ip: await requestIp() });
+  const { data: rows, error } = await admin.rpc("svc_open_kid_account", { p_band: young ? "under_13" : "13_17", p_pin: pin, p_join_code: joinCode, p_ip: await requestIp() });
   const kid = rows?.[0];
   if (error || !kid) return { error: friendlyError(error) };
   if (!(await attachKidUser(kid))) {

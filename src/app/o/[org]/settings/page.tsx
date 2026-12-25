@@ -8,6 +8,7 @@ import { Submit } from "@/components/ui/submit";
 import { requireOrgRole } from "@/lib/auth/viewer";
 import { supabaseServer } from "@/lib/supabase/server";
 import { logoUrl } from "@/lib/branding";
+import { setTalkLead } from "@/features/safeguarding/server/actions";
 import { updateClubSettings, uploadLogo } from "@/features/admin/server/actions";
 
 export const metadata = { title: "Club settings" };
@@ -22,6 +23,11 @@ export default async function SettingsPage({ params }: PageProps<"/o/[org]/setti
     supabase.from("organizations").select("name, timezone, faith_mode").eq("id", org.id).single(),
     supabase.from("org_branding").select("tagline, motto, primary_color, logo_path, city, listed").eq("organization_id", org.id).maybeSingle(),
   ]);
+  const [{ data: team }, { data: lead }] = await Promise.all([
+    supabase.from("memberships").select("user_id, role").eq("organization_id", org.id).eq("status", "active").in("role", ["org_admin", "teacher"]),
+    supabase.rpc("my_talk_lead", { p_org: org.id }),
+  ]);
+  const { data: people } = await supabase.from("profiles").select("id, full_name").in("id", [...new Set((team ?? []).map((m) => m.user_id))]).order("full_name");
   const logo = logoUrl(b?.logo_path);
   return (
     <AdultShell who={viewer.fullName || viewer.email || undefined}>
@@ -53,6 +59,17 @@ export default async function SettingsPage({ params }: PageProps<"/o/[org]/setti
             <span>Public club<span className="block font-normal text-muted">On: your club is in the directory, anyone can read your news and follow you, and teachers can ask to join. Off (private): hidden from the directory and your news stays inside the club. Either way, kids&apos; names and pictures are never public, and children join only with your join code.</span></span>
           </label>
           <div className="sm:col-span-2"><Submit>Save settings</Submit></div>
+        </ActionForm>
+      </Card>
+      <Card>
+        <h2 id="talk-lead" className="mb-1 text-lg font-extrabold">Who reads Talk to Someone</h2>
+        <p className="mb-3 max-w-2xl text-sm text-muted">Pick one adult who will read every message from a child who is worried, and check for new ones every day. Children see this person&apos;s name before they write. Org Admins and the child&apos;s own teacher can read them too.</p>
+        <ActionForm action={setTalkLead.bind(null, slug)} className="flex max-w-md flex-col gap-3">
+          <Select label="Named adult" name="user" required defaultValue={lead?.[0]?.user_id ?? ""}>
+            <option value="" disabled>Pick someone</option>
+            {(people ?? []).map((p) => <option key={p.id} value={p.id}>{p.full_name || "No name yet"}</option>)}
+          </Select>
+          <div><Submit>Save</Submit></div>
         </ActionForm>
       </Card>
       <Card>
