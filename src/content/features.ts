@@ -19,7 +19,7 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   // kids
   { key: "pin", audience: "kids", status: "live", name: "Picture PIN sign-in", blurb: "No email, no password to forget. Kids tap 4 pictures. Too many wrong tries and the account locks until a teacher helps.", art: "card" },
-  { key: "town", audience: "kids", status: "live", name: "Champ Town", blurb: "A 3D town to walk around, with a flat map for smaller phones. Little Champs mode for ages 4 to 8 with big buttons and fewer words.", art: "house" },
+  { key: "town", audience: "kids", status: "live", name: "Champ Town", blurb: "A 3D town with neighbours to help, a puppy to look after and a house to furnish. Bake, fish, garden and play. There is a flat map for older phones. Little Champs mode for ages 4 to 8 with big buttons and fewer words.", art: "house" },
   { key: "house", audience: "kids", status: "live", name: "My House", blurb: "The start of every day: a desk, a noticeboard with news from their teacher, a calendar, and shelves for verses and trophies.", art: "house" },
   { key: "bible", audience: "kids", status: "live", name: "The Bible, made for kids", blurb: "The whole Bible with highlights, saved verses, private notes, easy word meanings, and reading plans that never punish a missed day.", faithOnly: true, art: "bible" },
   { key: "road", audience: "kids", status: "live", name: "Road to Champ", blurb: "The quiz show. Climb from Rookie to Champ with power-ups and a shot clock. Teams or solo, on one big screen, even offline.", art: "quiz" },

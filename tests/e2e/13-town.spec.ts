@@ -15,7 +15,7 @@ for (const faith of [true, false]) {
     const username = await page.getByTestId("new-username").innerText();
     await signOut(page);
     const kid = (await admin.from("kids").select("id").eq("username", username).single()).data!;
-    expect((await admin.from("kid_towns").insert({ kid_id: kid.id, state: settledTown() })).error).toBeNull();
+    expect((await admin.from("kid_towns").insert({ kid_id: kid.id, organization_id: org.id, state: settledTown() })).error).toBeNull();
     await kidSignIn(page, org.slug, username, [1, 2, 3, 4]);
 
     await page.getByTestId("open-town").click();

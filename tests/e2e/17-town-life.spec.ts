@@ -64,10 +64,13 @@ test("a guest bakes, gets paid, and buys something for the house", async ({ page
   const game = page.getByTestId("town-game");
   await game.getByRole("button", { name: "Pancakes" }).click();
   for (const item of ["Flour", "Egg", "Milk", "Butter"]) { await game.getByRole("button", { name: item, exact: true }).click({ timeout: 15_000 }); await expect(game.getByRole("button", { name: item, exact: true })).toBeDisabled({ timeout: 10_000 }).catch(() => undefined); }
+  // held down from the keyboard, as someone without a mouse or touch would
   const stir = game.getByRole("button", { name: "Stir" });
   await stir.waitFor({ timeout: 20_000 });
-  await stir.dispatchEvent("pointerdown");
+  await stir.focus();
+  await page.keyboard.down("Space");
   await game.getByRole("button", { name: "Take them off" }).click({ timeout: 40_000 });
+  await page.keyboard.up("Space");
   await game.getByRole("button", { name: "Berries" }).click({ timeout: 20_000 });
   await page.getByTestId("town-prize").getByRole("button").click({ timeout: 20_000 });
   await expect.poll(async () => Number((await page.getByTestId("town-coins").innerText()).replace(/\D/g, "")), { timeout: 15_000 }).toBeGreaterThan(50);
