@@ -11,9 +11,12 @@ for (const [who, p] of Object.entries(NEIGHBOURS)) {
     ...["letter", "parcel"].filter((w) => JOBS.some((j) => j.task.do === "post" && j.task.what === w && j.task.to.includes(`who:${who}`))).map((w) => [`${who}_got_${w}`, w === "letter" ? "A letter, for me? You have made my whole day." : "A present! I am going to guess what it is before I open it."])];
   out.push(`## ${p.name}, ${p.job.toLowerCase()}\n\n${HOW[who]}\n\n| File name | Line |\n|---|---|\n${lines.map(row).join("\n")}\n`);
 }
+const { LINES, SPEAKERS } = await import("../../src/features/kids/town3d/tales-text.ts"), { LESSONS } = await import("../../src/features/kids/town3d/lessons.ts");
+for (const [id, p] of Object.entries(SPEAKERS)) { const mine = Object.entries(LINES).filter(([, l]) => l[0] === id).map(([k, l]) => [k, l[1]]); if (mine.length) out.push(`## Bible stories: ${p.name}\n\n${p.how}\n\n| File name | Line |\n|---|---|\n${mine.map(row).join("\n")}\n`); }
+for (const l of LESSONS) out.push(`## Weekly class: ${l.title}\n\nRead by ${NEIGHBOURS[l.who].name}. Record this only after the lesson has been checked.\n\n| File name | Line |\n|---|---|\n${[[`class_${l.id}_0`, `Good to see you, everyone. This week: ${l.title}.`], ...l.story.map((t, i) => [`class_${l.id}_${i + 1}`, t]), [`class_${l.id}_v`, `Say it with me. ${l.verse}`], ...l.ask.flatMap((q, i) => [[`class_${l.id}_q${i}`, q.q], [`class_${l.id}_y${i}`, `Yes! ${q.why}`]]), [`class_${l.id}_go`, l.go]].map(row).join("\n")}\n`);
 writeFileSync(new URL("../../docs/VOICE-SCRIPT.md", import.meta.url), `# Voice script for Champ Town
 
-${n} short lines, six people. One person can do two or three of them: for example one woman for Mama Bisi, Coach Ada and Auntie Teju, and one man for Mr Okoro, Femi and Uncle Musa.
+${n} short lines. Start with the six neighbours, then the Bible stories, then the weekly classes. Six neighbours do not need six people. One person can do two or three of them: for example one woman for Mama Bisi, Coach Ada and Auntie Teju, and one man for Mr Okoro, Femi and Uncle Musa.
 
 - Record on a phone in a quiet room with soft things in it, such as a bedroom. Hold it a hand's width away.
 - Say each line twice and leave a second of silence between lines.

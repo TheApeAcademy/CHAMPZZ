@@ -9,6 +9,8 @@ Everything in the 3D town, the flat town map and the building and icon pictures 
 | `film.py`, `textures.py` | Lights each room like a film, by day and by night, and makes the wood, cloth and metal surfaces |
 | `people.py` | The Champ (hair, extras and colours match `src/features/kids/avatar.ts`), the six neighbours and the puppy |
 | `things.py` | Everything kids hold, cook, catch, grow and buy |
+| `stories.py`, `scenes.py`, `beasts.py`, `cast.py` | The sets, animals and people for the stories of Noah, Daniel and Moses |
+| `extras.py` | What comes and goes outside: treehouse, carousel, news board, letterbox, and things for each season and weekly event |
 | `sounds.py` | Packs the recordings into one file |
 | `rooms.py`, `champ.py` | The first, simpler rooms and Champ. Only `art.py` still uses them, for the flat map |
 | `kit.py`, `props.py` | Modelling tools and the downloaded props (`CREDITS.md`) |
@@ -16,7 +18,7 @@ Everything in the 3D town, the flat town map and the building and icon pictures 
 | `art.py` | Flat pictures: town map, building sprites, icons |
 | `pack.mjs` | Compresses it all into `public/town` and `public/art` |
 
-The app side lives in `src/features/kids/town3d` (`world.ts` is the engine, `play.ts` runs the activities, `story.ts` holds the neighbours, jobs, shop and recipes, `save.ts` is what is remembered).
+The app side lives in `src/features/kids/town3d` (`world.ts` is the engine, `play.ts` runs the activities, `story.ts` holds the neighbours, jobs, shop and recipes, `save.ts` is what is remembered, `tales.ts` acts out the Bible stories, `yard.ts` is weather, seasons, events and building together, `school.ts` is My Class, `calendar.ts` and `lessons.ts` decide what each week holds).
 
 ## Rebuild
 

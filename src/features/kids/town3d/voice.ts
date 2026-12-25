@@ -2,7 +2,7 @@
 // the device reads the line in its own voice. Off when the sound is off.
 import recorded from "./voice.json";
 
-const have = new Set<string>(recorded), PITCH: Record<string, [number, number]> = { bisi: [1.05, 0.92], okoro: [0.72, 0.9], femi: [1, 1.04], musa: [0.62, 0.86], ada: [1.18, 1.04], teju: [1.25, 1] };
+const have = new Set<string>(recorded), PITCH: Record<string, [number, number]> = { bisi: [1.05, 0.92], okoro: [0.72, 0.9], femi: [1, 1.04], musa: [0.62, 0.86], ada: [1.18, 1.04], teju: [1.25, 1], teller: [0.95, 0.88], noah: [0.7, 0.92], nwife: [1.08, 0.95], daniel: [0.9, 0.9], darius: [0.75, 1], moses: [0.78, 0.92], miriam: [1.2, 1] };
 let clip: HTMLAudioElement | null = null;
 export function hush() { clip?.pause(); clip = null; if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel(); }
 /** About how long a line takes to say, so mouths stop on time. */

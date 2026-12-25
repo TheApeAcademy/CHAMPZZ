@@ -31,13 +31,14 @@ export function HudLayer({ hud, play }: { hud: Hud; play: Play }) {
   const quit = <button type="button" onClick={() => play.quit()} className={`${btn} absolute right-3 top-[max(12px,env(safe-area-inset-top))] z-30 !min-h-12 bg-[#FFFDF7] !px-4 !text-[15px]`}><Cross />Stop</button>;
 
   if (hud.kind === "talk") return (
+    <>{hud.leave ? quit : null}
     <div className={foot} data-testid="town-talk">
       <div className={`${card} relative w-full max-w-xl px-5 pb-5 pt-7`}>
         <p className="absolute -top-5 left-5 rounded-full border-[3px] border-ink bg-gold px-4 py-1 text-[15px] font-black">{hud.name}{hud.job ? <span className="font-extrabold"> · {hud.job}</span> : null}</p>
         <p className="text-[19px] font-extrabold leading-snug" aria-live="polite">{hud.text}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2.5">{hud.choices.map((c, i) => <button key={c.id} ref={i === 0 ? first : undefined} type="button" onClick={() => press(c.id)} className={`${btn} ${/^\d$/.test(c.id) ? "bg-[#E3ECFF]" : i === 0 ? "bg-gold" : "bg-white"}`}>{c.label}</button>)}</div>
       </div>
-    </div>
+    </div></>
   );
   if (hud.kind === "letter") return (
     <div className="absolute inset-0 z-30 grid place-items-center bg-[rgba(11,16,38,.5)] p-4" data-testid="town-letter">

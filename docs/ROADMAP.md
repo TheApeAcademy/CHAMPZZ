@@ -4,10 +4,10 @@ What the product vision asks for, and where the code is. Only features marked li
 
 | Place | Live | Still to build |
 |---|---|---|
-| Champ Town | 3D town, eight film-lit rooms, day and night, six neighbours with daily jobs and stories, baking, fishing, gardening, football, air hockey, hoops, a puppy, a shop, music and sound, flat map, three picture settings | Recorded voices (`docs/VOICE-SCRIPT.md`), walk-in Bible stories, weather and seasons, a weekly event, a weekly class for children with no church |
+| Champ Town | 3D town, eight film-lit rooms, day and night, six neighbours with daily jobs and stories, baking, fishing, gardening, football, air hockey, hoops, a puppy, a shop, walk-in stories of Noah, Daniel and Moses, weather, seasons, a weekly event, a treehouse and carousel everyone builds together, letters and a news board, a weekly class for children with no club, music and sound, flat map, three picture settings | Recorded voices (`docs/VOICE-SCRIPT.md`), somebody trusted on Bible teaching reading `tales-text.ts` and `lessons.ts` (a live site hides each lesson until its `checked` is true) |
 | My House | Desk, noticeboard, calendar, bookshelf, trophy shelf, wardrobe, furniture earned from jobs and placed anywhere, saved to the child's account | Nothing planned |
 | Bible Centre | Reader, search, highlights, saved verses, private notes, word meanings, device read-aloud, six reading plans | Recorded audio, more translations (needs licences) |
-| My Class | Lessons, announcements, class work (new, in progress, handed in, reviewed, completed), feedback | Classmates' Champs at their desks (own class only, first names), then a live class the teacher opens, with waves and claps but no typing or voice; photo and file hand-in |
+| My Class | Lessons, announcements, class work (new, in progress, handed in, reviewed, completed), feedback, classmates at their desks (own class only, first names), a live class the teacher opens (wave, clap, hand up; no typing or voice) | Photo and file hand-in |
 | The Arena | Six games and Road to Champ | Teacher-hosted live games beyond the quiz |
 | Joining | Children of 13 and over make their own account, younger ones play as guests until a grown-up or club joins them, adults with or without an email, recovery codes, two-step sign-in, deletion | Nothing planned |
 | Parents | Progress, reading, class work, announcements, updates they choose, pickup codes, weekly report | Screen-time settings |

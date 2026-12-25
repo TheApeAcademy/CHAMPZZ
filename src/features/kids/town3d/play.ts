@@ -16,7 +16,7 @@ import { School } from "./school";
 
 export type Button = { id: string; label: string; main?: boolean; colour?: string; done?: boolean; hold?: boolean };
 export type Hud =
-  | { kind: "talk"; who: string | null; name: string; job?: string; text: string; choices: { id: string; label: string }[] }
+  | { kind: "talk"; /** Long enough that a child may want to stop part way. */ leave?: boolean; who: string | null; name: string; job?: string; text: string; choices: { id: string; label: string }[] }
   | { kind: "game"; title: string; hint: string; buttons: Button[]; bar?: "needle" | "reel" | "fill"; score?: string }
   | { kind: "prize"; art: string; title: string; text: string }
   | { kind: "letter"; title: string; body: string }
@@ -117,7 +117,7 @@ export class Play {
   async talk(who: string | null, lines: [string, string][], choices: { id: string; label: string }[] = []): Promise<string> {
     const c = who ? (this.cast.get(who) ?? this.folk.find((q) => q.who === who)?.champ) : undefined, t = this.t, sp = who && who in SPEAKERS ? SPEAKERS[who as Speaker] : null; let last = "";
     for (const [i, [id, text]] of lines.entries()) {
-      this.say({ kind: "talk", who, name: sp ? sp.name : who ? NEIGHBOURS[who as Who].name : t.o.name, job: sp ? sp.job : who ? NEIGHBOURS[who as Who].job : undefined, text, choices: i === lines.length - 1 && choices.length ? choices : [{ id: "next", label: i === lines.length - 1 ? "OK" : "Next" }] });
+      this.say({ kind: "talk", who, name: sp ? sp.name : who ? NEIGHBOURS[who as Who].name : t.o.name, job: sp ? sp.job : who ? NEIGHBOURS[who as Who].job : undefined, text, leave: t.mood !== null || t.place === "class", choices: i === lines.length - 1 && choices.length ? choices : [{ id: "next", label: i === lines.length - 1 ? "OK" : "Next" }] });
       if (c) c.say(lasts(text)); t.sound.quiet = true; speak(id, who ?? "", text, t.sound.muted); last = await this.pressed(); t.sound.quiet = false; hush(); if (c) c.talking = 0;
     }
     return last;
