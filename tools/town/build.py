@@ -177,6 +177,19 @@ if __name__ == '__main__':
                 if not o['grp'].startswith('dog'): o.hide_render = True; continue
                 o.location = b2((1.9 + (0 if 'ear' not in o['grp'] else (-.09 if o['grp'][-1] == 'l' else .09)), dict(dog_head=.36, dog_tail=.29, dog_leg=.17).get(o['grp'], 0) + (.45 if 'ear' in o['grp'] else 0), .4 + dict(dog_head=.17, dog_tail=-.16, dog_leg=.1).get(o['grp'], 0) + (.19 if 'ear' in o['grp'] else 0)))
             shots()
+    elif what == 'beasts':
+        import beasts as X
+        kit.reset(); names = [a for a in sys.argv[2:] if not a.startswith('--') and ',' not in a]; [f() for f in X.ALL if not names or f.__name__ in names]; objs = kit.build(); assign(objs); by = {}
+        for o in objs: k = o['grp'].split('.')[0]; by[k] = by.get(k, 0) + tris([o])
+        print(by)
+        if not names: glb(f'{WORK}/beasts.glb', {o.name: pull(o, lambda L: 1) for o in objs}, True); json.dump(dict(solids=[], spots=[], pivots=X.PIVOT), open(f'{WORK}/beasts.json', 'w'), separators=(',', ':'))
+        if '--preview' in sys.argv:
+            order = list(by); wide = dict(elephant=2.3, giraffe=1.7, camel=1.7, zebra=1.4, donkey=1.4, lion=1.3, lioness=1.2, sheep=1, rabbit=.6, tortoise=.8, dove=.9); x = 0; X0 = {}
+            for n in order: X0[n] = x + wide[n] / 2; x += wide[n]
+            for o in objs:
+                n, g = o['grp'].split('.', 1); p = X.PIVOT[n][g]; o.location = b2((X0[n] - x / 2 + p[0] * .8 + p[2] * .6, p[1] + (1 if n == 'dove' else 0), p[2] * .8 - p[0] * .6)); o.rotation_euler = (0, 0, .6435)
+                if o['mat'] in ('eye', 'glint'): o.data.materials[0].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .12
+            shots(samples=24)
     else:
         import rooms
         kit.reset(); rooms.ROOMS[what](); A = kit.acc(); objs = kit.build(); assign(objs); lights(rooms.LIGHTS); q = int(os.environ.get('SAMPLES', 96)); bake(objs, 'DIFFUSE', q)

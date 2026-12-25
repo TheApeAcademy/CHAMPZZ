@@ -218,7 +218,7 @@ export class Town {
     const font = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo") || "sans-serif"; c.textAlign = "center"; c.fillStyle = "#F2B33D"; c.font = `italic 900 30px ${font}`; c.fillText(this.o.level.toUpperCase(), 210, 52);
     c.fillStyle = "#FFF8EC"; let size = 74; do { c.font = `italic 900 ${size}px ${font}`; size -= 4; } while (c.measureText(this.o.name.toUpperCase()).width > 370 && size > 24); c.fillText(this.o.name.toUpperCase(), 210, 122); c.fillStyle = "#F2B33D"; c.font = `900 32px ${font}`; c.fillText(`${this.o.points} CHAMP POINTS`, 210, 568);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(s.x, s.y, s.z); scene.add(m);
-    const star = new Champ(this.parts, this.o.avatar); star.root.position.set(s.x, 0.95, s.z + 0.3); star.root.scale.setScalar(1.25); star.setPose("wave"); scene.add(star.root); this.statues.push({ champ: star, scene });
+    const star = new Champ(this.parts, this.o.avatar); star.root.position.set(s.x, 0.95, s.z + 0.3); star.root.scale.setScalar(1.05); star.setPose("wave"); scene.add(star.root); this.statues.push({ champ: star, scene });
   }
   statues: { champ: Champ; scene: THREE.Scene }[] = [];
 
@@ -439,7 +439,7 @@ export class Town {
   life(dt: number) {
     const outside = !this.place, sk = skyAt(this.hour()); this.sound.ambient(dt, outside, sk.night);
     for (const b of this.blobs) { const w = b.of.getWorldPosition(TMP); b.mesh.position.set(w.x, this.support2(w) + 0.03, w.z); const h = Math.max(0, w.y - b.mesh.position.y); b.mesh.visible = b.of.visible && h < 2.5; b.mesh.scale.setScalar(Math.max(0.3, 1 - h * 0.3)); }
-    if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.clock * 6) * 0.12); this.fx = this.fx.filter((f) => f(dt)); this.statues.forEach((s) => { if (s.scene === this.here.scene) { s.champ.root.rotation.y = Math.sin(this.clock * 0.5) * 0.5; s.champ.update(dt, 0, false); } });
+    if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.clock * 6) * 0.12); this.fx = this.fx.filter((f) => f(dt)); this.statues.forEach((s) => { if (s.scene === this.here.scene) { s.champ.root.rotation.y = Math.sin(this.clock * 0.5) * 0.5; s.champ.root.visible = s.champ.root.position.distanceTo(this.camera.position) > 2.2; s.champ.update(dt, 0, false); } });
     this.bit.forEach((b, i) => { if (b.life <= 0) return; b.life -= dt; b.v.y -= b.g * dt; b.p.addScaledVector(b.v, dt); if (b.p.y < 0.04 && b.g > 0) { b.p.y = 0.04; b.v.set(0, 0, 0); } const s = b.life > 0 ? b.s * Math.min(1, b.life * 3) * Math.min(1, b.p.distanceTo(this.camera.position) / 3.2) : 0; this.bits.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(b.p)); }); this.bits.instanceMatrix.needsUpdate = true;
     const tv = this.here.scene.getObjectByName("tv"); if (tv?.visible && this.tv) { drawTv(this.tv.ctx, this.clock); this.tv.tex.needsUpdate = true; }
     this.labels.style.display = outside && !this.busy && !this.play.active ? "" : "none"; uniforms.uNight.value = sk.night; if (this.here.light) this.lightMe(this.here.light, dt); this.dog(dt); if (!outside) return;

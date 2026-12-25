@@ -123,9 +123,10 @@ def material(glow=0, img=None):
     return m
 def lamps(L):
     """sky: a window. bulb: a lamp. sun / fill: what they say."""
-    out = []
+    out = []; w = bpy.data.worlds.get('w') or bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background'].inputs; bg[1].default_value = 0
     for l in L:
         k = l[0]
+        if k == 'dome': bg[0].default_value = (*l[2], 1); bg[1].default_value = l[1]; continue  # the open sky, for sets out of doors
         if k == 'sun': d = bpy.data.lights.new('l', 'SUN'); d.energy = l[2]; d.angle = .018; d.color = l[3]; o = bpy.data.objects.new('l', d); o.rotation_euler = (-Vector(b2(l[1]))).to_track_quat('-Z', 'Y').to_euler()
         elif k == 'sky': _, x, y, z, w, h, ry, e, c = l; d = bpy.data.lights.new('l', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = w, h; d.energy = e * w * h; d.color = c; o = bpy.data.objects.new('l', d); o.location = b2((x, y, z)); o.rotation_euler = b2((math.sin(ry), -.12, math.cos(ry))).to_track_quat('-Z', 'Y').to_euler()
         elif k == 'fill': _, x, y, z, w, h, e, c = l; d = bpy.data.lights.new('l', 'AREA'); d.shape = 'RECTANGLE'; d.size, d.size_y = w, h; d.energy = e * w * h; d.color = c; o = bpy.data.objects.new('l', d); o.location = b2((x, y, z))
@@ -194,7 +195,7 @@ def expose(a, name, kind, k):
 
 def main():
     import interiors
-    name = sys.argv[1]; quick = '--quick' in sys.argv; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); reset(); room = interiors.ROOMS[name](); A = kit.acc(); size = 1024 if quick else 2048; a = assemble(size)
+    name = sys.argv[1]; quick = '--quick' in sys.argv; t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); reset(); room = (interiors.ROOMS.get(name) or __import__('stories').SETS[name])(); A = kit.acc(); size = 1024 if quick else 2048; a = assemble(size)
     solid = a['lay'] != 0; objs = [mesh(a, solid & (a['grp'] == g), f'{g}__room') for g in dict.fromkeys(a['grp'].tolist()) if (solid & (a['grp'] == g)).any()]; glows = [mesh(a, ~solid & (a['grp'] == g), f'{g}__glow') for g in dict.fromkeys(a['grp'].tolist()) if (~solid & (a['grp'] == g)).any()]
     export(name, a, objs + glows, A, dict(size=room['size'], decor=room.get('decor', []), more=room.get('more', {})))
     for o in glows: o.data.materials.append(material(glow=1)); o.visible_shadow = False; o.hide_render = '--view' not in sys.argv
