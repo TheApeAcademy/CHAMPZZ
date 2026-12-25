@@ -7,7 +7,7 @@ export type PlaceId = "home" | "class" | "messages" | "ears" | "game" | "profile
 /** The sets of the Bible stories. Nobody lives there; you only visit inside a story. */
 export type StageId = "noah" | "arkin" | "den" | "sea";
 export const STAGES: readonly string[] = ["noah", "arkin", "den", "sea"];
-export type OverlayKind = "tablet" | "draw" | "breathe" | "brush" | "piano" | "xylo" | "guitar" | "drums" | "kind" | "desk" | "notices" | "calendar" | "books";
+export type OverlayKind = "tablet" | "draw" | "breathe" | "brush" | "piano" | "xylo" | "guitar" | "drums" | "kind" | "desk" | "notices" | "calendar" | "books" | "library";
 export type DayKey = "sleep" | "brush" | "eat" | "class" | "read" | "play" | "garden" | "friend" | "kind" | "explore";
 
 export const DOORS: Record<PlaceId, { label: string; about: string }> = {

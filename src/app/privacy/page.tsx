@@ -92,7 +92,7 @@ export default function PrivacyPage() {
         <p>If you are unhappy, you can complain to the <strong>Nigeria Data Protection Commission</strong> or, in the EU, to your local data protection authority. We would like the chance to put things right first.</p>
 
         <h2>12. Cookies</h2>
-        <p>We only use the cookies needed to keep you signed in, keep Champzz secure and apply our age rule. Champ Town also keeps your progress and settings on your device. We use no advertising or tracking cookies, so there is nothing to opt out of.</p>
+        <p>We only use the cookies needed to keep you signed in, keep Champzz secure and apply our age rule. Champ Town also keeps your progress and settings on your device. Pictures made in the Creative Studio stay on your device too, unless you choose to send one to your teacher. We use no advertising or tracking cookies, so there is nothing to opt out of.</p>
 
         <h2>13. Changes</h2>
         <p>If we make an important change to this policy we will tell club leaders by email or in Champzz before it takes effect. The date at the top shows when it last changed.</p>

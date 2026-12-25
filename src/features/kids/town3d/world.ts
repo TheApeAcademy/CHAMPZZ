@@ -28,7 +28,7 @@ type Data = Record<string, Area>;
 
 export type TownState = { phase: "loading" | "ready" | "failed"; progress: number; place: PlaceId | StageId | null; action: string | null; busy: boolean; seated: boolean; /** An activity from play.ts is in charge. */ playing: boolean; /** Walking about freely inside a story. */ roaming: boolean };
 export type TownOptions = {
-  name: string; avatar: AvatarConfig; faith: boolean; /** No church or club. */ home: boolean; /** Not the live site: lessons nobody has checked yet may show. */ preview: boolean; link: TownLink; onRoom: (r: ClassRoom | null) => void; tour: boolean; points: number; level: string; muted: boolean; calm: boolean;
+  /** Whose pictures to look for on this device. */ owner: string; name: string; avatar: AvatarConfig; faith: boolean; /** No church or club. */ home: boolean; /** Not the live site: lessons nobody has checked yet may show. */ preview: boolean; link: TownLink; onRoom: (r: ClassRoom | null) => void; tour: boolean; points: number; level: string; muted: boolean; calm: boolean;
   quality: Quality; onState: (s: TownState) => void; onToast: (text: string) => void; onRoute: (path: string) => void; onOverlay: (k: OverlayKind) => void; onDid: (k: DayKey) => void;
   save: TownSave; onSave: (s: TownSave) => void; onHud: (h: Hud | null) => void; onGuide: (g: Guide) => void; onCoins: (n: number) => void;
 };

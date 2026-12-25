@@ -36,7 +36,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
   const [hud, setHud] = useState<Hud | null>(null), [guide, setGuide] = useState<Guide>(null), [coins, setCoins] = useState(0), pending = useRef<{ t: ReturnType<typeof setTimeout> | null; s: TownSave | null }>({ t: null, s: null }), mine = `cz-town-save-${kidId ?? "guest"}`;
   const [play, setPlay] = useState<Play | null>(null), [pet, setPet] = useState(""), [settled, setSettled] = useState(false), [room, setRoom] = useState<ClassRoom | null>(null), [news, setNews] = useState<ReturnType<Play["yard"]["today"]>>([]), [jobs, setJobs] = useState<ReturnType<Play["jobs"]>>([]);
   const see = useCallback((v: TownSave) => { setPet(v.pup.name ?? ""); setSettled(v.intro >= 4); }, []);
-  const base = `/k/${encodeURIComponent(slug)}`, [joining, setJoining] = useState(false);
+  const owner = kidId ?? "guest", base = `/k/${encodeURIComponent(slug)}`, [joining, setJoining] = useState(false);
   const say = useCallback((text: string) => setToast((t) => ({ n: (t?.n ?? 0) + 1, text })), []);
   const tickOff = useCallback((k: DayKey) => setDone((d) => {
     if (d.includes(k) || !MY_DAY.some((m) => m.key === k)) return d;
@@ -54,7 +54,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
     try { quiet = localStorage.getItem("cz-town-muted") === "1"; const d = JSON.parse(localStorage.getItem("cz-town-day") ?? "null"); queueMicrotask(() => { if (dead) return; setMuted(quiet); if (d?.date === today()) setDone(d.done); if (!localStorage.getItem("cz-town-helped")) setSheet("help"); }); } catch { /* private mode */ }
     Promise.all([import("./world"), tour ? null : getMyTown(slug).catch(() => null)]).then(([{ Town }, saved]) => {
       if (dead || !host.current) return; const guest = tour ? null : readLocal("cz-town-save-guest"), own = further(saved, readLocal(mine)), save = own ?? guest ?? fresh(); if (!own && guest) { writeLocal("cz-town-save-guest", null); keep(guest); } setCoins(save.coins); see(save); setQuality(getChoice());
-      town.current = new Town(host.current, { name: firstName, avatar, faith, home, preview, tour, link: tour ? tourLink() : ({ room: getClassRoom, build: getTownBuild, post: () => getPost(slug) } satisfies TownLink), onRoom: setRoom, points, level, muted: quiet, quality: pickQuality(), calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: (q) => { setS(q); if (q.phase === "ready") setPlay(town.current?.play ?? null); }, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff, save, onSave: keep, onHud: setHud, onGuide: setGuide, onCoins: setCoins });
+      town.current = new Town(host.current, { owner, name: firstName, avatar, faith, home, preview, tour, link: tour ? tourLink() : ({ room: getClassRoom, build: getTownBuild, post: () => getPost(slug) } satisfies TownLink), onRoom: setRoom, points, level, muted: quiet, quality: pickQuality(), calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: (q) => { setS(q); if (q.phase === "ready") setPlay(town.current?.play ?? null); }, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff, save, onSave: keep, onHud: setHud, onGuide: setGuide, onCoins: setCoins });
       if (process.env.NODE_ENV !== "production" || location.hostname === "localhost") (window as unknown as { __town?: Town }).__town = town.current;
     }).catch(() => { if (!dead) setS((q) => ({ ...q, phase: "failed" })); });
     return () => { dead = true; town.current?.dispose(); town.current = null; };
@@ -125,6 +125,8 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
             {(Object.keys(DOORS) as PlaceId[]).map((id) => <li key={id}><button type="button" onClick={() => visit(id)} className="flex min-h-16 w-full flex-col justify-center rounded-[18px] border-[2.5px] border-ink bg-[#FFF3D6] px-4 py-2 text-left active:bg-gold"><span className="text-[17px] font-black">{placeLabel(id, faith)}</span><span className="text-sm font-bold text-muted">{DOORS[id].about}</span></button></li>)}
           </ul>
           {faith && settled ? <><h3 className="text-lg font-black">Step into a Bible story</h3><div className="-mt-3"><TaleList done={play?.save.tales ?? {}} pick={(id) => { setSheet(null); town.current?.play.tale(id); }} /></div></> : null}
+          <h3 className="text-lg font-black">Make and read</h3>
+          <div className="flex flex-wrap gap-2">{([["draw", "Creative Studio"], ["library", "The Library"]] as const).map(([k, l]) => <button key={k} type="button" onClick={() => { setSheet(null); if (town.current) setOverlay({ kind: k, sound: town.current.sound }); }} className="min-h-12 rounded-full border-[2.5px] border-ink bg-[#C3DAFF] px-5 text-[16px] font-black active:bg-gold">{l}</button>)}</div>
           <h3 className="text-lg font-black">Outside</h3>
           <ul className="flex flex-wrap gap-2">{OUTDOORS.map(([id, l]) => <li key={id}><button type="button" onClick={() => visit(id)} className="min-h-11 rounded-full border-2 border-ink bg-white px-4 text-[15px] font-extrabold active:bg-gold">{l}</button></li>)}</ul>
           <h3 className="text-lg font-black">Pictures</h3>
@@ -177,7 +179,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
           <Link href="/start" className="inline-flex min-h-12 items-center justify-center rounded-full border-[2.5px] border-ink bg-gold px-5 text-[17px] font-black shadow-[0_4px_0_var(--ink)]">Create my account</Link>
         </Sheet>
       ) : null}
-      {overlay ? <Overlay {...overlay} tour={tour} slug={slug} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
+      {overlay ? <Overlay {...overlay} owner={owner} preview={preview} muted={muted} tour={tour} slug={slug} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
     </div>
   );
 }

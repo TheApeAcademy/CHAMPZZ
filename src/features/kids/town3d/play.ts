@@ -7,6 +7,7 @@ import { SPEAKERS, TALE, type Speaker } from "./tales-text";
 import { hush, lasts, speak } from "./voice";
 import { uniforms } from "./look";
 import type { Spot, Town } from "./world";
+import { Frame } from "./frame";
 import { Yard } from "./yard";
 import { School } from "./school";
 
@@ -424,7 +425,9 @@ export class Play {
     const mine = this.pieces.find((p) => p.n === skip)?.solid; for (const s of this.t.here.solids) { if (s === mine || s[5] <= 0.25) continue; const sc = Math.abs(Math.cos(s[4])), sq = Math.abs(Math.sin(s[4])), sx = s[2] * sc + s[3] * sq, sz = s[2] * sq + s[3] * sc; if (Math.abs(s[0] - x) < sx + ex * 0.92 && Math.abs(s[1] - z) < sz + ez * 0.92) return false; } return true;
   }
   /** Stand everything the kid has placed in the room. */
+  private wall: Frame | null = null;
   async dress(room: { scene: THREE.Scene; solids: number[][]; spots: Spot[] }) {
+    if (!this.wall || !this.wall.root.parent || this.wall.root.parent !== room.scene) { this.wall?.dispose(); this.wall = new Frame(this.t.o.owner); room.scene.add(this.wall.root); room.spots.push(this.wall.spot); }
     if (this.save.placed.length) await this.ready().catch(() => undefined); for (const p of this.pieces) { p.o.removeFromParent(); if (p.solid) room.solids.splice(room.solids.indexOf(p.solid), 1); if (p.spot) room.spots.splice(room.spots.indexOf(p.spot), 1); } this.pieces = [];
     this.save.placed.forEach((p, n) => { const geo = this.decor.get(p.i); if (!geo) return; const o = this.thing(p.i), g = geo.boundingBox!, hx = (g.max.x - g.min.x) / 2, hz = (g.max.z - g.min.z) / 2, h = g.max.y, soft = p.i === "beanred" || p.i === "beanblue"; o.position.set(p.x, h < 0.1 ? 0.012 + n * 0.0015 : 0, p.z); o.rotation.y = p.r; room.scene.add(o); const solid = h < 0.1 ? null : [p.x, p.z, hx * 0.86, hz * 0.86, p.r, soft ? 0.29 : h]; if (solid) room.solids.push(solid); const u = USES[p.i], spot: Spot | null = u ? { id: u.id, label: u.label, x: p.x, y: soft ? 0.32 : p.i === "chair" ? 0.42 : 0.8, z: p.z, ry: p.r, r: Math.max(hx, hz) + 0.75 } : null; if (spot) room.spots.push(spot); this.pieces.push({ o, solid, spot, n }); });
   }
@@ -464,6 +467,6 @@ export class Play {
   /** How fast the kid's legs should move while an activity drives them. */
   get speed() { return this.walk; }
   jobs() { return this.save.day.jobs.map((j) => ({ ...j, d: jobOf(j.id)! })).filter((j) => j.d); }
-  dispose() { hush(); this.quit(); }
+  dispose() { this.wall?.dispose(); hush(); this.quit(); }
 }
 function pickOther(k: Trick, m: Record<Trick, PupMood>): PupMood { const o = (Object.keys(m) as Trick[]).filter((q) => q !== k); return m[o[Math.floor(Math.random() * o.length)]!]; }

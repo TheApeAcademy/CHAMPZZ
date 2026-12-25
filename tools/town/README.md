@@ -11,6 +11,7 @@ Everything in the 3D town, the flat town map and the building and icon pictures 
 | `things.py` | Everything kids hold, cook, catch, grow and buy |
 | `stories.py`, `scenes.py`, `beasts.py`, `cast.py` | The sets, animals and people for the stories of Noah, Daniel and Moses |
 | `extras.py` | What comes and goes outside: treehouse, carousel, news board, letterbox, and things for each season and weekly event |
+| `art3d.mjs` | Colouring pages and stickers for the Creative Studio, drawn from the models above. Needs the dev server on port 3100 |
 | `sounds.py` | Packs the recordings into one file |
 | `rooms.py`, `champ.py` | The first, simpler rooms and Champ. Only `art.py` still uses them, for the flat map |
 | `kit.py`, `props.py` | Modelling tools and the downloaded props (`CREDITS.md`) |

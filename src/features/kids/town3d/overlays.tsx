@@ -1,42 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Sheet } from "@/components/ui/sheet";
 import type { Sound } from "./sound";
 import { Calendar, Desk, Noticeboard } from "@/features/kids/components/house-panels";
 import { getHouse } from "@/features/kids/server/house";
 import type { House } from "@/features/kids/house";
 import type { OverlayKind } from "./life";
+import { Studio } from "@/features/kids/studio/studio";
+import { Library } from "@/features/kids/library/library";
 
 // Things a kid does up close: draw, breathe, brush teeth, play an instrument.
 
 const big = "min-h-12 rounded-full border-[2.5px] border-ink bg-gold px-5 text-[16px] font-black text-ink shadow-[0_4px_0_var(--ink)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--ink)]";
-const COLOURS = ["#0B1026", "#FF5A3C", "#F2B33D", "#1E8F5A", "#2F5BFF", "#8A4FFF", "#FF7AB6", "#8D5524", "#FFFFFF"];
-const NAMES = ["Ink", "Coral", "Gold", "Green", "Blue", "Purple", "Pink", "Brown", "White"];
-
-function Draw() {
-  const ref = useRef<HTMLCanvasElement>(null), last = useRef<{ x: number; y: number } | null>(null);
-  const [c, setC] = useState(1);
-  useEffect(() => {
-    const cv = ref.current!, g = cv.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height);
-    try { const s = localStorage.getItem("cz-town-drawing"); if (s) { const i = new Image(); i.onload = () => g.drawImage(i, 0, 0); i.src = s; } } catch { /* private mode */ }
-  }, []);
-  const save = () => { last.current = null; try { localStorage.setItem("cz-town-drawing", ref.current!.toDataURL("image/webp", 0.8)); } catch { /* full or private */ } };
-  const at = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 900, y: ((e.clientY - r.top) / r.height) * 600 }; };
-  const line = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!last.current) return; const p = at(e), g = ref.current!.getContext("2d")!; g.strokeStyle = COLOURS[c]!; g.lineWidth = c === 8 ? 44 : 15; g.lineCap = "round"; g.beginPath(); g.moveTo(last.current.x, last.current.y); g.lineTo(p.x + 0.1, p.y); g.stroke(); last.current = p;
-  };
-  return (
-    <>
-      <canvas ref={ref} width={900} height={600} aria-label="Drawing paper" className="w-full touch-none rounded-[18px] border-[2.5px] border-ink bg-white"
-        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); last.current = at(e); line(e); }} onPointerMove={line} onPointerUp={save} onPointerCancel={save} />
-      <div className="flex flex-wrap items-center gap-2">
-        {COLOURS.map((k, i) => <button key={k} type="button" aria-label={i === 8 ? "Eraser" : NAMES[i]} aria-pressed={c === i} onClick={() => setC(i)} className={`h-11 w-11 rounded-full border-[2.5px] border-ink ${c === i ? "outline-3 outline-offset-2 outline-[#2F5BFF]" : ""}`} style={{ background: k }} />)}
-        <button type="button" className={`${big} ml-auto`} onClick={() => { const g = ref.current!.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, 900, 600); save(); }}>New paper</button>
-      </div>
-      <p className="text-sm font-bold text-muted">Your picture stays on this device. Nobody else can see it.</p>
-    </>
-  );
-}
 
 function Breathe({ talk }: { talk: () => void }) {
   const [n, setN] = useState(0); const steps = [["Breathe in", 4], ["Hold", 2], ["Breathe out", 6]] as const, s = steps[n % 3]!;
@@ -94,7 +69,7 @@ function HouseSheet({ kind, slug, go, close, tablet }: { kind: "desk" | "notices
   useEffect(() => { let live = true; getHouse(slug).then((h) => { if (live) setHouse(h ?? "failed"); }).catch(() => { if (live) setHouse("failed"); }); return () => { live = false; }; }, [slug]);
   const title = { desk: "My desk", notices: "My noticeboard", calendar: "My calendar", books: "My bookshelf" }[kind];
   if (!house || house === "failed") return <Sheet title={title} onClose={close}><p className="text-lg font-bold">{house ? "This did not load. Close it and try again." : "One moment"}</p></Sheet>;
-  const shelf = [...(house.faith ? [["My verses and notes", "bible?open=mine", "#C3DAFF"], ["Reading plans", "reading", "#FFE08A"]] : []), ["My journal", "journal", "#E4DBFF"], ["My story quests", "quest", "#B9F0D2"]] as const;
+  const shelf = [["Library", "library", "#FFD3CB"], ...(house.faith ? [["My verses and notes", "bible?open=mine", "#C3DAFF"], ["Reading plans", "reading", "#FFE08A"]] : []), ["My journal", "journal", "#E4DBFF"], ["My story quests", "quest", "#B9F0D2"]] as const;
   return (
     <Sheet title={title} onClose={close} wide={kind === "notices"}>
       {kind === "notices" ? <Noticeboard house={house} base={base} /> : kind === "calendar" ? <Calendar house={house} base={base} /> : kind === "desk" ? <><Desk house={house} base={base} /><button type="button" className={big} onClick={tablet}>Use my tablet</button></> : (
@@ -104,16 +79,17 @@ function HouseSheet({ kind, slug, go, close, tablet }: { kind: "desk" | "notices
   );
 }
 
-export function Overlay({ slug, kind: opened, sound, faith, home, tour = false, go, close, done }: { slug: string; tour?: boolean; kind: OverlayKind; sound: Sound; faith: boolean; home: boolean; go: (path: string) => void; close: () => void; done: (k: "brush" | "kind") => void }) {
+export function Overlay({ slug, kind: opened, sound, faith, home, owner, preview, muted, tour = false, go, close, done }: { slug: string; /** Whose pictures these are, on this device. */ owner: string; preview: boolean; muted: boolean; tour?: boolean; kind: OverlayKind; sound: Sound; faith: boolean; home: boolean; go: (path: string) => void; close: () => void; done: (k: "brush" | "kind") => void }) {
   const [tablet, setTablet] = useState(false), kind = tablet ? "tablet" : opened;
-  if (tour && (kind === "notices" || kind === "calendar" || kind === "books" || kind === "desk")) return (
-    <Sheet title={{ desk: "My desk", notices: "My noticeboard", calendar: "My calendar", books: "My bookshelf" }[kind]} onClose={close}>
-      <p className="text-[17px] font-bold">{{ desk: "Your Bible place, homework and notes wait for you here.", notices: "News from your teacher and your club goes up here.", calendar: "Club events and homework days show here.", books: "Your saved verses, reading plans and journal live here." }[kind]}</p>
+  if (tour && (kind === "notices" || kind === "calendar" || kind === "desk")) return (
+    <Sheet title={{ desk: "My desk", notices: "My noticeboard", calendar: "My calendar" }[kind]} onClose={close}>
+      <p className="text-[17px] font-bold">{{ desk: "Your Bible place, homework and notes wait for you here.", notices: "News from your teacher and your club goes up here.", calendar: "Club events and homework days show here." }[kind]}</p>
       <button type="button" className={big} onClick={() => go("house")}>Make it mine</button>
     </Sheet>
   );
-  if (kind === "desk" || kind === "notices" || kind === "calendar" || kind === "books") return <HouseSheet key={kind} kind={kind} slug={slug} go={go} close={close} tablet={() => setTablet(true)} />;
-  if (kind === "draw") return <Sheet title="My drawing" onClose={close} wide><Draw /></Sheet>;
+  if (!(tour && kind === "books") && (kind === "desk" || kind === "notices" || kind === "calendar" || kind === "books")) return <HouseSheet key={kind} kind={kind} slug={slug} go={go} close={close} tablet={() => setTablet(true)} />;
+  if (kind === "draw") return <Sheet title="Creative Studio" onClose={close} wide><Studio owner={owner} slug={slug} club={!tour && !home} faith={faith} /></Sheet>;
+  if (kind === "library" || kind === "books") return <Sheet title="The Library" onClose={close} wide><Library faith={faith} preview={preview} muted={muted} /></Sheet>;
   if (kind === "breathe") return <Sheet title="Slow breathing" onClose={close}><Breathe talk={() => go("talk")} /></Sheet>;
   if (kind === "brush") return <Sheet title="Brush time" onClose={close}><Brush sound={sound} done={() => done("brush")} /></Sheet>;
   if (kind === "kind") return (

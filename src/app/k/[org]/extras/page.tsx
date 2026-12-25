@@ -14,6 +14,8 @@ const ROOMS = [
   { title: "Road to Champ", path: "road", bg: "linear-gradient(155deg,#2A2F4A,#0B1026)", ink: "#F2B33D", img: "quiz" },
   { title: "Bible", path: "bible", bg: "linear-gradient(155deg,#FFD978,#F2B33D)", ink: "#0B1026", img: "bible", faithOnly: true },
   { title: "Reading plans", path: "reading", bg: "linear-gradient(155deg,#8FB0FF,#2F5BFF)", ink: "#fff", img: "book", faithOnly: true },
+  { title: "Creative Studio", path: "studio", bg: "linear-gradient(155deg,#B9F0D2,#3FB98A)", ink: "#0B1026", img: "crew" },
+  { title: "Library", path: "library", bg: "linear-gradient(155deg,#E4DBFF,#8A6BFF)", ink: "#0B1026", img: "book" },
   { title: "Record-a-verse", path: "verse", bg: "linear-gradient(155deg,#FF8FB3,#B3263E)", ink: "#fff", img: "book", faithOnly: true, club: true },
   { title: "My Journal", path: "journal", bg: "linear-gradient(155deg,#FFB4A3,#FF5A3C)", ink: "#0B1026", img: "heart-tree" },
   { title: "My Stuff", path: "stuff", bg: "linear-gradient(155deg,#6E8BFF,#2F5BFF)", ink: "#fff", img: "crew", club: true },

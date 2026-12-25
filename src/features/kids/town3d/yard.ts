@@ -120,7 +120,7 @@ export class Yard {
   private async setEvent() {
     const { p } = this, t = p.t, e = this.event, got = new Set(this.got()), places = placesFor(this.week, e.n); for (const q of this.items) { q.o.removeFromParent(); } for (const g of this.grazing) g.b.root.removeFromParent(); for (const k of this.kites) k.o.removeFromParent(); for (const s of [...this.spots]) if (s.id.startsWith("event:")) this.unspot(s.id); this.items = []; this.grazing = []; this.kites = []; this.parade.line.length = 0; this.basket?.removeFromParent(); this.basket = null;
     const sheep = e.id === "lambs" ? await Promise.all([t.loader.loadAsync(`/town/beasts${t.q.lite ? "-lite" : ""}.glb`).then((g) => readParts(g.scene)), fetch("/town/tales.json").then((r) => r.json() as Promise<{ pivots: Pivots }>)]).catch(() => null) : null; if (t.dead || (e.id === "lambs" && !sheep)) return;
-    if (e.id === "harvest") { this.basket = this.add("harvest", BOARD.x + 1.75, BOARD.z + 0.35, 0, 1.3); for (const i of got) this.fill(i); }
+    this.beasts = sheep?.[0] ?? null; if (e.id === "harvest") { this.basket = this.add("harvest", BOARD.x + 1.75, BOARD.z + 0.35, 0, 1.3); for (const i of got) this.fill(i); }
     places.forEach(([px, pz], i) => {
       if (got.has(i) && e.id !== "lanterns") { if (e.id === "kites") this.fly(i); if (sheep) { const b = new Beast(sheep[0], sheep[1].pivots, "sheep", 0.62), [x, z] = FLOCK[i % 5]!; b.root.position.set(x, 0, z); t.outside.scene.add(b.root); this.grazing.push({ b, x, z }); } return; }
       const g = t.openGround(px, pz, t.outside), x = g.x, z = g.y; let o: THREE.Object3D, beast: Beast | undefined;
@@ -129,7 +129,7 @@ export class Yard {
       this.items.push({ i, o, x, z, beast }); if (!got.has(i)) this.spot(`event:${i}`, x, z, 1.5, e.use);
     });
   }
-  private basket: Obj | null = null;
+  private basket: Obj | null = null; /** Used by tools/town/art3d.mjs. */ beasts: ReturnType<typeof readParts> | null = null;
   private fill(i: number) { if (!this.basket) return; const f = this.p.thing(`fruit${i % 3}`); f.scale.setScalar(0.75); f.position.set(Math.sin(i * 1.9) * 0.13, 0.22 + Math.floor(i / 3) * 0.12, Math.cos(i * 1.9) * 0.13); f.rotation.y = i; this.basket.add(f); }
   private fly(i: number) { const o = this.add("kite", 0, 0, 0, 1.7, 8); this.kites.push({ o, a: i * 1.26 }); }
   private async find(i: number) {

@@ -11,7 +11,10 @@ What the product vision asks for, and where the code is. Only features marked li
 | The Arena | Six games and Road to Champ | Teacher-hosted live games beyond the quiz |
 | Joining | Children of 13 and over make their own account, younger ones play as guests until a grown-up or club joins them, adults with or without an email, recovery codes, two-step sign-in, deletion | Nothing planned |
 | Parents | Progress, reading, class work, announcements, updates they choose, pickup codes, weekly report | Screen-time settings |
-| Town Square, Library, Media House, Creative Studio | Not started | Needs content partners and moderation first |
+| Town Square | Partly | The news board, weekly event and shared building are there. Club events are not shown in the square yet |
+| Creative Studio | Built | Paint, colour in, stickers, cards and verse posters. Pictures stay on the child's device; club kids can send one to a teacher, who approves it under Moderation |
+| Library | Built with our own content | Four picture books, short reads (hidden on the live site until each lesson is checked) and sheets to print. Partner books need a content partner |
+| Media House | Not started | Needs a content partner with the rights to what is shown. Not worth an empty building before then |
 
 ## Rules the code keeps
 
