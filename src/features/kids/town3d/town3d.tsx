@@ -14,6 +14,8 @@ import type { Guide, Hud } from "./play";
 import { fresh, further, readSave, type TownSave } from "./save";
 import { NEIGHBOURS } from "./story";
 import { getMyTown, saveMyTown } from "@/features/kids/server/town";
+import { getClassRoom, getPost, getTownBuild } from "@/features/kids/server/classroom";
+import { tourLink, type Act, type ClassRoom, type TownLink } from "./link";
 import { getChoice, pickQuality, setChoice, type Choice } from "./quality";
 
 const OUTDOORS = [["gate", "The town gate"], ["square", "The fountain"], ["playground", "The playground"], ["pond", "The duck pond"], ["garden", "The garden"], ["pitch", "The football pitch"], ["campfire", "The campfire"]] as const;
@@ -25,14 +27,14 @@ const readLocal = (k: string): TownSave | null => { try { return readSave(JSON.p
 const writeLocal = (k: string, v: TownSave | null) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch { /* private mode */ } };
 
 /** Champ Town in 3D: walk about as your own Champ. three.js and the town load only when this page opens. */
-export function Town3D({ slug, firstName, avatar, faith, home, points, level, kidId, tour = false }: { slug: string; firstName: string; avatar: AvatarConfig; faith: boolean; home: boolean; points: number; level: string; kidId?: string; /** Public look-around with no account: rooms that need one offer to make it. */ tour?: boolean }) {
+export function Town3D({ slug, firstName, avatar, faith, home, points, level, kidId, tour = false, preview = false }: { slug: string; firstName: string; avatar: AvatarConfig; faith: boolean; home: boolean; points: number; level: string; kidId?: string; /** Not the live site. */ preview?: boolean; /** Public look-around with no account: rooms that need one offer to make it. */ tour?: boolean }) {
   const host = useRef<HTMLDivElement>(null), town = useRef<Town | null>(null), router = useRouter();
   const [s, setS] = useState<TownState>({ phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false, playing: false, roaming: false });
   const [sheet, setSheet] = useState<"places" | "day" | "help" | null>(null), [overlay, setOverlay] = useState<{ kind: OverlayKind; sound: Sound } | null>(null), [toast, setToast] = useState<{ n: number; text: string } | null>(null);
   const [quality, setQuality] = useState<Choice | null>(null), [run, setRun] = useState(0);
   const [muted, setMuted] = useState(false), [done, setDone] = useState<DayKey[]>([]);
   const [hud, setHud] = useState<Hud | null>(null), [guide, setGuide] = useState<Guide>(null), [coins, setCoins] = useState(0), pending = useRef<{ t: ReturnType<typeof setTimeout> | null; s: TownSave | null }>({ t: null, s: null }), mine = `cz-town-save-${kidId ?? "guest"}`;
-  const [play, setPlay] = useState<Play | null>(null), [pet, setPet] = useState(""), [settled, setSettled] = useState(false), [jobs, setJobs] = useState<ReturnType<Play["jobs"]>>([]);
+  const [play, setPlay] = useState<Play | null>(null), [pet, setPet] = useState(""), [settled, setSettled] = useState(false), [room, setRoom] = useState<ClassRoom | null>(null), [news, setNews] = useState<ReturnType<Play["yard"]["today"]>>([]), [jobs, setJobs] = useState<ReturnType<Play["jobs"]>>([]);
   const see = useCallback((v: TownSave) => { setPet(v.pup.name ?? ""); setSettled(v.intro >= 4); }, []);
   const base = `/k/${encodeURIComponent(slug)}`, [joining, setJoining] = useState(false);
   const say = useCallback((text: string) => setToast((t) => ({ n: (t?.n ?? 0) + 1, text })), []);
@@ -52,7 +54,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
     try { quiet = localStorage.getItem("cz-town-muted") === "1"; const d = JSON.parse(localStorage.getItem("cz-town-day") ?? "null"); queueMicrotask(() => { if (dead) return; setMuted(quiet); if (d?.date === today()) setDone(d.done); if (!localStorage.getItem("cz-town-helped")) setSheet("help"); }); } catch { /* private mode */ }
     Promise.all([import("./world"), tour ? null : getMyTown(slug).catch(() => null)]).then(([{ Town }, saved]) => {
       if (dead || !host.current) return; const guest = tour ? null : readLocal("cz-town-save-guest"), own = further(saved, readLocal(mine)), save = own ?? guest ?? fresh(); if (!own && guest) { writeLocal("cz-town-save-guest", null); keep(guest); } setCoins(save.coins); see(save); setQuality(getChoice());
-      town.current = new Town(host.current, { name: firstName, avatar, faith, points, level, muted: quiet, quality: pickQuality(), calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: (q) => { setS(q); if (q.phase === "ready") setPlay(town.current?.play ?? null); }, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff, save, onSave: keep, onHud: setHud, onGuide: setGuide, onCoins: setCoins });
+      town.current = new Town(host.current, { name: firstName, avatar, faith, home, preview, tour, link: tour ? tourLink() : ({ room: getClassRoom, build: getTownBuild, post: () => getPost(slug) } satisfies TownLink), onRoom: setRoom, points, level, muted: quiet, quality: pickQuality(), calm: matchMedia("(prefers-reduced-motion: reduce)").matches, onState: (q) => { setS(q); if (q.phase === "ready") setPlay(town.current?.play ?? null); }, onToast: say, onRoute: go, onOverlay: (kind) => setOverlay({ kind, sound: town.current!.sound }), onDid: tickOff, save, onSave: keep, onHud: setHud, onGuide: setGuide, onCoins: setCoins });
       if (process.env.NODE_ENV !== "production" || location.hostname === "localhost") (window as unknown as { __town?: Town }).__town = town.current;
     }).catch(() => { if (!dead) setS((q) => ({ ...q, phase: "failed" })); });
     return () => { dead = true; town.current?.dispose(); town.current = null; };
@@ -95,7 +97,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
         <span className="flex-1" />
         {s.phase === "ready" ? <span className={`${chip} !px-2.5`} data-testid="town-coins"><Coin /><span className="tabular-nums">{coins}</span><span className="sr-only"> coins</span></span> : null}
         <button type="button" className={chip} onClick={() => setSheet("places")} disabled={s.phase !== "ready"}><Icon d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z" /><span className="max-[379px]:sr-only">Places</span></button>
-        <button type="button" className={chip} onClick={() => { setJobs(town.current?.play?.jobs() ?? []); setSheet("day"); }}><Icon d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /><span className="max-[379px]:sr-only">My day</span></button>
+        <button type="button" className={chip} onClick={() => { setJobs(town.current?.play?.jobs() ?? []); setNews(town.current?.play?.yard.today() ?? []); setSheet("day"); }}><Icon d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" /><span className="max-[379px]:sr-only">My day</span></button>
         <button type="button" className={`${chip} !px-0 w-11 justify-center`} aria-label="Sound" aria-pressed={!muted} onClick={() => { const m = !muted; setMuted(m); town.current?.sound.unlock(); town.current?.sound.setMuted(m); try { localStorage.setItem("cz-town-muted", m ? "1" : "0"); } catch { /* private mode */ } }}>
           <Icon d={muted ? "M4 9v6h4l5 5V4L8 9zM22 9l-6 6M16 9l6 6" : "M4 9v6h4l5 5V4L8 9zM17 8a5 5 0 0 1 0 8"} />
         </button>
@@ -113,6 +115,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
           </div>
         </>
       ) : null}
+      {room?.open && s.place === "class" && !s.busy && !s.playing ? <ClassBar room={room} act={(a) => void town.current?.play.school.act(a)} /> : null}
       {hud && (s.playing || s.roaming) && play ? <HudLayer hud={hud} play={play} /> : null}
       <p role="status" className={`pointer-events-none absolute left-1/2 top-[calc(max(12px,env(safe-area-inset-top))+112px)] z-40 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[18px] bg-ink px-5 py-2.5 text-center text-[15px] font-extrabold text-cream transition-opacity duration-200 ${toast ? "opacity-100" : "opacity-0"}`}>{toast?.text}</p>
 
@@ -139,6 +142,13 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
               <li key={j.id} className={`flex items-center gap-3 rounded-[18px] border-2 border-ink px-3 py-2.5 ${j.at === "done" ? "bg-[#D9F5E6]" : "bg-[#FFF3D6]"}`}>
                 <span className="min-w-0 flex-1"><span className="block text-[16px] font-black">{j.d.title}</span><span className="flex items-center gap-1 text-sm font-bold text-muted">{NEIGHBOURS[j.d.who].name} · <Coin size={16} />{j.d.coins}</span></span>
                 {j.at === "done" ? <span className="font-black text-[#1E8F5A]">Done</span> : <button type="button" onClick={() => { town.current?.play.chase(j.id); setSheet(null); }} className="min-h-11 rounded-full border-2 border-ink bg-gold px-4 text-[15px] font-black">Show me</button>}
+              </li>))}
+          </ul><h3 className="text-lg font-black">In town this week</h3>
+          <ul className="flex flex-col gap-2" data-testid="town-week">
+            {news.map((n) => (
+              <li key={n.id} className={`flex items-center gap-3 rounded-[18px] border-2 border-ink px-3 py-2.5 ${n.done ? "bg-[#D9F5E6]" : "bg-[#E3ECFF]"}`}>
+                <span className="min-w-0 flex-1"><span className="block text-[16px] font-black">{n.title}</span><span className="block text-sm font-bold text-muted">{n.about}</span></span>
+                {n.done && n.id !== "build" ? null : <button type="button" onClick={() => { town.current?.play.chase(n.id); setSheet(null); }} className="min-h-11 rounded-full border-2 border-ink bg-gold px-4 text-[15px] font-black">Show me</button>}
               </li>))}
           </ul><h3 className="text-lg font-black">Looking after me</h3></> : null}
           <ul className="flex flex-col gap-2">
@@ -168,6 +178,20 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
         </Sheet>
       ) : null}
       {overlay ? <Overlay {...overlay} tour={tour} slug={slug} faith={faith} home={home} go={go} close={() => setOverlay(null)} done={tickOff} /> : null}
+    </div>
+  );
+}
+
+/** While the teacher has the class open: three things a kid can do. No typing and no talking. */
+function ClassBar({ room, act }: { room: ClassRoom; act: (a: Act) => void }) {
+  const me = room.kids.find((k) => k.me), here = room.kids.filter((k) => k.here || k.me).length, [up, setUp] = useState(me?.act === "hand"), [seen, setSeen] = useState(me?.act);
+  if (seen !== me?.act) { setSeen(me?.act); setUp(me?.act === "hand"); }
+  const b = "min-h-12 rounded-full border-[2.5px] border-ink px-4 text-[15px] font-black shadow-[0_4px_0_var(--ink)] active:translate-y-[3px] active:shadow-[0_1px_0_var(--ink)]";
+  return (
+    <div className="absolute inset-x-0 top-[calc(max(12px,env(safe-area-inset-top))+56px)] z-10 flex flex-wrap items-center justify-center gap-2 px-3" data-testid="class-bar">
+      <span className="rounded-full border-2 border-ink bg-[#7EDDB4] px-3 py-1.5 text-[13px] font-black">Class is open · {here} here</span>
+      <button type="button" className={`${b} bg-[#FFFDF7]`} onClick={() => act("wave")}>Wave</button><button type="button" className={`${b} bg-[#FFFDF7]`} onClick={() => act("clap")}>Clap</button>
+      <button type="button" aria-pressed={up} className={`${b} ${up ? "bg-[#7EDDB4]" : "bg-gold"}`} onClick={() => { act(up ? "down" : "hand"); setUp(!up); }}>{up ? "Hand down" : "Hand up"}</button>
     </div>
   );
 }

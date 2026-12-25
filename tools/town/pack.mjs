@@ -13,7 +13,7 @@ fs.mkdirSync(out, { recursive: true });
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 // node pack.mjs <work folder> [names…]: with names, only those are packed again.
-const all = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard", "things", "decor", "props", "noah", "arkin", "den", "sea"], only = process.argv.slice(3);
+const all = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard", "things", "decor", "props", "extras", "noah", "arkin", "den", "sea"], only = process.argv.slice(3);
 // The Bible stories keep their facts in a file of their own, fetched the first time a kid opens one.
 const TALES = ["noah", "arkin", "den", "sea"], tales = fs.existsSync(`${out}/tales.json`) ? JSON.parse(fs.readFileSync(`${out}/tales.json`)) : {};
 const names = only.length ? all.filter((n) => only.includes(n)) : all;

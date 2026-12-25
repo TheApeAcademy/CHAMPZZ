@@ -111,6 +111,8 @@ export class Champ {
   /** A world position to look at, or null to glance about. */
   watch: THREE.Vector3 | null = null;
   joy = 0;
+  /** Something the arms do on top of sitting or standing. */
+  gesture: "wave" | "clap" | "hand" | null = null;
   private b: Record<string, THREE.Bone> = {};
   private rest: Record<string, THREE.Vector3> = {};
   private mesh: THREE.SkinnedMesh;
@@ -159,6 +161,11 @@ export class Champ {
     else {
       const shift = Math.sin(t * 0.55); a.arm_l = [-s * (0.55 + run * 0.35) * w + 0.02, 0, -0.13 - br * 0.012]; a.arm_r = [s * (0.55 + run * 0.35) * w + 0.02, 0, 0.13 + br * 0.012]; a.fore_l = [-0.16 - w * 0.2 - run * 1.05]; a.fore_r = [-0.16 - w * 0.2 - run * 1.05]; a.torso = [br * 0.012 + run * 0.06, s * 0.1 * w, 0]; a.head = [-run * 0.08, -s * 0.07 * w];
       if (w > 0.05) this.walk(a, s, c, w, run, false); else legs(-0.03 * shift, 0.03 * shift, 0.05 + 0.05 * Math.max(0, shift), 0.05 + 0.05 * Math.max(0, -shift)); y = this.bob(c, w); tilt = w * 0.04 + run * 0.1; roll = w > 0.05 ? s * 0.025 * w : shift * 0.018; if (this.talking > 0 && w < 0.1) { a.arm_r = [-0.5 + Math.sin(t * 3.1) * 0.16, 0, 0.18]; a.fore_r = [-0.95 + Math.sin(t * 4.3) * 0.22, 0, 0]; }
+    }
+    if (this.gesture && w < 0.1 && !air && p !== "sleep") {
+      if (this.gesture === "hand") { a.arm_r = [-2.95, 0, 0.1 + br * 0.03]; a.fore_r = [-0.05]; a.torso = [0, 0, -0.05]; }
+      else if (this.gesture === "wave") { a.arm_r = [-0.35, 0, 2.35 + Math.sin(t * 9) * 0.1]; a.fore_r = [0, 0, 0.35 + Math.sin(t * 9) * 0.45]; this.joy = Math.max(this.joy, 0.2); }
+      else { const q = Math.abs(Math.sin(t * 9)) * 0.3; a.arm_l = [-1.25, 0, 0.3 - q]; a.arm_r = [-1.25, 0, -0.3 + q]; a.fore_l = a.fore_r = [-0.75]; this.joy = Math.max(this.joy, 0.2); }
     }
     if (p === "sleep") fast = 6;
     const k = 1 - Math.exp(-dt * fast), b = this.b;

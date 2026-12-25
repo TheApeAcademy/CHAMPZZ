@@ -3,7 +3,7 @@ import { getViewer } from "@/lib/auth/viewer";
 
 // Five groups instead of one long list. On a computer the group's pages sit under the dark bar.
 const GROUPS = [
-  { name: "Today", admin: false, pages: [["", "Overview"], ["checkin", "Check-in"], ["talk", "Talk to Someone"], ["messages", "Messages"]] },
+  { name: "Today", admin: false, pages: [["", "Overview"], ["checkin", "Check-in"], ["classroom", "Live class"], ["talk", "Talk to Someone"], ["messages", "Messages"]] },
   { name: "Teaching", admin: false, pages: [["lessons", "Lessons"], ["assignments", "Assignments"], ["quests", "Quests"], ["verses", "Verse recordings"], ["moderation", "Photo checks"], ["certificates", "Certificates"]] },
   { name: "Games", admin: false, pages: [["quiz", "Road to Champ"], ["arena", "Arena"], ["hall", "Hall of Champs"]] },
   { name: "Club", admin: false, pages: [["posts", "Clubhouse posts"], ["events", "Events"], ["media", "Digital Bank"], ["insights", "Insights"], ["search", "Search"], ["tags", "Name tags"]] },

@@ -62,3 +62,18 @@ export function lightShaft(r0: number, r1: number, h: number, tone: string) {
   const u = { uTime: uniforms.uTime, uHow: { value: 0 }, uTone: { value: new THREE.Color(tone) } }, m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, 40, 1, true).translate(0, h / 2, 0), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: u, vertexShader: "varying vec3 vN, vV; varying vec2 vU; void main(){ vec4 q = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-q.xyz); vU = uv; gl_Position = projectionMatrix * q; }", fragmentShader: "uniform float uTime, uHow; uniform vec3 uTone; varying vec3 vN, vV; varying vec2 vU; void main(){ float e = pow(abs(dot(normalize(vN), normalize(vV))), 1.7), r = .75 + .25 * sin(vU.x * 44. + uTime * .5) * sin(vU.x * 17. - uTime * .3); gl_FragColor = vec4(uTone * e * r * uHow * smoothstep(0., .3, vU.y) * .3, 1.); }" }));
   m.renderOrder = 4; m.visible = false; return { mesh: m, set(how: number) { u.uHow.value = how; m.visible = how > 0.01; } };
 }
+
+/** Snow, petals or leaves drifting down round the camera. */
+export class Flurry {
+  readonly mesh: THREE.Points; readonly u = { uTime: uniforms.uTime, uNight: uniforms.uNight, uAt: { value: new THREE.Vector3() }, uHow: { value: 0 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uFall: { value: 1 }, uSize: { value: 1 }, uLeaf: { value: 0 } };
+  constructor(n: number) {
+    const p = new Float32Array(n * 3); for (let i = 0; i < p.length; i++) p[i] = Math.random(); const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+    this.mesh = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: this.u, vertexShader: `uniform float uTime, uHow, uFall, uSize; uniform vec3 uAt; varying float vA, vR, vK;
+      void main(){ vec3 box = vec3(26., 11., 26.); float k = fract(position.x * 71.3 + position.z * 13.7); vec3 q = position * box; q.y -= uTime * uFall * (.7 + k * .6); q.x += sin(uTime * (.6 + k) + k * 40.) * .7 + uTime * .35 * uFall; q.z += cos(uTime * (.5 + k * .7) + k * 21.) * .6;
+        vec3 lo = uAt - box * vec3(.5, .35, .5); vec3 w = lo + mod(q - lo, box); vec4 v = viewMatrix * vec4(w, 1.); gl_Position = projectionMatrix * v; float d = -v.z; gl_PointSize = uSize * (.7 + k * .6) * 340. / max(d, 1.); vA = step(k, uHow) * smoothstep(.8, 2.4, d) * smoothstep(17., 9., d) * smoothstep(0., .4, w.y); vR = uTime * (1. + k * 2.) + k * 30.; vK = k; }`, fragmentShader: `uniform vec3 uA, uB; uniform float uLeaf, uNight; varying float vA, vR, vK;
+      void main(){ vec2 p = gl_PointCoord * 2. - 1.; float c = cos(vR), s = sin(vR); p = vec2(p.x * c - p.y * s, p.x * s + p.y * c); p.y *= mix(1., 1.25 + abs(sin(vR * 1.7)) * 1.6, uLeaf); float r = length(p), a = mix(smoothstep(1., .1, r), smoothstep(1., .82, r + abs(p.x) * .25), uLeaf) * vA; if (a < .02) discard; gl_FragColor = vec4(mix(uA, uB, fract(vK * 7.)) * mix(1., .42, uNight), a);${FINISH}` }));
+    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = 6;
+  }
+  dress(kind: "snow" | "petals" | "leaves") { const [a, b, fall, size, leaf] = { snow: ["#ffffff", "#e8f2ff", 0.9, 0.24, 0], petals: ["#ffd3e0", "#fff3f6", 0.5, 0.2, 1], leaves: ["#d9822b", "#e8b93c", 0.75, 0.28, 1] }[kind] as [string, string, number, number, number]; this.u.uA.value.set(a); this.u.uB.value.set(b); this.u.uFall.value = fall; this.u.uSize.value = size; this.u.uLeaf.value = leaf; }
+  set(how: number, at: THREE.Vector3) { this.u.uHow.value = how; this.u.uAt.value.copy(at); this.mesh.visible = how > 0.01; }
+}

@@ -7,6 +7,8 @@ import { SPEAKERS, TALE, type Speaker } from "./tales-text";
 import { hush, lasts, speak } from "./voice";
 import { uniforms } from "./look";
 import type { Spot, Town } from "./world";
+import { Yard } from "./yard";
+import { School } from "./school";
 
 // Everything there is to do in Champ Town: the neighbours and their jobs,
 // baking, fishing, gardening, football, air hockey, hoops, the puppy and
@@ -17,6 +19,7 @@ export type Hud =
   | { kind: "talk"; who: string | null; name: string; job?: string; text: string; choices: { id: string; label: string }[] }
   | { kind: "game"; title: string; hint: string; buttons: Button[]; bar?: "needle" | "reel" | "fill"; score?: string }
   | { kind: "prize"; art: string; title: string; text: string }
+  | { kind: "letter"; title: string; body: string }
   | { kind: "tales" } | { kind: "opening"; tale: TaleId }
   | { kind: "name" } | { kind: "shop" } | { kind: "pup" } | { kind: "decorate"; held: Decor | null; moving: boolean };
 export type Guide = { text: string; count?: string } | null;
@@ -45,7 +48,8 @@ export class Play {
   junk: THREE.Object3D[] = []; private follow: string | null = null; private arrow!: Obj; private floor!: Obj; held = false; tapAt: ((ray: THREE.Ray) => void) | null = null; dragAt: ((ray: THREE.Ray) => void) | null = null;
   private pieces: { o: Obj; solid: number[] | null; spot: Spot | null; n: number }[] = []; private guideText = ""; private back: { x: number; z: number; f: number } | null = null; walk = 0;
 
-  constructor(public t: Town, save: TownSave, public on: { hud: (h: Hud | null) => void; save: (s: TownSave) => void; guide: (g: Guide) => void; coins: (n: number) => void }) { this.save = save; this.newDay(); }
+  readonly yard: Yard; readonly school: School;
+  constructor(public t: Town, save: TownSave, public on: { hud: (h: Hud | null) => void; save: (s: TownSave) => void; guide: (g: Guide) => void; coins: (n: number) => void }) { this.save = save; this.newDay(); this.yard = new Yard(this); this.school = new School(this); }
 
   // ---------------------------------------------------------------- setting up
   async pack(file: string, into: Map<string, THREE.BufferGeometry>) {
@@ -67,7 +71,7 @@ export class Play {
     }
     s.spots.filter((q) => q.id.startsWith("plot:")).forEach((p) => { const g = new THREE.Group(); g.position.set(p.x, 0.35, p.z); s.scene.add(g); this.plots.push(g); }); this.drawPlots();
     this.arrow = this.thing("arrow"); this.arrow.scale.setScalar(2.2); this.floor = this.thing("arrow"); this.floor.rotation.order = "YXZ"; this.arrow.visible = this.floor.visible = false; s.scene.add(this.arrow, this.floor);
-    if (this.save.intro >= 4) this.follow = this.save.day.jobs.find((j) => j.at === "doing" || j.at === "back")?.id ?? null; this.setOut(); this.tellGuide();
+    if (this.save.intro >= 4) this.follow = this.save.day.jobs.find((j) => j.at === "doing" || j.at === "back")?.id ?? null; this.setOut(); this.tellGuide(); void this.yard.start();
   }
   /** Said when a kid comes back to town. */
   greeting() {
@@ -111,7 +115,7 @@ export class Play {
   /** Lock the kid in place for a scene, or let them walk about between scenes. */
   free(on: boolean, title = "", hint = "", score?: string) { const t = this.t; this.roam = on; t.route = []; t.near = null; if (on) { this.cam = null; t.me.watch = null; t.set({ playing: false, roaming: true }); this.say({ kind: "game", title, hint, buttons: [], score }); } else { t.vel.set(0, 0, 0); t.marker.visible = false; t.set({ playing: true, roaming: false, action: null }); this.on.hud(null); } }
   async talk(who: string | null, lines: [string, string][], choices: { id: string; label: string }[] = []): Promise<string> {
-    const c = this.folk.find((q) => q.who === who)?.champ ?? (who ? this.cast.get(who) : undefined), t = this.t, sp = who && who in SPEAKERS ? SPEAKERS[who as Speaker] : null; let last = "";
+    const c = who ? (this.cast.get(who) ?? this.folk.find((q) => q.who === who)?.champ) : undefined, t = this.t, sp = who && who in SPEAKERS ? SPEAKERS[who as Speaker] : null; let last = "";
     for (const [i, [id, text]] of lines.entries()) {
       this.say({ kind: "talk", who, name: sp ? sp.name : who ? NEIGHBOURS[who as Who].name : t.o.name, job: sp ? sp.job : who ? NEIGHBOURS[who as Who].job : undefined, text, choices: i === lines.length - 1 && choices.length ? choices : [{ id: "next", label: i === lines.length - 1 ? "OK" : "Next" }] });
       if (c) c.say(lasts(text)); t.sound.quiet = true; speak(id, who ?? "", text, t.sound.muted); last = await this.pressed(); t.sound.quiet = false; hush(); if (c) c.talking = 0;
@@ -150,6 +154,7 @@ export class Play {
   // ---------------------------------------------------------------- using things
   /** The words on the gold button, when it is not the usual ones. */
   label(s: Spot): string | null {
+    const more = this.yard.label(s) ?? this.school.label(s); if (more) return more;
     if (s.id.startsWith("who:")) { if (this.drop(s.id)) return "Hand it over"; return `Talk to ${NEIGHBOURS[s.id.slice(4) as Who].name}`; }
     if (this.drop(s.id)) return "Deliver it here";
     if (s.id.startsWith("plot:")) { const g = this.save.garden[+s.id.slice(5)]; return !g ? "Plant something" : g.n >= CROPS[g.s].days ? "Pick them" : g.d === localDay() ? "Look at my plants" : "Water my plants"; }
@@ -158,7 +163,7 @@ export class Play {
   }
   /** Returns true when this file deals with the spot. */
   use(s: Spot): boolean {
-    const id = s.id; if (this.drop(id)) { void this.run(() => this.deliver(s)); return true; }
+    if (this.yard.use(s) || this.school.use(s)) return true; const id = s.id; if (this.drop(id)) { void this.run(() => this.deliver(s)); return true; }
     const go = (fn: () => Promise<void>) => { void this.run(fn); return true; };
     if (id.startsWith("who:")) return go(() => this.neighbour(id.slice(4) as Who)); if (id.startsWith("plot:")) return go(() => this.plot(+id.slice(5)));
     switch (id) {
@@ -173,7 +178,7 @@ export class Play {
     return false;
   }
   /** Called when the kid has just walked into a place. */
-  arrive(p: PlaceId | null) { if (p === "bible") void this.layBook(); this.setOut(); this.tellGuide(); if (p === "home" && this.save.intro >= 1 && this.save.intro < 4) void this.run(() => (this.save.pup.name ? this.gift() : this.surprise())); }
+  arrive(p: PlaceId | null) { this.yard.arrive(); void this.school.arrive(); if (p === "bible") void this.layBook(); this.setOut(); this.tellGuide(); if (p === "home" && this.save.intro >= 1 && this.save.intro < 4) void this.run(() => (this.save.pup.name ? this.gift() : this.surprise())); }
   private async gift() { await this.ready(); if (!this.save.have.beanred) { this.save.have.beanred = 1; this.save.coins += 30; } this.save.intro = 4; this.keep(); await this.prize("beanred", "A present for your house", "Mama Bisi left you a beanbag. Pick a place for it."); await this.decorate("beanred"); }
 
   // ---------------------------------------------------------------- the Bible stories (tales.ts)
@@ -233,7 +238,7 @@ export class Play {
   /** Where the gold arrow should point right now. */
   private target(): { x: number; z: number; text: string; count?: string; spot?: string } | null {
     const t = this.t, at = (id: string) => t.outside.spots.find((s) => s.id === id)!, out = (id: string, text: string, count?: string) => ({ x: at(id).x, z: at(id).z, text, count, spot: id });
-    if (this.save.intro === 0) return null; if (this.save.intro < 4) return out("door:home", "Go to My House"); const j = this.entry(this.follow), d = j && jobOf(j.id); if (!j || !d || j.at === "done" || j.at === "new") return j && d && j.at === "new" ? out(`who:${d.who}`, `Talk to ${NEIGHBOURS[d.who].name}`) : null;
+    if (this.save.intro === 0) return null; if (this.save.intro < 4) return out("door:home", "Go to My House"); if (this.follow === "class") return out("door:class", "Your class is open"); const picked = this.yard.target(this.follow ?? "none"); if (picked) return picked; const j = this.entry(this.follow), d = j && jobOf(j.id); if (!j || !d || j.at === "done" || j.at === "new") return j && d && j.at === "new" ? out(`who:${d.who}`, `Talk to ${NEIGHBOURS[d.who].name}`) : this.yard.target(null);
     if (j.at === "back") return out(`who:${d.who}`, `Go back to ${NEIGHBOURS[d.who].name}`); const k = d.task, n = needs(k), count = n > 1 ? `${j.n} of ${n}` : undefined;
     switch (k.do) {
       case "bake": return out("door:home", d.todo); case "water": { const i = this.save.garden.findIndex((g) => !g || (g.d !== localDay() && g.n < CROPS[g.s].days)); return out(`plot:${Math.max(0, i)}`, d.todo, count); } case "fish": return out("fish", d.todo, count);
@@ -242,6 +247,8 @@ export class Play {
       case "duck": return this.duckling?.found ? out("ducks", "Walk the duck home to the pond") : this.duckling ? { x: this.duckling.o.position.x, z: this.duckling.o.position.z, text: d.todo } : null;
     }
   }
+  /** Something the guide might point at has changed. */
+  refresh() { this.guideText = "\u0000"; this.tellGuide(); }
   private tellGuide() { const g = this.active ? null : this.target(), k = g ? g.text + g.count : ""; if (k === this.guideText) return; this.guideText = k; this.on.guide(g ? { text: g.text, count: g.count } : null); }
   /** Follow a job from the list: the arrow leads to it. */
   chase(id: string) { this.follow = id; this.guideText = ""; this.tellGuide(); }
@@ -306,7 +313,7 @@ export class Play {
   }
 
   // ---------------------------------------------------------------- the garden
-  private drawPlots() { this.plots.forEach((g, i) => { g.clear(); const p = this.save.garden[i]; if (!p) return; const ripe = p.n >= CROPS[p.s].days, m = this.thing(ripe ? p.s : p.n === 0 ? "sprout" : p.n === 1 ? "sprout" : "young"); if (ripe) m.scale.setScalar(p.s === "sunflower" ? 1.15 : 1.35); else for (const [x, z] of [[-0.3, 0.45], [0.3, 0.45], [-0.3, -0.45], [0.3, -0.45]] as const) { const q = m.clone(); q.position.set(x, 0, z); q.scale.setScalar(p.n > 1 ? 1.5 : 1.8); g.add(q); } if (ripe) { for (const z of [-0.5, 0.4]) { const q = m.clone(); q.position.set(0, 0, z); g.add(q); } } else m.visible = false; }); }
+  drawPlots() { this.plots.forEach((g, i) => { g.clear(); const p = this.save.garden[i]; if (!p) return; const ripe = p.n >= CROPS[p.s].days, m = this.thing(ripe ? p.s : p.n === 0 ? "sprout" : p.n === 1 ? "sprout" : "young"); if (ripe) m.scale.setScalar(p.s === "sunflower" ? 1.15 : 1.35); else for (const [x, z] of [[-0.3, 0.45], [0.3, 0.45], [-0.3, -0.45], [0.3, -0.45]] as const) { const q = m.clone(); q.position.set(x, 0, z); q.scale.setScalar(p.n > 1 ? 1.5 : 1.8); g.add(q); } if (ripe) { for (const z of [-0.5, 0.4]) { const q = m.clone(); q.position.set(0, 0, z); g.add(q); } } else m.visible = false; }); }
   private async plot(i: number) {
     const t = this.t, s = t.outside.spots.find((q) => q.id === `plot:${i}`)!, save = this.save, today = localDay(), g = save.garden[i], P = V(s.x, 0.4, s.z), dir = Math.sign(t.pos.z - s.z) || -1; this.place(s.x, s.z + dir * 1.65, dir > 0 ? Math.PI : 0); this.look(V(s.x + 1.7, 1.65, s.z + dir * 2.5), V(s.x, 0.55, s.z + dir * 0.55), 44); t.me.watch = P.clone(); const near = V(s.x, 0.95, s.z + dir * 1.1);
     const water = async () => { const c = this.put("can", near.x, near.y, near.z, 1.3); c.rotation.y = dir > 0 ? Math.PI / 2 : -Math.PI / 2; t.me.setPose("carry"); let k = 0; this.each.push((dt) => { k = Math.min(1, k + dt * 3); c.rotation.z = -k * 0.6; if (k >= 1 && Math.random() < dt * 30) t.puff(V(s.x + rnd(-0.35, 0.35), 0.95, s.z + rnd(-0.3, 0.5)), ["#8FD3F2", "#CDEFFB"], 3, 0.3, 9); }); t.sound.play("splash"); await this.sleep(1); t.sound.play("splash"); await this.sleep(1); c.visible = false; };
@@ -439,7 +446,7 @@ export class Play {
 
   // ---------------------------------------------------------------- every frame
   tick(dt: number) {
-    for (const w of [...this.waits]) if (w.test?.()) { const i = this.waits.indexOf(w); if (i >= 0) { this.waits.splice(i, 1); w.ok(""); } } this.each = this.each.filter((f) => f(dt) !== false); const t = this.t, out = !t.place, p = t.pup?.root;
+    for (const w of [...this.waits]) if (w.test?.()) { const i = this.waits.indexOf(w); if (i >= 0) { this.waits.splice(i, 1); w.ok(""); } } this.each = this.each.filter((f) => f(dt) !== false); this.yard.tick(dt); this.school.tick(dt); const t = this.t, out = !t.place, p = t.pup?.root;
     if (this.pupWalk && p) { const w = this.pupWalk, dx = w.x - p.position.x, dz = w.z - p.position.z, d = Math.hypot(dx, dz); if (d < 0.1) this.pupWalk = null; else { const s = Math.min(d, w.v * dt); p.position.x += (dx / d) * s; p.position.z += (dz / d) * s; p.rotation.y = Math.atan2(dx, dz); } } if (!this.active) this.pupWalk = null;
     if (!out || !this.folk.length) return;
     for (const f of this.folk) {

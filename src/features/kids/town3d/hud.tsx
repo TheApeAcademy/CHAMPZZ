@@ -35,7 +35,15 @@ export function HudLayer({ hud, play }: { hud: Hud; play: Play }) {
       <div className={`${card} relative w-full max-w-xl px-5 pb-5 pt-7`}>
         <p className="absolute -top-5 left-5 rounded-full border-[3px] border-ink bg-gold px-4 py-1 text-[15px] font-black">{hud.name}{hud.job ? <span className="font-extrabold"> · {hud.job}</span> : null}</p>
         <p className="text-[19px] font-extrabold leading-snug" aria-live="polite">{hud.text}</p>
-        <div className="mt-4 flex flex-wrap justify-end gap-2.5">{hud.choices.map((c, i) => <button key={c.id} ref={i === 0 ? first : undefined} type="button" onClick={() => press(c.id)} className={`${btn} ${i === 0 ? "bg-gold" : "bg-white"}`}>{c.label}</button>)}</div>
+        <div className="mt-4 flex flex-wrap justify-end gap-2.5">{hud.choices.map((c, i) => <button key={c.id} ref={i === 0 ? first : undefined} type="button" onClick={() => press(c.id)} className={`${btn} ${/^\d$/.test(c.id) ? "bg-[#E3ECFF]" : i === 0 ? "bg-gold" : "bg-white"}`}>{c.label}</button>)}</div>
+      </div>
+    </div>
+  );
+  if (hud.kind === "letter") return (
+    <div className="absolute inset-0 z-30 grid place-items-center bg-[rgba(11,16,38,.5)] p-4" data-testid="town-letter">
+      <div className={`${card} cz-rise w-full max-w-md !rounded-[14px] p-6`} role="dialog" aria-label="A letter for you">
+        <p className="text-[14px] font-extrabold text-muted">A letter from your teacher</p><h2 className="mt-1 text-[26px] font-black leading-tight">{hud.title}</h2><p className="mt-2 whitespace-pre-line text-[17px] font-bold">{hud.body}</p>
+        <div className="mt-5 flex flex-wrap gap-2.5"><button ref={first} type="button" onClick={() => press("now")} className={`${btn} bg-gold`}>Do it now</button><button type="button" onClick={() => press("later")} className={`${btn} bg-white`}>Keep it for later</button></div>
       </div>
     </div>
   );

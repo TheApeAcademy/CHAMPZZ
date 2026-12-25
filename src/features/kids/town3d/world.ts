@@ -6,6 +6,7 @@ import type { AvatarConfig } from "@/features/kids/avatar";
 import { Champ, Puppy, floatGeometry, nameOf, readParts, softMaterial, type Pose } from "./champ3d";
 import { Play, type Guide, type Hud } from "./play";
 import type { TownSave } from "./save";
+import type { ClassRoom, TownLink } from "./link";
 import { makeGrass } from "./grass";
 import { SUN_DIR, makeGround, makeMaterials, makeSky, skyAt, uniforms, type Materials } from "./look";
 import { roomLook, surfaces, type RoomLook } from "./film";
@@ -27,7 +28,7 @@ type Data = Record<string, Area>;
 
 export type TownState = { phase: "loading" | "ready" | "failed"; progress: number; place: PlaceId | StageId | null; action: string | null; busy: boolean; seated: boolean; /** An activity from play.ts is in charge. */ playing: boolean; /** Walking about freely inside a story. */ roaming: boolean };
 export type TownOptions = {
-  name: string; avatar: AvatarConfig; faith: boolean; points: number; level: string; muted: boolean; calm: boolean;
+  name: string; avatar: AvatarConfig; faith: boolean; /** No church or club. */ home: boolean; /** Not the live site: lessons nobody has checked yet may show. */ preview: boolean; link: TownLink; onRoom: (r: ClassRoom | null) => void; tour: boolean; points: number; level: string; muted: boolean; calm: boolean;
   quality: Quality; onState: (s: TownState) => void; onToast: (text: string) => void; onRoute: (path: string) => void; onOverlay: (k: OverlayKind) => void; onDid: (k: DayKey) => void;
   save: TownSave; onSave: (s: TownSave) => void; onHud: (h: Hud | null) => void; onGuide: (g: Guide) => void; onCoins: (n: number) => void;
 };
@@ -43,7 +44,7 @@ const LAST = "cz-town-last";
 export class Town {
   renderer: THREE.WebGLRenderer;
   camera = new THREE.PerspectiveCamera(58, 1, 0.55, 260);
-  labels: HTMLElement;
+  labels: HTMLElement; /** Name tags that show indoors too. */ names: HTMLElement;
   data!: Data;
   mats: Materials = makeMaterials();
   sky = makeSky();
@@ -86,7 +87,7 @@ export class Town {
     this.renderer.toneMapping = THREE.CustomToneMapping; this.renderer.toneMappingExposure = 1.3;
     const c = this.renderer.domElement; c.setAttribute("aria-label", "Champ Town in 3D. Use the Places button to go anywhere without walking."); c.setAttribute("role", "img"); c.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
     host.appendChild(c);
-    this.labels = document.createElement("div"); this.labels.className = "pointer-events-none absolute inset-0 overflow-hidden"; host.appendChild(this.labels);
+    this.labels = document.createElement("div"); this.labels.className = "pointer-events-none absolute inset-0 overflow-hidden"; host.appendChild(this.labels); this.names = document.createElement("div"); this.names.className = this.labels.className; host.appendChild(this.names);
     this.sound = new Sound(o.muted); this.hourShift = 0; uniforms.uWind.value = o.calm ? 0.25 : 1;
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(host); this.listen(c); this.resize();
     void this.start().catch((e: unknown) => { if (!this.dead) { console.error("town", e); this.set({ phase: "failed" }); } });
@@ -442,12 +443,12 @@ export class Town {
     this.camNow += (d - this.camNow) * Math.min(1, dt * (d < this.camNow ? 16 : 3.5)); this.camera.position.copy(t).addScaledVector(dir, this.camNow); this.camera.lookAt(t.x, t.y + 0.12, t.z); this.camera.updateMatrixWorld(); uniforms.uMe.value.set(this.pos.x, this.pos.y + 0.75, this.pos.z).applyMatrix4(this.camera.matrixWorldInverse); this.me.root.visible = this.camNow > 1;
   }
   life(dt: number) {
-    const outside = !this.place, sk = skyAt(this.hour()); this.sound.ambient(dt, outside || (this.mood !== null && this.place !== "arkin"), this.mood ?? sk.night);
+    const outside = !this.place, sk = this.play.yard.sky(skyAt(this.hour())); this.sound.ambient(dt, outside || (this.mood !== null && this.place !== "arkin"), this.mood ?? sk.night);
     for (const b of this.blobs) { const w = b.of.getWorldPosition(TMP); b.mesh.position.set(w.x, this.support2(w) + 0.03, w.z); const h = Math.max(0, w.y - b.mesh.position.y); b.mesh.visible = b.of.visible && h < 2.5; b.mesh.scale.setScalar(Math.max(0.3, 1 - h * 0.3)); }
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.clock * 6) * 0.12); this.fx = this.fx.filter((f) => f(dt)); this.statues.forEach((s) => { if (s.scene === this.here.scene) { s.champ.root.rotation.y = Math.sin(this.clock * 0.5) * 0.5; s.champ.root.visible = s.champ.root.position.distanceTo(this.camera.position) > 2.2; s.champ.update(dt, 0, false); } });
     this.bit.forEach((b, i) => { if (b.life <= 0) return; b.life -= dt; b.v.y -= b.g * dt; b.p.addScaledVector(b.v, dt); if (b.p.y < 0.04 && b.g > 0) { b.p.y = 0.04; b.v.set(0, 0, 0); } const s = b.life > 0 ? b.s * Math.min(1, b.life * 3) * Math.min(1, b.p.distanceTo(this.camera.position) / 3.2) : 0; this.bits.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(b.p)); }); this.bits.instanceMatrix.needsUpdate = true;
     const tv = this.here.scene.getObjectByName("tv"); if (tv?.visible && this.tv) { drawTv(this.tv.ctx, this.clock); this.tv.tex.needsUpdate = true; }
-    this.labels.style.display = outside && !this.busy && !this.play.active ? "" : "none"; uniforms.uNight.value = this.mood ?? sk.night; if (this.here.light) this.lightMe(this.here.light, dt); this.dog(dt); if (!outside) return;
+    this.labels.style.display = outside && !this.busy && !this.play.active ? "" : "none"; this.names.style.display = this.busy ? "none" : ""; uniforms.uNight.value = this.mood ?? sk.night; if (this.here.light) this.lightMe(this.here.light, dt); this.dog(dt); if (!outside) return;
     this.sky.set(sk.top, sk.low); this.fog.color.copy(sk.low); this.sun.color.copy(sk.sun); this.sun.intensity = sk.sunI; this.hemi.intensity = sk.hemi; this.hemi.color.copy(sk.top).lerp(WHITE, sk.night > 0.5 ? 0.35 : 0.72); this.sky.mesh.position.copy(this.camera.position); (this.pools.material as THREE.MeshBasicMaterial).opacity = sk.night * 0.55; (this.halo.material as THREE.PointsMaterial).opacity = sk.night * 0.8; this.halo.visible = sk.night > 0.02; CLOUD.color.copy(sk.low).lerp(WHITE, 0.75 - sk.night * 0.45);
     uniforms.uRim.value.copy(sk.low).multiplyScalar(0.5 + sk.sunI * 0.22);
     if (this.grass) { this.grass.at.copy(this.pos); this.grass.light.copy(this.hemi.color).multiplyScalar(sk.hemi / Math.PI).add(TINT.copy(sk.sun).multiplyScalar((sk.sunI * 0.72) / Math.PI)); }

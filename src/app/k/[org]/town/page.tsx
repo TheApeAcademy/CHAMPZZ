@@ -7,5 +7,5 @@ export const metadata = { title: "3D Champ Town" };
 export default async function Town3DPage({ params }: PageProps<"/k/[org]/town">) {
   const { org } = await params;
   const k = await getKidSnapshot(org);
-  return <Town3D slug={org} firstName={k.firstName} avatar={k.avatar} faith={k.org.faithMode} home={k.home} points={k.points} level={k.level.name} kidId={k.kidId} />;
+  return <Town3D slug={org} firstName={k.firstName} avatar={k.avatar} faith={k.org.faithMode} home={k.home} points={k.points} level={k.level.name} kidId={k.kidId} preview={process.env.VERCEL_ENV !== "production"} />;
 }
