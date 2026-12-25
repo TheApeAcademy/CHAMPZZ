@@ -2,11 +2,13 @@ import type { Who } from "./save";
 
 // The weekly Champzz class, for children who have no church or club. One lesson
 // a week, then round again. `checked` turns true only after somebody trusted on
-// Bible teaching has read that lesson. Until then a live site does not show it.
+// Bible teaching has read that lesson. The owner chose to show them all on the live
+// site before that (December 2026); set SHOW_UNCHECKED to false to hide unread ones.
 // tools/town/check-lessons.mjs makes sure every verse matches the Bible we ship.
 
 export type Lesson = { id: string; title: string; ref: string; who: Who; story: string[]; verse: string; verseRef: string; ask: { q: string; a: [string, string, string]; right: 0 | 1 | 2; why: string }[]; go: string; checked: boolean };
 
+export const SHOW_UNCHECKED = true;
 export const LESSONS: Lesson[] = [
   { id: "made", title: "God made it all", ref: "Genesis 1", who: "okoro", checked: false,
     story: ["Before there was a town, or a tree, or a fish, there was God.", "God said, \"Let there be light,\" and there was light. Just like that!", "He made the sky, the sea and the land. He made plants, stars, fish, birds and animals.", "Then God made people, and he made them to be like him.", "He looked at everything he had made. It was very good. And that means you, too."],

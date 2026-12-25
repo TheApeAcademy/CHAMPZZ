@@ -13,7 +13,7 @@ What the product vision asks for, and where the code is. Only features marked li
 | Parents | Progress, reading, class work, announcements, updates they choose, pickup codes, weekly report | Screen-time settings |
 | Town Square | Partly | The news board, weekly event and shared building are there. Club events are not shown in the square yet |
 | Creative Studio | Built | Paint, colour in, stickers, cards and verse posters. Pictures stay on the child's device; club kids can send one to a teacher, who approves it under Moderation |
-| Library | Built with our own content | Four picture books, short reads (hidden on the live site until each lesson is checked) and sheets to print. Partner books need a content partner |
+| Library | Built with our own content | Four picture books, short reads (live by the owner's choice; each still needs reading by someone trusted on Bible teaching) and sheets to print. Partner books need a content partner |
 | Media House | Not started | Needs a content partner with the rights to what is shown. Not worth an empty building before then |
 
 ## Rules the code keeps
