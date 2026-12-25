@@ -203,6 +203,58 @@ def keyboard():
     with surf('metal'): [rod((s * .4, 0, -s2 * .14), (s * .4, .6, s2 * .14), .014, '#8A8F98', 8) for s in (-1, 1) for s2 in (-1, 1)]
 DECOR = dict(beanred=lambda: I.beanie(0, 0, TERRA), beanblue=lambda: I.beanie(0, 0, TEAL), fern=lambda: plant(0, 0, 0, 1.0, MUST, 'fern'), monstera=lambda: plant(0, 0, 0, 1.1, IVORY, 'monstera'), flowers=vaseflowers, lamp=lambda: lamp_floor(0, 0), star=nightstar, rug=lambda: roundrug(0, 0, .95, [TERRA, IVORY, TERRA, MUST, TERRA]), rainbow=rainbow, shelf=shelfy, chair=lambda: easychair(0, 0, 0, SAGE, 'velvet'), bigbear=bigbear, globe=globestand, telescope=telescope, tank=tank, tent=tent, easel=easel, drums=drumset, guitar=guitarstand, castle=castle, rocket=rocket, robot=robot, bounce=bounce, goal=goal, arcade=cabinet, cake=cakestand, sunpot=sunpot, postbox=postbox, bigfish=mounted, football=ballstand, keyboard=keyboard)
 
+# ------------------------------------------------------------------ for the Bible stories
+import stories as Y
+def hammer():
+    with surf('wood'): cyl(.018, .022, .34, 0, -.1, 0, HONEY, 12, .004)
+    with surf('metal'): rb(.2, .075, .075, 0, .2, 0, '#7F8894', .014)
+def board():
+    with surf('oak'): rb(1.5, .28, .06, 0, -.14, 0, '#C08A52', .015)
+    with surf('metal'): [cyl(.016, .02, .05, s * .62, y, .03, '#8A8F98', 10, rx=pi / 2) for s in (-1, 1) for y in (-.07, .07)]
+def peg():
+    with surf('wood'): cyl(.045, .03, .3, 0, 0, 0, '#E3A33B', 14, .008, rx=pi / 2); cyl(.065, .065, .05, 0, 0, .28, '#F2C14E', 16, .01, rx=pi / 2)
+def basketof(kind): return lambda: Y.crate_of(0, 0, kind)
+def staff():
+    with surf('bark'): tube([(0, -1.0, 0), (.012, -.4, 0), (-.01, .2, 0), (.01, .75, 0), (0, .98, 0)], .026, '#8A5F3A', 10); tube([(0, .97, 0), (.02, 1.1, 0), (.1, 1.16, 0), (.17, 1.09, 0), (.15, 1.0, 0)], .024, '#8A5F3A', 10)
+def tambourine():
+    with surf('wood', 1.3): torus(.19, .022, 0, 0, 0, '#C8553D', 44, 9, rx=0); torus(.19, .022, 0, 0, .035, '#C8553D', 44, 9, rx=0)
+    with surf('leather'): cyl(.185, .185, .006, 0, 0, .045, '#F6E8CB', 36, rx=pi / 2)
+    with surf('metal'): [cyl(.034, .034, .008, math.sin(a) * .215, math.cos(a) * .215, .012 + k * .014, '#F0B73A', 14, .002, rx=pi / 2) for a in [i * pi / 4 for i in range(8)] for k in (0, 1)]
+    with surf('gloss'): poly(star_pts(), .004, 0, 0, .052, MUST, s=.09, b=.001)
+def bigbook():
+    """The way in: a great open book on a stand, taller than a kid."""
+    with surf('oak'): [rod((s * .62, 0, .28), (s * .4, 1.02, -.02), .045, WALNUT, 10) for s in (-1, 1)]; rod((0, 0, -.5), (0, 1.1, -.12), .045, WALNUT, 10); rb(1.5, .07, .16, 0, .56, .2, WALNUT, .02)
+    with at(0, .62, .14, rx=-.3):
+        with surf('leather'): rb(1.86, 1.26, .05, 0, 0, -.05, '#7A2E2A', .025); [poly(star_pts(), .01, s * .86, y, .0, MUST, s=.05, b=.002) for s in (-1, 1) for y in (.06, 1.2)]
+        with surf('linen'):
+            for s in (-1, 1): sheet(lambda u, v, s=s: (s * (.012 + u * .88), .04 + v * 1.18, .012 + .1 * math.sin(min(1, u * 1.1) * pi) ** .7 * (1 - u * .45)), 14, 2, '#FFF6E0', flip=s < 0)
+        for s in (-1, 1):
+            hh = lambda u: .012 + .1 * math.sin(min(1, u * 1.1) * pi) ** .7 * (1 - u * .45) + .006
+            if s > 0: [plane(.62 if k % 4 else .4, .02, .46 - (0 if k % 4 else .11), .24 + k * .085, .098, '#B9A98F') for k in range(11)]
+            else:  # a little ark on the water, with a rainbow
+                c = -.46; z = .1; [torus(.3 - i * .035, .017, c, .62, z, k, 26, 6, arc=.5, mat='glow') for i, k in enumerate(('#E8504A', '#F6D04D', '#6CC06A', '#4D9BE0'))]
+                poly([(-.24, .16), (-.17, 0), (.17, 0), (.24, .16)], .03, c, .5, z, '#8A5530', b=.006); poly([(-.14, 0), (.14, 0), (.14, .1), (0, .19), (-.14, .1)], .025, c, .65, z, '#C08A52', b=.005); [poly([(-.36, 0), (.36, 0)] + [(.36 - .72 * i / 12, .07 + .018 * math.sin(i * 1.7 + j)) for i in range(13)], .03, c, .42 - j * .06, z + .01 + j * .012, k, b=.004) for j, k in enumerate(('#6FB8D8', '#4C93C4'))]
+        with surf('velvet'): rb(.07, .5, .012, 0, -.26, .05, TERRA, .004)
+def toyark():
+    with at(0, 0, 0):
+        with surf('wood', 1.3):
+            for s in (-1, 1): sheet(lambda u, v: ((u - .5) * 1.0 * (.72 + .28 * v), .06 + .28 * v + .1 * abs(u * 2 - 1) ** 3 * v, s * .22 * math.sin(max(.02, v) * pi / 2) * max(0, math.cos((u - .5) * pi)) ** .5), 22, 7, '#A5683C', flip=s < 0)
+            rb(.78, .03, .32, 0, .32, 0, HONEY, .008); rb(.46, .2, .24, 0, .35, 0, '#D9A860', .012); [rb(.54, .02, .2, 0, .6, s * .08, TERRA, .006, rx=s * .62) for s in (-1, 1)]; rb(.6, .06, .3, 0, 0, 0, WALNUT, .02)
+        with surf('gloss', 1.5): I.giraffe(-.33, .35, .04); I.elephant(.33, .35, .03)
+        [rb(.07, .07, .01, x, .42, .12, '#FFE08A', .004, mat='glow') for x in (-.13, 0, .13)]
+def plushlion():
+    with at(0, .02, 0, s=.62):
+        c = '#E2A44E'
+        with surf('knit'): sph(.34, 0, .36, 0, c, sy=1.05, sub=3); sph(.2, 0, .34, .2, '#F8E4B8', sub=3, sz=.7); sph(.3, 0, .88, .06, c, sub=4); [sph(.11, s * .24, .1, .3, c, sub=3, sz=1.25) for s in (-1, 1)]; [sph(.1, s * .33, .42, .14, c, sub=3, sy=1.4) for s in (-1, 1)]; sph(.12, 0, .8, .3, '#F8E4B8', sub=3, sy=.8, sz=.7); [sph(.075, s * .22, 1.13, .06, c, sub=3) for s in (-1, 1)]
+        with surf('felt'): [sph(.105, math.sin(a) * .31, .88 + math.cos(a) * .31, -.02, ('#9A5226', '#B5652F')[i % 2], sub=2, sz=.8) for i, a in enumerate(np.linspace(0, 2 * pi, 15, endpoint=False))]
+        with surf('gloss'): [sph(.03, s * .1, .94, .325, '#231815', sub=2) for s in (-1, 1)]; sph(.036, 0, .86, .385, '#7A3E34', sub=2, sx=1.4, sy=.8); poly(heart_pts(), .012, 0, .42, .335, TERRA, s=.07, b=.003)
+def songstand():
+    with surf('oak'): cyl(.2, .22, .05, 0, 0, 0, WALNUT, 28, .012); rod((0, .04, 0), (0, .46, 0), .02, WALNUT, 9)
+    with at(0, .66, 0): tambourine()
+    with surf('linen', 1.3): [tube([(s * .18, .52, .05), (s * .24, .36, .08), (s * .2, .2, .1)], .012, k, 6) for s, k in ((-1, TEAL), (1, MUST), (-.8, ROSE))]
+TALES = dict(hammer=hammer, board=board, peg=peg, apples=basketof('apples'), corn=basketof('corn'), hay=basketof('hay'), staff=staff, tambourine=tambourine, bigbook=bigbook)
+DECOR.update(toyark=toyark, plushlion=plushlion, songstand=songstand)
+
 def make(name, table):
     bpy.ops.wm.read_factory_settings(use_empty=True); kit.reset(); keys = list(table)
     for k in keys:
@@ -220,5 +272,5 @@ def make(name, table):
     for o in objs: by[o['grp']] = by.get(o['grp'], 0) + build.tris([o])
     print(name, sum(by.values()), by); print({k: [round(float(x), 2) for x in (max(-a[0], b[0]), b[1], max(-a[2], b[2]))] for k, (a, b) in size.items()})
 if __name__ == '__main__':
-    for n, t in (('things', THINGS), ('decor', DECOR)):
+    for n, t in (('things', THINGS), ('decor', DECOR), ('props', TALES)):
         if len(sys.argv) < 2 or n in sys.argv: make(n, t)

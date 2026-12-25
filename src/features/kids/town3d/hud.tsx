@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { DECOR, PUP_NAMES, type Decor } from "./save";
+import { DECOR, PUP_NAMES, TALES, type Decor, type TaleId, type Who } from "./save";
 import { NEIGHBOURS, SHOP } from "./story";
+import { TALE } from "./tales-text";
 import type { Hud, Play } from "./play";
 
 // The buttons and cards that sit over the 3D town while something is going on.
@@ -32,10 +33,23 @@ export function HudLayer({ hud, play }: { hud: Hud; play: Play }) {
   if (hud.kind === "talk") return (
     <div className={foot} data-testid="town-talk">
       <div className={`${card} relative w-full max-w-xl px-5 pb-5 pt-7`}>
-        <p className="absolute -top-5 left-5 rounded-full border-[3px] border-ink bg-gold px-4 py-1 text-[15px] font-black">{hud.name}{hud.who ? <span className="font-extrabold"> · {NEIGHBOURS[hud.who].job}</span> : null}</p>
+        <p className="absolute -top-5 left-5 rounded-full border-[3px] border-ink bg-gold px-4 py-1 text-[15px] font-black">{hud.name}{hud.job ? <span className="font-extrabold"> · {hud.job}</span> : null}</p>
         <p className="text-[19px] font-extrabold leading-snug" aria-live="polite">{hud.text}</p>
         <div className="mt-4 flex flex-wrap justify-end gap-2.5">{hud.choices.map((c, i) => <button key={c.id} ref={i === 0 ? first : undefined} type="button" onClick={() => press(c.id)} className={`${btn} ${i === 0 ? "bg-gold" : "bg-white"}`}>{c.label}</button>)}</div>
       </div>
+    </div>
+  );
+  if (hud.kind === "tales") return (
+    <div className="absolute inset-0 z-30 grid place-items-center bg-[rgba(11,16,38,.55)] p-3" data-testid="town-tales">
+      <div className={`${card} max-h-[calc(100dvh-24px)] w-full max-w-2xl overflow-y-auto p-4 sm:p-5`} role="dialog" aria-label="Step into a story">
+        <div className="flex items-center gap-3"><h2 className="mr-auto font-display text-[clamp(26px,7vw,34px)] font-black uppercase italic leading-none [font-stretch:72%]">Step into a story</h2><button type="button" aria-label="Close the book" onClick={() => press("end")} className={`${btn} !min-h-12 !w-12 !px-0 bg-white`}><Cross /></button></div>
+        <TaleList done={play.save.tales} pick={press} art={(id) => <Art play={play} n={TALE[id].gift} className="h-20 w-20 flex-none rounded-[16px] border-[2.5px] border-ink sm:h-24 sm:w-24" />} />
+      </div>
+    </div>
+  );
+  if (hud.kind === "opening") return (
+    <div className="absolute inset-0 z-30 grid place-items-center bg-[#0B1026] p-6 text-center text-cream" data-testid="town-opening">
+      <div className="flex max-w-md flex-col items-center gap-3"><h2 className="font-display text-[clamp(40px,12vw,72px)] font-black uppercase italic leading-[.88] [font-stretch:70%]">{TALE[hud.tale].title}</h2><p className="text-[18px] font-extrabold text-gold">{TALE[hud.tale].where}</p><p className="text-[16px] font-bold" role="status">Opening the story</p></div>
     </div>
   );
   if (hud.kind === "prize") return (
@@ -75,6 +89,17 @@ export function HudLayer({ hud, play }: { hud: Hud; play: Play }) {
   return null;
 }
 
+/** The Bible stories, in the great book and in the Places list. */
+export function TaleList({ done, pick, art }: { done: Record<string, number>; pick: (id: TaleId) => void; art?: (id: TaleId) => React.ReactNode }) {
+  return (
+    <ul className="mt-4 flex flex-col gap-3">
+      {TALES.map((id) => <li key={id}><button type="button" onClick={() => pick(id)} className="pointer-events-auto flex w-full items-center gap-3.5 rounded-[20px] border-[2.5px] border-ink bg-[#FFF3D6] p-3 text-left active:bg-gold">
+        {art?.(id)}<span className="min-w-0 flex-1"><span className="block text-[19px] font-black leading-tight">{TALE[id].title}</span><span className="mt-0.5 block text-[15px] font-bold leading-snug text-muted">{TALE[id].about}</span><span className="mt-1 block text-[13px] font-extrabold">{TALE[id].where}{done[id] ? " · You have been in this one" : ""}</span></span>
+      </button></li>)}
+    </ul>
+  );
+}
+
 /** Pictures are drawn by the town itself, once, when they are first asked for. */
 function Art({ play, n, className }: { play: Play; n: string; className: string }) {
   const [src, setSrc] = useState(""); useEffect(() => { let live = true; queueMicrotask(() => { if (live) setSrc(play.art(n)); }); return () => { live = false; }; }, [play, n]);
@@ -93,7 +118,7 @@ function Shop({ play }: { play: Play }) {
             <li key={d} className="flex flex-col rounded-[20px] border-[2.5px] border-ink bg-white p-2.5">
               <Art play={play} n={d} className={`aspect-square w-full rounded-[14px] ${price === null && !have ? "opacity-45 grayscale" : ""}`} />
               <p className="mt-2 text-[16px] font-black leading-tight">{name}{have ? <span className="font-bold text-muted"> · {have} yours</span> : null}</p>
-              {price === null ? <p className="mt-1 text-[13px] font-bold leading-snug text-muted">{have ? `From ${NEIGHBOURS[from!].name}` : `Be a good friend to ${NEIGHBOURS[from!].name}`}</p>
+              {price === null ? <p className="mt-1 text-[13px] font-bold leading-snug text-muted">{from! in TALE ? (have ? "From a Bible story" : `Finish the story: ${TALE[from as TaleId].title}`) : have ? `From ${NEIGHBOURS[from as Who].name}` : `Be a good friend to ${NEIGHBOURS[from as Who].name}`}</p>
                 : <button type="button" onClick={() => { play.press(d); again((n) => n + 1); }} disabled={!can} className="mt-auto inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-full border-[2.5px] border-ink bg-gold text-[16px] font-black disabled:bg-[#EFE8DA] disabled:text-muted"><Coin />{price}<span className="sr-only">{can ? " coins, buy" : " coins, not enough yet"}</span></button>}
             </li>); })}
         </ul>

@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { HAIR_COLORS, OUTFITS, SKINS, type AvatarConfig } from "@/features/kids/avatar";
 
-export type Pose = "stand" | "sit" | "sleep" | "slide" | "wave" | "cheer" | "kneel" | "eat" | "stir" | "fish" | "carry" | "dig" | "dance" | "swing" | "point";
-type Parts = Map<string, { mat: string; geo: THREE.BufferGeometry }[]>;
+export type Pose = "stand" | "sit" | "sleep" | "slide" | "wave" | "cheer" | "kneel" | "eat" | "stir" | "fish" | "carry" | "dig" | "dance" | "swing" | "point" | "raise" | "hold" | "hammer";
+export type Parts = Map<string, { mat: string; geo: THREE.BufferGeometry }[]>;
 
 /** People and puppy parts out of champ.glb, as plain float geometry around each joint. */
 export function readParts(root: THREE.Object3D): Parts {
@@ -53,7 +53,7 @@ export function softMaterial() {
   soft.customProgramCacheKey = () => "champ-soft";
   return soft;
 }
-const KIND: Record<string, number> = { solid: 0, outfit: 0, skin: 1, hair: 2, eye: 3, glint: 4 };
+export const KIND: Record<string, number> = { solid: 0, outfit: 0, skin: 1, hair: 2, eye: 3, glint: 4 };
 
 const HIP = 0.5, HEAD = [0, 0.865, 0.005] as const, EYE = [0.079, 0.187, 0.121] as const, ELBOW = -0.165, KNEE = -0.235;
 /** bone: [parent, where it sits in the rest pose] */
@@ -71,11 +71,13 @@ const homeOf = (g: string): [bone: string, x: number, y: number, z: number] => {
   if (g === "x_medal") return ["torso", 0, HIP, 0]; if (g === "x_cape") return ["cape", 0, HIP, 0];
   const b = BONES[g]!; return [g, b[1], b[2], b[3]];
 };
-const LOOKS: Record<string, string> = { bisi: "#7A4A28", okoro: "#5A3520", femi: "#8D5524", musa: "#6B4226", ada: "#A86A3A", teju: "#4A2C1A" };
+const LOOKS: Record<string, string> = { bisi: "#7A4A28", okoro: "#5A3520", femi: "#8D5524", musa: "#6B4226", ada: "#A86A3A", teju: "#4A2C1A", noah: "#9A6440", nwife: "#8D5A36", daniel: "#A9714A", darius: "#8D5A36", moses: "#8A5633", miriam: "#9A6440" };
+/** People in the Bible stories, out of cast.glb. */
+export type Cast = "noah" | "nwife" | "daniel" | "darius" | "moses" | "miriam";
 export type Neighbour = "bisi" | "okoro" | "femi" | "musa" | "ada" | "teju";
 
 /** Everything one person wears, joined into a single skinned mesh. */
-function dress(parts: Parts, who: AvatarConfig | Neighbour): { geo: THREE.BufferGeometry; mouth: THREE.Vector3 } {
+function dress(parts: Parts, who: AvatarConfig | Neighbour | Cast): { geo: THREE.BufferGeometry; mouth: THREE.Vector3 } {
   const adult = typeof who === "string", base = ["head", "torso", "arm_l", "arm_r", "leg_l", "leg_r", "eye_l", "eye_r", "lid_l", "lid_r", "brow", "smile", "mouth"];
   const groups = adult ? [...base, "hair"] : [...base, `hair_${who.hair}`, ...(who.extra === "none" ? [] : [`x_${who.extra}`])];
   const tint: Record<string, THREE.Color> = adult ? { skin: new THREE.Color(LOOKS[who]), hair: new THREE.Color("#1B1512") } : { skin: new THREE.Color(SKINS[who.skin]), outfit: new THREE.Color(OUTFITS[who.outfit]), hair: new THREE.Color(HAIR_COLORS[who.hairColor]) };
@@ -117,7 +119,7 @@ export class Champ {
   private near: THREE.BufferGeometry; private far: THREE.BufferGeometry | null;
 
   /** far: the same person with a fifth of the triangles, worn when nobody is close enough to tell. */
-  constructor(parts: Parts, who: AvatarConfig | Neighbour, far: Parts | null = null) {
+  constructor(parts: Parts, who: AvatarConfig | Neighbour | Cast, far: Parts | null = null) {
     const { geo, mouth } = dress(parts, who); this.near = geo; this.far = far && far !== parts ? dress(far, who).geo : null;
     for (const n of NAMES) { const [par, x, y, z] = BONES[n]!, b = new THREE.Bone(), w = n === "mouth" ? new THREE.Vector3(mouth.x, HEAD[1] + mouth.y, HEAD[2] + mouth.z) : new THREE.Vector3(x, y, z); this.b[n] = b; this.rest[n] = w; if (par) { b.position.copy(w).sub(this.rest[par]!); this.b[par]!.add(b); } else b.position.copy(w); }
     this.mesh = new THREE.SkinnedMesh(geo, softMaterial()); this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.7, 0), 1.5); this.body.add(this.b.hips!, this.mesh); this.root.add(this.body); this.root.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(NAMES.map((n) => this.b[n]!)), new THREE.Matrix4());
@@ -150,6 +152,9 @@ export class Champ {
     else if (p === "carry") { a.arm_l = [-0.75, 0, 0.12]; a.arm_r = [-0.75, 0, -0.12]; a.fore_l = a.fore_r = [-1.05]; this.walk(a, s, c, w, run, true); y = this.bob(c, w); tilt = w * 0.03; }
     else if (p === "dance") { const q = t * 7.5; y = -Math.abs(Math.sin(q)) * 0.05; roll = Math.sin(q) * 0.09; turn = Math.sin(q / 2) * 0.35; legs(-0.3 - Math.sin(q) * 0.3, -0.3 + Math.sin(q) * 0.3, 0.6 + Math.sin(q) * 0.45, 0.6 - Math.sin(q) * 0.45); a.arm_l = [-1.4 + Math.sin(q) * 0.9, 0, -0.5]; a.arm_r = [-1.4 - Math.sin(q) * 0.9, 0, 0.5]; a.fore_l = a.fore_r = [-1.3]; a.head = [0, 0, Math.sin(q) * 0.16]; this.joy = 0.3; }
     else if (p === "cheer") { const q = Math.abs(Math.sin(t * 6.5)); y = q * 0.18; a.arm_l = [-2.75, 0, -0.3 - q * 0.25]; a.arm_r = [-2.75, 0, 0.3 + q * 0.25]; a.fore_l = a.fore_r = [-0.25]; legs(-0.1 - q * 0.25, -0.1 - q * 0.25, 0.15 + q * 0.5, 0.15 + q * 0.5); a.head = [-0.2]; this.joy = 0.3; }
+    else if (p === "raise") { a.arm_l = [-2.5 + br * 0.03, 0, -0.42]; a.arm_r = [-2.5 - br * 0.03, 0, 0.42]; a.fore_l = a.fore_r = [-0.2]; a.head = [-0.28]; a.torso = [-0.05]; legs(0.05, -0.08, 0.04, 0.06); }
+    else if (p === "hold") { a.arm_l = [-1.15, 0, 0.18]; a.arm_r = [-1.15, 0, -0.18]; a.fore_l = a.fore_r = [-0.75 + br * 0.04]; a.head = [0.05]; legs(0.03, -0.04, 0.04, 0.05); }
+    else if (p === "hammer") { const q = Math.max(0, Math.sin(t * 9)); a.arm_r = [-0.9 - q * 1.0, 0, -0.05]; a.fore_r = [-1.1 + q * 0.2]; a.arm_l = [-1.0, 0, 0.2]; a.fore_l = [-0.6]; a.torso = [0.08 + (1 - q) * 0.06]; legs(0.1, -0.12, 0.05, 0.1); }
     else if (p === "wave" || p === "point") { a.arm_r = p === "wave" ? [-0.35, 0, 2.35 + Math.sin(t * 9) * 0.1] : [-1.5, 0, 0.15]; a.fore_r = p === "wave" ? [0, 0, 0.35 + Math.sin(t * 9) * 0.45] : [-0.05]; a.arm_l = [0.03, 0, -0.12]; a.fore_l = [-0.18]; a.torso = [0, 0, -0.04]; a.head = [0, 0, 0.1]; legs(0, 0); if (p === "wave") this.joy = 0.2; }
     else {
       const shift = Math.sin(t * 0.55); a.arm_l = [-s * (0.55 + run * 0.35) * w + 0.02, 0, -0.13 - br * 0.012]; a.arm_r = [s * (0.55 + run * 0.35) * w + 0.02, 0, 0.13 + br * 0.012]; a.fore_l = [-0.16 - w * 0.2 - run * 1.05]; a.fore_r = [-0.16 - w * 0.2 - run * 1.05]; a.torso = [br * 0.012 + run * 0.06, s * 0.1 * w, 0]; a.head = [-run * 0.08, -s * 0.07 * w];

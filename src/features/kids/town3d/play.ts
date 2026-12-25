@@ -1,8 +1,9 @@
 import * as THREE from "three";
 import { Champ, floatGeometry, nameOf, softMaterial, type Pose, type PupMood } from "./champ3d";
 import type { PlaceId } from "./life";
-import { FISH, MAX_PLACED, TRICKS, localDay, type Decor, type Food, type Seed, type TownSave, type Trick, type Who } from "./save";
+import { FISH, MAX_PLACED, TRICKS, localDay, type Decor, type Food, type Seed, type TaleId, type TownSave, type Trick, type Who } from "./save";
 import { CATCH, CROPS, HEARTS, INTRO, ITEM, LEARNT, NEIGHBOURS, RECIPES, SHOP, TRICK, USES, jobOf, jobsFor, needs, type Job } from "./story";
+import { SPEAKERS, TALE, type Speaker } from "./tales-text";
 import { hush, lasts, speak } from "./voice";
 import { uniforms } from "./look";
 import type { Spot, Town } from "./world";
@@ -13,33 +14,41 @@ import type { Spot, Town } from "./world";
 
 export type Button = { id: string; label: string; main?: boolean; colour?: string; done?: boolean; hold?: boolean };
 export type Hud =
-  | { kind: "talk"; who: Who | null; name: string; text: string; choices: { id: string; label: string }[] }
+  | { kind: "talk"; who: string | null; name: string; job?: string; text: string; choices: { id: string; label: string }[] }
   | { kind: "game"; title: string; hint: string; buttons: Button[]; bar?: "needle" | "reel" | "fill"; score?: string }
   | { kind: "prize"; art: string; title: string; text: string }
+  | { kind: "tales" } | { kind: "opening"; tale: TaleId }
   | { kind: "name" } | { kind: "shop" } | { kind: "pup" } | { kind: "decorate"; held: Decor | null; moving: boolean };
 export type Guide = { text: string; count?: string } | null;
 
 const STOP = Symbol("stop"), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), rnd = (a: number, b: number) => a + Math.random() * (b - a), clamp = THREE.MathUtils.clamp;
 const HIDE = [[-7, 30], [9.5, 37], [-15.5, 22.5], [17, 29], [3.5, -14], [-9.5, -17], [13.5, -19.5], [22, 2], [-21, -9], [-5.5, 46], [22, 40], [-3, 21]] as const;
 const PARTY = ["#FF5A3C", "#F2B33D", "#2F5BFF", "#7EDDB4", "#FF7AB6"];
+export const STOPPED = STOP;
 type Folk = { champ: Champ; who: Who; spot: Spot; home: number; sign: THREE.Object3D; said: number };
-type Obj = THREE.Group;
+export type Obj = THREE.Group;
 
 export class Play {
   active = false;
+  /** In a story, walking about between the talking parts. */
+  roam = false; /** The kid has their hands full. */ holding = false;
+  get locked() { return this.active && !this.roam; }
+  /** Bible story people on the set right now. */
+  cast = new Map<string, Champ>(); /** Runs just before each picture is drawn. */ late: ((dt: number) => void) | null = null;
+  frame() { this.late?.(0); }
   cam: { p: THREE.Vector3; l: THREE.Vector3; f: number } | null = null;
   meter = { v: 0, a: 0, b: 0, p: 0 };
   save: TownSave;
-  private things = new Map<string, THREE.BufferGeometry>(); private decor = new Map<string, THREE.BufferGeometry>(); private decorLoad: Promise<void> | null = null;
+  things = new Map<string, THREE.BufferGeometry>(); private decor = new Map<string, THREE.BufferGeometry>(); private decorLoad: Promise<void> | null = null;
   private folk: Folk[] = []; private plots: Obj[] = []; private lost: { o: Obj; x: number; z: number }[] = []; private duckling: { o: THREE.Object3D; found: boolean } | null = null;
-  private each: ((dt: number) => boolean | void)[] = []; private waits: { ok: (v: string) => void; no: (e: unknown) => void; test?: () => boolean; ids?: string[] }[] = [];
-  private junk: THREE.Object3D[] = []; private follow: string | null = null; private arrow!: Obj; private floor!: Obj; private held = false; private tapAt: ((ray: THREE.Ray) => void) | null = null; private dragAt: ((ray: THREE.Ray) => void) | null = null;
-  private pieces: { o: Obj; solid: number[] | null; spot: Spot | null; n: number }[] = []; private guideText = ""; private back: { x: number; z: number; f: number } | null = null; private walk = 0;
+  each: ((dt: number) => boolean | void)[] = []; private waits: { ok: (v: string) => void; no: (e: unknown) => void; test?: () => boolean; ids?: string[] }[] = [];
+  junk: THREE.Object3D[] = []; private follow: string | null = null; private arrow!: Obj; private floor!: Obj; held = false; tapAt: ((ray: THREE.Ray) => void) | null = null; dragAt: ((ray: THREE.Ray) => void) | null = null;
+  private pieces: { o: Obj; solid: number[] | null; spot: Spot | null; n: number }[] = []; private guideText = ""; private back: { x: number; z: number; f: number } | null = null; walk = 0;
 
-  constructor(private t: Town, save: TownSave, private on: { hud: (h: Hud | null) => void; save: (s: TownSave) => void; guide: (g: Guide) => void; coins: (n: number) => void }) { this.save = save; this.newDay(); }
+  constructor(public t: Town, save: TownSave, public on: { hud: (h: Hud | null) => void; save: (s: TownSave) => void; guide: (g: Guide) => void; coins: (n: number) => void }) { this.save = save; this.newDay(); }
 
   // ---------------------------------------------------------------- setting up
-  private async pack(file: string, into: Map<string, THREE.BufferGeometry>) {
+  async pack(file: string, into: Map<string, THREE.BufferGeometry>) {
     const g = await this.t.loader.loadAsync(`/town/${file}.glb`), by = new Map<string, { mat: string; geo: THREE.BufferGeometry }[]>(); g.scene.updateMatrixWorld(true);
     g.scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const [n, mat] = nameOf(m).split("__") as [string, string]; by.set(n, [...(by.get(n) ?? []), { mat, geo: floatGeometry(m) }]); });
     for (const [n, list] of by) {
@@ -67,43 +76,45 @@ export class Play {
   }
   /** The kid has closed the welcome card: greet a new kid at the gate. */
   hello() { if (this.save.intro === 0 && !this.active && !this.t.place) void this.run(() => this.welcome()); }
-  private thing(n: string): Obj { const g = new THREE.Group(), geo = this.things.get(n) ?? this.decor.get(n); if (geo) g.add(new THREE.Mesh(geo, softMaterial())); return g; }
-  private put(n: string, x: number, y: number, z: number, s = 1, scene = this.t.here.scene): Obj { const o = this.thing(n); o.position.set(x, y, z); o.scale.setScalar(s); scene.add(o); this.junk.push(o); return o; }
-  private keep() { this.on.save(this.save); this.on.coins(this.save.coins); }
+  thing(n: string): Obj { const g = new THREE.Group(), geo = this.things.get(n) ?? this.decor.get(n); if (geo) g.add(new THREE.Mesh(geo, softMaterial())); return g; }
+  put(n: string, x: number, y: number, z: number, s = 1, scene = this.t.here.scene): Obj { const o = this.thing(n); o.position.set(x, y, z); o.scale.setScalar(s); scene.add(o); this.junk.push(o); return o; }
+  keep() { this.on.save(this.save); this.on.coins(this.save.coins); }
   private newDay() { const d = localDay(); if (this.save.day.date !== d) this.save.day = { date: d, jobs: jobsFor(d), pay: {} }; }
 
   // ---------------------------------------------------------------- telling a story one step at a time
   /** Run one activity. Only one can happen at a time, and it always tidies up after itself. */
-  private async run(fn: () => Promise<void>) {
+  async run(fn: () => Promise<void>) {
     if (this.active) return; const t = this.t; this.active = true; t.route = []; t.marker.visible = false; t.vel.set(0, 0, 0); t.set({ action: null, playing: true }); this.back = { x: t.pos.x, z: t.pos.z, f: t.face };
     try { await fn(); } catch (e) { if (e !== STOP) console.error("town play", e); }
-    this.tidy(); this.active = false; this.cam = null; this.lift = 0; if (this.met) { this.met = false; t.turn(t.face); } t.set({ playing: false }); t.near = null; this.on.hud(null); this.tellGuide();
+    this.tidy(); this.active = false; this.cam = null; this.lift = 0; if (this.met) { this.met = false; t.turn(t.face); } t.set({ playing: false, roaming: false }); t.near = null; this.on.hud(null); this.tellGuide();
   }
-  private tidy() { for (const o of this.junk) o.removeFromParent(); this.junk = []; this.each = []; this.waits = []; this.tapAt = this.dragAt = null; this.held = false; this.walk = 0; const t = this.t; t.me.setPose("stand"); t.me.watch = null; for (const f of this.folk) f.champ.watch = null; if (t.pup) t.pup.mood = "follow"; }
+  private tidy() { for (const o of this.junk) o.removeFromParent(); this.junk = []; this.each = []; this.waits = []; this.tapAt = this.dragAt = null; this.held = false; this.walk = 0; this.roam = this.holding = false; this.late = null; const t = this.t; t.me.setPose("stand"); t.me.watch = null; for (const f of this.folk) f.champ.watch = null; if (t.pup) t.pup.mood = "follow"; }
   /** Leave whatever is going on. */
   quit() { if (!this.active) return; hush(); this.t.sound.quiet = false; const w = this.waits; this.waits = []; for (const q of w) q.no(STOP); if (this.back && this.moved) { this.t.pos.set(this.back.x, this.t.support(this.back.x, this.back.z, 1), this.back.z); this.t.face = this.back.f; } this.moved = false; }
-  private moved = false; private met = false;
-  private place(x: number, z: number, face: number, y = 0) { this.moved = true; this.t.pos.set(x, y, z); this.t.face = face; }
+  moved = false; private met = false;
+  place(x: number, z: number, face: number, y = 0) { this.moved = true; this.t.pos.set(x, y, z); this.t.face = face; }
   press(id: string) { const w = this.waits.find((q) => q.ids && (!q.ids.length || q.ids.includes(id))); if (w) { this.waits.splice(this.waits.indexOf(w), 1); w.ok(id); } }
   hold(on: boolean) { this.held = on; }
   tap(ray: THREE.Ray) { this.tapAt?.(ray); }
   drag(ray: THREE.Ray) { this.dragAt?.(ray); }
-  private pressed(...ids: string[]) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, ids })); }
-  private until(test: () => boolean) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, test })); }
-  private sleep(s: number) { const end = this.t.clock + s; return this.until(() => this.t.clock >= end); }
-  private either(test: () => boolean, ...ids: string[]) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, test, ids })); }
+  pressed(...ids: string[]) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, ids })); }
+  until(test: () => boolean) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, test })); }
+  sleep(s: number) { const end = this.t.clock + s; return this.until(() => this.t.clock >= end); }
+  either(test: () => boolean, ...ids: string[]) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, test, ids })); }
   /** Glide something along an arc. */
-  private async arc(o: THREE.Object3D, to: THREE.Vector3, s: number, up = 0.4) { const a = o.position.clone(); let k = 0; this.each.push((dt) => { k = Math.min(1, k + dt / s); o.position.lerpVectors(a, to, k); o.position.y += Math.sin(k * Math.PI) * up; return k < 1; }); await this.until(() => k >= 1); }
-  private look(p: THREE.Vector3, l: THREE.Vector3, f = 42) { this.cam = { p, l, f }; }
+  async arc(o: THREE.Object3D, to: THREE.Vector3, s: number, up = 0.4) { const a = o.position.clone(); let k = 0; this.each.push((dt) => { k = Math.min(1, k + dt / s); o.position.lerpVectors(a, to, k); o.position.y += Math.sin(k * Math.PI) * up; return k < 1; }); await this.until(() => k >= 1); }
+  look(p: THREE.Vector3, l: THREE.Vector3, f = 42) { this.cam = { p, l, f }; }
   /** How far to raise the picture so a card at the bottom does not cover faces. */
   lift = 0;
-  private say(h: Hud) { this.lift = h && (h.kind === "prize" || h.kind === "name" || h.kind === "talk") ? 0.17 : 0; this.on.hud(h); }
+  say(h: Hud) { this.lift = h && (h.kind === "prize" || h.kind === "name" || h.kind === "talk") ? 0.17 : 0; this.on.hud(h); }
 
-  private async talk(who: Who | null, lines: [string, string][], choices: { id: string; label: string }[] = []): Promise<string> {
-    const f = this.folk.find((q) => q.who === who), t = this.t; let last = "";
+  /** Lock the kid in place for a scene, or let them walk about between scenes. */
+  free(on: boolean, title = "", hint = "", score?: string) { const t = this.t; this.roam = on; t.route = []; t.near = null; if (on) { this.cam = null; t.me.watch = null; t.set({ playing: false, roaming: true }); this.say({ kind: "game", title, hint, buttons: [], score }); } else { t.vel.set(0, 0, 0); t.marker.visible = false; t.set({ playing: true, roaming: false, action: null }); this.on.hud(null); } }
+  async talk(who: string | null, lines: [string, string][], choices: { id: string; label: string }[] = []): Promise<string> {
+    const c = this.folk.find((q) => q.who === who)?.champ ?? (who ? this.cast.get(who) : undefined), t = this.t, sp = who && who in SPEAKERS ? SPEAKERS[who as Speaker] : null; let last = "";
     for (const [i, [id, text]] of lines.entries()) {
-      this.say({ kind: "talk", who, name: who ? NEIGHBOURS[who].name : t.o.name, text, choices: i === lines.length - 1 && choices.length ? choices : [{ id: "next", label: i === lines.length - 1 ? "OK" : "Next" }] });
-      if (f) f.champ.say(lasts(text)); t.sound.quiet = true; speak(id, who ?? "", text, t.sound.muted); last = await this.pressed(); t.sound.quiet = false; hush(); if (f) f.champ.talking = 0;
+      this.say({ kind: "talk", who, name: sp ? sp.name : who ? NEIGHBOURS[who as Who].name : t.o.name, job: sp ? sp.job : who ? NEIGHBOURS[who as Who].job : undefined, text, choices: i === lines.length - 1 && choices.length ? choices : [{ id: "next", label: i === lines.length - 1 ? "OK" : "Next" }] });
+      if (c) c.say(lasts(text)); t.sound.quiet = true; speak(id, who ?? "", text, t.sound.muted); last = await this.pressed(); t.sound.quiet = false; hush(); if (c) c.talking = 0;
     }
     return last;
   }
@@ -115,10 +126,10 @@ export class Play {
     const free = (s: number) => { let n = 0; for (let q = 0.5; q < 3.2; q += 0.3) { const p = mid.clone().addScaledVector(side, s * q * 0.75).addScaledVector(d, q * 0.75); if (t.here.solids.some((o) => o[5] > 1.2 && t.within(o, p.x, p.z, 0.2))) break; n++; } return n; }, s = free(1) >= free(-1) ? 1 : -1;
     this.look(mid.clone().addScaledVector(side, 1.75 * s).addScaledVector(d, 1.75).setY(1.5), mid, 44);
   }
-  private async prize(art: string, title: string, text: string) { this.t.sound.play("cheer"); this.t.puff(this.t.pos.clone().setY(1.9), PARTY, 46, 4, 7); this.t.me.setPose("cheer"); this.say({ kind: "prize", art, title, text }); await this.pressed(); this.t.me.setPose("stand"); }
-  private give(n: number, x = this.t.pos.x, z = this.t.pos.z) { if (n <= 0) return; this.save.coins += n; this.keep(); for (let i = 0; i < Math.min(6, n); i++) { const c = this.thing("coin"), a = rnd(0, 6.28); c.position.set(x + Math.cos(a) * 0.7, 1.2 + rnd(0, 0.6), z + Math.sin(a) * 0.7); this.t.here.scene.add(c); let k = -i * 0.12; const from = c.position.clone(); this.t.fx.push((dt) => { k += dt * 1.9; c.rotation.y += dt * 9; if (k > 0) c.position.lerpVectors(from, this.t.pos.clone().setY(1), Math.min(1, k)); if (k < 1) return true; c.removeFromParent(); this.t.sound.play("ding"); return false; }); } }
+  async prize(art: string, title: string, text: string) { this.t.sound.play("cheer"); this.t.puff(this.t.pos.clone().setY(1.9), PARTY, 46, 4, 7); this.t.me.setPose("cheer"); this.say({ kind: "prize", art, title, text }); await this.pressed(); this.t.me.setPose("stand"); }
+  give(n: number, x = this.t.pos.x, z = this.t.pos.z) { if (n <= 0) return; this.save.coins += n; this.keep(); for (let i = 0; i < Math.min(6, n); i++) { const c = this.thing("coin"), a = rnd(0, 6.28); c.position.set(x + Math.cos(a) * 0.7, 1.2 + rnd(0, 0.6), z + Math.sin(a) * 0.7); this.t.here.scene.add(c); let k = -i * 0.12; const from = c.position.clone(); this.t.fx.push((dt) => { k += dt * 1.9; c.rotation.y += dt * 9; if (k > 0) c.position.lerpVectors(from, this.t.pos.clone().setY(1), Math.min(1, k)); if (k < 1) return true; c.removeFromParent(); this.t.sound.play("ding"); return false; }); } }
   /** Coins for playing, three times a day for each game. After that it is just for fun. */
-  private earn(key: string, n: number) { const p = this.save.day.pay, had = p[key] ?? 0; if (had >= 3) return 0; p[key] = had + 1; this.give(n); return n; }
+  earn(key: string, n: number) { const p = this.save.day.pay, had = p[key] ?? 0; if (had >= 3) return 0; p[key] = had + 1; this.give(n); return n; }
 
   // ---------------------------------------------------------------- the first five minutes
   private async welcome() {
@@ -152,7 +163,7 @@ export class Play {
     if (id.startsWith("who:")) return go(() => this.neighbour(id.slice(4) as Who)); if (id.startsWith("plot:")) return go(() => this.plot(+id.slice(5)));
     switch (id) {
       case "act:cook": case "act:table": return go(() => this.bake()); case "fish": return go(() => this.fishing()); case "act:hockey": return go(() => this.hockey(s)); case "act:hoop": return go(() => this.hoops(s));
-      case "pup:bowl": return go(() => this.feed()); case "act:bath": return go(() => this.wash()); case "pup:bed": return go(() => this.pupPanel()); case "act:train": return go(() => this.train(s)); case "market:toys": return go(() => this.shop());
+      case "pup:bowl": return go(() => this.feed()); case "act:bath": return go(() => this.wash()); case "pup:bed": return go(() => this.pupPanel()); case "tales": return go(() => this.library()); case "act:train": return go(() => this.train(s)); case "market:toys": return go(() => this.shop());
       case "decor:bounce": this.t.hop(V(s.x, 0.35, s.z), this.t.face, () => { let n = 0; const up = () => { if (n++ > 5 || this.t.stick.lengthSq() > 0.05 || this.t.route.length) return; this.t.vy = 5.4; this.t.grounded = false; this.t.sound.play("boing"); this.t.after(0.95, up); }; up(); }); return true;
       case "decor:hug": this.t.me.setPose("cheer"); this.t.sound.play("pop"); this.t.puff(V(s.x, 1.4, s.z), ["#FF7AB6", "#FF5A3C"], 10, 1.4, -0.6); this.t.after(1.6, () => this.t.me.setPose("stand")); this.t.o.onToast("Big, soft and always free for a hug."); return true;
       case "decor:stars": this.t.sound.play("ding"); this.t.o.onToast(["You found the Moon!", "A shooting star! Make a wish.", "That bright one is a planet called Venus.", "You counted 41 stars before you blinked."][Math.floor(rnd(0, 4))]!); return true;
@@ -162,8 +173,19 @@ export class Play {
     return false;
   }
   /** Called when the kid has just walked into a place. */
-  arrive(p: PlaceId | null) { this.setOut(); this.tellGuide(); if (p === "home" && this.save.intro >= 1 && this.save.intro < 4) void this.run(() => (this.save.pup.name ? this.gift() : this.surprise())); }
+  arrive(p: PlaceId | null) { if (p === "bible") void this.layBook(); this.setOut(); this.tellGuide(); if (p === "home" && this.save.intro >= 1 && this.save.intro < 4) void this.run(() => (this.save.pup.name ? this.gift() : this.surprise())); }
   private async gift() { await this.ready(); if (!this.save.have.beanred) { this.save.have.beanred = 1; this.save.coins += 30; } this.save.intro = 4; this.keep(); await this.prize("beanred", "A present for your house", "Mama Bisi left you a beanbag. Pick a place for it."); await this.decorate("beanred"); }
+
+  // ---------------------------------------------------------------- the Bible stories (tales.ts)
+  /** The great book in the Sunday School hall. */
+  private async layBook() {
+    const t = this.t; if (!t.o.faith) return; if (!this.things.has("bigbook")) await this.pack("props", this.things).catch(() => undefined); const room = t.rooms.get("bible"); if (!room || !this.things.has("bigbook") || room.spots.some((s) => s.id === "tales")) return;
+    const b = this.thing("bigbook"), x = 3.75, z = -2.5, ry = -0.62; b.position.set(x, 0, z); b.rotation.y = ry; room.scene.add(b); room.solids.push([x, z, 0.75, 0.4, ry, 1.6]); room.spots.push({ id: "tales", label: "Step into a story", x: x + Math.sin(ry) * 0.6, y: 1.2, z: z + Math.cos(ry) * 0.6, ry, r: 1.5 });
+  }
+  private async library() { await this.ready(); this.say({ kind: "tales" }); const id = await this.pressed(...Object.keys(TALE), "end"); if (id !== "end") await this.enact(id as TaleId); }
+  private async enact(id: TaleId, part = 1) { this.say({ kind: "opening", tale: id }); const { tell } = await import("./tales"); await tell(this, id, part); }
+  /** Straight into a story from the Places list. */
+  tale(id: TaleId, part = 1) { if (!this.active && !this.t.busy) void this.run(() => this.enact(id, part)); }
 
   // ---------------------------------------------------------------- neighbours and jobs
   private entry(id: string | null) { return this.save.day.jobs.find((j) => j.id === id); }

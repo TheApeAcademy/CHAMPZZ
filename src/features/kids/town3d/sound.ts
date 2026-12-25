@@ -8,7 +8,7 @@ type Clip = keyof typeof packed;
 type Tune = "day" | "home" | "night";
 const LOUD = 0.5, MUSIC: Record<Tune, number> = { day: 0.16, home: 0.11, night: 0.2 };
 
-export type SoundName = "step" | "pop" | "door" | "splash" | "boing" | "ding" | "cheer" | "quack" | "bark" | "whoosh" | "eat" | "kick" | "sizzle" | "gong" | "snore" | "drum";
+export type SoundName = "step" | "pop" | "door" | "splash" | "boing" | "ding" | "cheer" | "quack" | "bark" | "whoosh" | "eat" | "kick" | "sizzle" | "gong" | "snore" | "drum" | "thunder" | "shake" | "purr" | "lion" | "elephant" | "coo";
 const SCALE = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25];
 
 export class Sound {
@@ -67,8 +67,24 @@ export class Sound {
       case "sizzle": return N(1.4, 4200, 0.12, 0.6);
       case "gong": T(110, 2.6, { g: 0.35 }); T(221, 2, { g: 0.14 }); return T(329, 1.4, { g: 0.08 });
       case "snore": return T(95, 0.8, { to: 70, g: 0.12, type: "triangle", a: 0.3 });
+      case "thunder": N(2.6, 90, 0.9, 0.5); return N(1.4, 190, 0.35, 0.6, 0.15);
+      case "shake": return [0, 0.045, 0.1].forEach((a, i) => { N(0.09, 7200, 0.22 - i * 0.05, 3, a); T(5200 + i * 700, 0.12, { g: 0.03, at: a }); });
+      case "purr": return [0, 1, 2, 3, 4, 5, 6, 7].forEach((i) => N(0.1, 130, 0.5, 1.4, i * 0.11));
+      case "lion": T(150, 1.1, { to: 78, g: 0.2, type: "sawtooth", a: 0.25 }); return N(1.0, 260, 0.3, 0.8);
+      case "elephant": T(290, 0.7, { to: 520, g: 0.09, type: "sawtooth", a: 0.1 }); return T(436, 0.6, { to: 700, g: 0.05, type: "square", a: 0.12 });
+      case "coo": T(520, 0.22, { to: 470, g: 0.12, a: 0.05 }); return T(560, 0.4, { to: 450, g: 0.12, at: 0.28, a: 0.08 });
       case "drum": T(130, 0.22, { to: 55, g: 0.5 }); return N(0.06, 300, 0.25);
     }
+  }
+  private air = new Map<string, GainNode>();
+  /** Rain, wind or waves that go on until told otherwise. how: 0 to 1. */
+  weather(kind: "rain" | "wind" | "waves", how: number) {
+    if (!this.ctx || !this.out) return; let g = this.air.get(kind);
+    if (!g) {
+      if (how <= 0) return; const c = this.ctx, n = c.sampleRate * 4, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); let low = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; low += (w - low) * (kind === "rain" ? 0.7 : 0.06); d[i] = low * (kind === "rain" ? 0.5 : 3); } for (let i = 0; i < 4000; i++) d[i] = d[i]! * (i / 4000) + d[n - 4000 + i]! * (1 - i / 4000);
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain(); g = c.createGain(); g.gain.value = 0; s.buffer = b; s.loop = true; s.loopEnd = (n - 4000) / c.sampleRate; f.type = kind === "rain" ? "highpass" : "bandpass"; f.frequency.value = kind === "rain" ? 900 : kind === "wind" ? 420 : 300; f.Q.value = 0.5; lfo.frequency.value = kind === "waves" ? 0.13 : 0.21; depth.gain.value = kind === "rain" ? 60 : 190; lfo.connect(depth).connect(f.frequency); lfo.start(); s.connect(f).connect(g).connect(this.out); s.start(); this.air.set(kind, g);
+    }
+    g.gain.setTargetAtTime(how * (kind === "rain" ? 0.34 : 0.5), this.ctx.currentTime, 0.5);
   }
   /** Birds by day, crickets by night, and the tune for where the kid is. */
   ambient(dt: number, outside: boolean, night: number) {

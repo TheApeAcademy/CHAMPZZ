@@ -4,6 +4,9 @@ import type { AvatarConfig } from "@/features/kids/avatar";
 // friends are made up: a kid never meets another real child in the town.
 
 export type PlaceId = "home" | "class" | "messages" | "ears" | "game" | "profile" | "bible" | "leaderboard";
+/** The sets of the Bible stories. Nobody lives there; you only visit inside a story. */
+export type StageId = "noah" | "arkin" | "den" | "sea";
+export const STAGES: readonly string[] = ["noah", "arkin", "den", "sea"];
 export type OverlayKind = "tablet" | "draw" | "breathe" | "brush" | "piano" | "xylo" | "guitar" | "drums" | "kind" | "desk" | "notices" | "calendar" | "books";
 export type DayKey = "sleep" | "brush" | "eat" | "class" | "read" | "play" | "garden" | "friend" | "kind" | "explore";
 

@@ -9,7 +9,7 @@ import { DOORS, MY_DAY, placeLabel, type DayKey, type OverlayKind, type PlaceId 
 import { Sheet } from "@/components/ui/sheet";
 import { Overlay } from "./overlays";
 import type { Sound } from "./sound";
-import { Coin, HudLayer } from "./hud";
+import { Coin, HudLayer, TaleList } from "./hud";
 import type { Guide, Hud } from "./play";
 import { fresh, further, readSave, type TownSave } from "./save";
 import { NEIGHBOURS } from "./story";
@@ -27,7 +27,7 @@ const writeLocal = (k: string, v: TownSave | null) => { try { if (v) localStorag
 /** Champ Town in 3D: walk about as your own Champ. three.js and the town load only when this page opens. */
 export function Town3D({ slug, firstName, avatar, faith, home, points, level, kidId, tour = false }: { slug: string; firstName: string; avatar: AvatarConfig; faith: boolean; home: boolean; points: number; level: string; kidId?: string; /** Public look-around with no account: rooms that need one offer to make it. */ tour?: boolean }) {
   const host = useRef<HTMLDivElement>(null), town = useRef<Town | null>(null), router = useRouter();
-  const [s, setS] = useState<TownState>({ phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false, playing: false });
+  const [s, setS] = useState<TownState>({ phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false, playing: false, roaming: false });
   const [sheet, setSheet] = useState<"places" | "day" | "help" | null>(null), [overlay, setOverlay] = useState<{ kind: OverlayKind; sound: Sound } | null>(null), [toast, setToast] = useState<{ n: number; text: string } | null>(null);
   const [quality, setQuality] = useState<Choice | null>(null), [run, setRun] = useState(0);
   const [muted, setMuted] = useState(false), [done, setDone] = useState<DayKey[]>([]);
@@ -90,7 +90,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
         </div>
       ) : null}
 
-      <div hidden={s.playing} className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start gap-2 max-[429px]:gap-1 [&[hidden]]:hidden px-3 max-[429px]:px-2 pt-[max(12px,env(safe-area-inset-top))]">
+      <div hidden={s.playing || s.roaming} className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start gap-2 max-[429px]:gap-1 [&[hidden]]:hidden px-3 max-[429px]:px-2 pt-[max(12px,env(safe-area-inset-top))]">
         <Link href={tour ? "/" : `${base}/home`} className={chip} aria-label={tour ? "Back to Champzz" : "Back to the map"}><Icon d="M15 18l-6-6 6-6" /><span className="max-[429px]:sr-only">{tour ? "Exit" : "Map"}</span></Link>
         <span className="flex-1" />
         {s.phase === "ready" ? <span className={`${chip} !px-2.5`} data-testid="town-coins"><Coin /><span className="tabular-nums">{coins}</span><span className="sr-only"> coins</span></span> : null}
@@ -106,14 +106,14 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
           <Stick onMove={(x, y) => town.current?.setStick(x, y)} />
           <button type="button" aria-label="Jump" onPointerDown={() => town.current?.jump()} onKeyDown={(e) => { if (e.key === "Enter" && !e.repeat) town.current?.jump(); }} className="absolute bottom-[max(34px,calc(env(safe-area-inset-bottom)+18px))] right-5 z-10 grid h-[72px] w-[72px] touch-none place-items-center rounded-full border-[3px] border-ink bg-[#FFFDF7] shadow-[0_5px_0_var(--ink)] active:translate-y-1 active:shadow-[0_1px_0_var(--ink)]"><Icon d="M6 13l6-7 6 7M6 20l6-7 6 7" size={30} /></button>
           {s.action && !s.busy ? <button type="button" data-testid="town-action" onClick={() => town.current?.use()} className="absolute bottom-[max(128px,calc(env(safe-area-inset-bottom)+112px))] left-1/2 z-10 inline-flex min-h-14 max-w-[calc(100vw-32px)] -translate-x-1/2 items-center rounded-full border-[3px] border-ink bg-gold px-6 text-[17px] font-black shadow-[0_5px_0_var(--ink)] active:translate-y-1 active:shadow-[0_1px_0_var(--ink)] sm:bottom-10">{s.action}</button> : null}
-          {guide && !s.busy ? <button type="button" data-testid="town-guide" onClick={() => town.current?.play.lead()} className={`${chip} absolute left-3 top-[calc(max(12px,env(safe-area-inset-top))+56px)] z-10 !h-auto max-w-[min(320px,calc(100vw-24px))] !whitespace-normal py-2 text-left leading-tight`}><Icon d="M12 3l7 17-7-4-7 4z" size={18} /><span>{guide.text}{guide.count ? <span className="block text-[13px] text-muted">{guide.count}</span> : null}</span></button> : null}
+          {guide && !s.busy && !s.roaming ? <button type="button" data-testid="town-guide" onClick={() => town.current?.play.lead()} className={`${chip} absolute left-3 top-[calc(max(12px,env(safe-area-inset-top))+56px)] z-10 !h-auto max-w-[min(320px,calc(100vw-24px))] !whitespace-normal py-2 text-left leading-tight`}><Icon d="M12 3l7 17-7-4-7 4z" size={18} /><span>{guide.text}{guide.count ? <span className="block text-[13px] text-muted">{guide.count}</span> : null}</span></button> : null}
           <div className="absolute bottom-[max(118px,calc(env(safe-area-inset-bottom)+102px))] right-5 z-10 flex flex-col items-center gap-3">
             {s.place === "home" ? <button type="button" aria-label="Decorate my house" onClick={() => town.current?.play.furnish()} className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-ink bg-[#C3DAFF] shadow-[0_4px_0_var(--ink)] active:translate-y-1"><Icon d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M3 12a2 2 0 0 1 4 0v3h10v-3a2 2 0 0 1 4 0v6H3zM5 18v2M19 18v2" size={26} /></button> : null}
-            {pet ? <button type="button" aria-label={`Play with ${pet}`} onClick={() => town.current?.play.paw()} className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-ink bg-[#FFD9A8] shadow-[0_4px_0_var(--ink)] active:translate-y-1"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.200" /><circle cx="5.500" cy="10.500" r="2.200" /><circle cx="9.500" cy="6.500" r="2.300" /><circle cx="14.500" cy="6.500" r="2.300" /><circle cx="18.500" cy="10.500" r="2.200" /></svg></button> : null}
+            {pet && !s.roaming ? <button type="button" aria-label={`Play with ${pet}`} onClick={() => town.current?.play.paw()} className="grid h-14 w-14 place-items-center rounded-full border-[3px] border-ink bg-[#FFD9A8] shadow-[0_4px_0_var(--ink)] active:translate-y-1"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16" rx="5" ry="4.200" /><circle cx="5.500" cy="10.500" r="2.200" /><circle cx="9.500" cy="6.500" r="2.300" /><circle cx="14.500" cy="6.500" r="2.300" /><circle cx="18.500" cy="10.500" r="2.200" /></svg></button> : null}
           </div>
         </>
       ) : null}
-      {hud && s.playing && play ? <HudLayer hud={hud} play={play} /> : null}
+      {hud && (s.playing || s.roaming) && play ? <HudLayer hud={hud} play={play} /> : null}
       <p role="status" className={`pointer-events-none absolute left-1/2 top-[calc(max(12px,env(safe-area-inset-top))+112px)] z-40 w-max max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-[18px] bg-ink px-5 py-2.5 text-center text-[15px] font-extrabold text-cream transition-opacity duration-200 ${toast ? "opacity-100" : "opacity-0"}`}>{toast?.text}</p>
 
       {sheet === "places" ? (
@@ -121,6 +121,7 @@ export function Town3D({ slug, firstName, avatar, faith, home, points, level, ki
           <ul className="grid gap-2 sm:grid-cols-2">
             {(Object.keys(DOORS) as PlaceId[]).map((id) => <li key={id}><button type="button" onClick={() => visit(id)} className="flex min-h-16 w-full flex-col justify-center rounded-[18px] border-[2.5px] border-ink bg-[#FFF3D6] px-4 py-2 text-left active:bg-gold"><span className="text-[17px] font-black">{placeLabel(id, faith)}</span><span className="text-sm font-bold text-muted">{DOORS[id].about}</span></button></li>)}
           </ul>
+          {faith && settled ? <><h3 className="text-lg font-black">Step into a Bible story</h3><div className="-mt-3"><TaleList done={play?.save.tales ?? {}} pick={(id) => { setSheet(null); town.current?.play.tale(id); }} /></div></> : null}
           <h3 className="text-lg font-black">Outside</h3>
           <ul className="flex flex-wrap gap-2">{OUTDOORS.map(([id, l]) => <li key={id}><button type="button" onClick={() => visit(id)} className="min-h-11 rounded-full border-2 border-ink bg-white px-4 text-[15px] font-extrabold active:bg-gold">{l}</button></li>)}</ul>
           <h3 className="text-lg font-black">Pictures</h3>

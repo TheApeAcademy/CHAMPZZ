@@ -13,7 +13,9 @@ fs.mkdirSync(out, { recursive: true });
 await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ "meshopt.encoder": MeshoptEncoder });
 // node pack.mjs <work folder> [names…]: with names, only those are packed again.
-const all = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard", "things", "decor"], only = process.argv.slice(3);
+const all = ["town", "champ", "home", "class", "messages", "ears", "game", "profile", "bible", "leaderboard", "things", "decor", "props", "noah", "arkin", "den", "sea"], only = process.argv.slice(3);
+// The Bible stories keep their facts in a file of their own, fetched the first time a kid opens one.
+const TALES = ["noah", "arkin", "den", "sea"], tales = fs.existsSync(`${out}/tales.json`) ? JSON.parse(fs.readFileSync(`${out}/tales.json`)) : {};
 const names = only.length ? all.filter((n) => only.includes(n)) : all;
 const data = only.length ? JSON.parse(fs.readFileSync(`${out}/town.json`)) : {};
 const FILM = { quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 16, quantizeColor: 8 };
@@ -21,7 +23,7 @@ for (const n of names) {
   const doc = await io.read(`${work}/${n}.glb`);
   await doc.transform(reorder({ encoder: MeshoptEncoder }), quantize(FILM), meshopt({ encoder: MeshoptEncoder, level: "high", ...FILM }));
   fs.writeFileSync(`${out}/${n}.glb`, await io.writeBinary(doc));
-  if (fs.existsSync(`${work}/${n}.json`)) data[n] = JSON.parse(fs.readFileSync(`${work}/${n}.json`));
+  if (fs.existsSync(`${work}/${n}.json`)) (TALES.includes(n) ? tales : data)[n] = JSON.parse(fs.readFileSync(`${work}/${n}.json`));
   console.log(n, Math.round(fs.statSync(`${out}/${n}.glb`).size / 1024) + " KB");
   for (const when of ["day", "night"]) if (fs.existsSync(`${work}/${n}-${when}.png`)) {
     const src = `${work}/${n}-${when}.png`;
@@ -31,7 +33,7 @@ for (const n of names) {
   }
 }
 // The same model with far fewer triangles: the town for budget phones (quality.ts decides who gets it), and people seen from a distance.
-async function lite(name, keep, off) {
+async function lite(name, keep, off, to = `${name}-lite`) {
   const doc = await io.read(`${work}/${name}.glb`);
   await doc.transform(weld());
   // Permissive lets it join faces across hard edges: every bevelled box has them, so nothing shrinks without it.
@@ -40,16 +42,18 @@ async function lite(name, keep, off) {
     const idx = p.getIndices(); if (seen.has(idx)) continue; seen.add(idx);
     const from = new Uint32Array(idx.getArray()), pos = p.getAttribute("POSITION"), P = new Float32Array(pos.getArray()), N = p.getAttribute("NORMAL"), C = p.getAttribute("COLOR_0"), n = pos.getCount(), A = new Float32Array(n * 6), e = [];
     for (let i = 0; i < n; i++) { N.getElement(i, e); A.set(e.slice(0, 3), i * 6); if (C) { C.getElement(i, e); A.set(e.slice(0, 3), i * 6 + 3); } }
-    const [to] = MeshoptSimplifier.simplifyWithAttributes(from, P, 3, A, 6, [0.25, 0.25, 0.25, 1, 1, 1], null, Math.floor((from.length / 3) * keep) * 3, off, ["Permissive", "ErrorAbsolute"]);
-    idx.setArray(new Uint32Array(to)); was += from.length / 3; now += to.length / 3;
+    const [idx2] = MeshoptSimplifier.simplifyWithAttributes(from, P, 3, A, 6, [0.25, 0.25, 0.25, 1, 1, 1], null, Math.floor((from.length / 3) * keep) * 3, off, ["Permissive", "ErrorAbsolute"]);
+    idx.setArray(new Uint32Array(idx2)); was += from.length / 3; now += idx2.length / 3;
   }
-  console.log(`${name}-lite: ${was} triangles down to ${now}`);
+  console.log(`${to}: ${was} triangles down to ${now}`);
   await doc.transform(prune(), reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeNormal: 8 }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 8 }));
-  fs.writeFileSync(`${out}/${name}-lite.glb`, await io.writeBinary(doc));
-  console.log(` ${Math.round(fs.statSync(`${out}/${name}-lite.glb`).size / 1024)} KB`);
+  fs.writeFileSync(`${out}/${to}.glb`, await io.writeBinary(doc));
+  console.log(` ${Math.round(fs.statSync(`${out}/${to}.glb`).size / 1024)} KB`);
 }
 if (names.includes("town")) await lite("town", 0.35, 0.05);
 if (names.includes("champ")) await lite("champ", 0.2, 0.008);
+for (const [n, k, l] of [["beasts", 0.34, 0.12], ["cast", 0.6, 0.2]]) if (!only.length || only.includes(n)) { await lite(n, k, 0.004, n); await lite(n, l, 0.012); if (n === "beasts") tales.pivots = JSON.parse(fs.readFileSync(`${work}/beasts.json`)).pivots; }
+fs.writeFileSync(`${out}/tales.json`, JSON.stringify(tales));
 await sharp(`${work}/surfaces.png`).webp({ quality: 80, effort: 6 }).toFile(`${out}/surfaces.webp`);
 if (only.length) { fs.writeFileSync(`${out}/town.json`, JSON.stringify(data)); process.exit(0); }
 fs.writeFileSync(`${out}/town.json`, JSON.stringify(data));

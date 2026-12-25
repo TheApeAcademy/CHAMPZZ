@@ -8,11 +8,11 @@ import { Play, type Guide, type Hud } from "./play";
 import type { TownSave } from "./save";
 import { makeGrass } from "./grass";
 import { SUN_DIR, makeGround, makeMaterials, makeSky, skyAt, uniforms, type Materials } from "./look";
-import { roomLook, surfaces } from "./film";
+import { roomLook, surfaces, type RoomLook } from "./film";
 import { Sound } from "./sound";
 import { hush } from "./voice";
 import { QUALITY, learnSlower, type Quality } from "./quality";
-import { ACTIONS, DOORS, FRIENDS, WALLS, friendLine, placeLabel, type DayKey, type OverlayKind, type PlaceId } from "./life";
+import { ACTIONS, DOORS, FRIENDS, WALLS, STAGES, friendLine, placeLabel, type DayKey, type OverlayKind, type PlaceId, type StageId } from "./life";
 
 // Champ Town at run time. Geometry comes from Blender (tools/town); this file
 // walks a Champ around in it. All of a kid's town life (garden, wall colour,
@@ -22,16 +22,16 @@ type Solid = [x: number, z: number, hx: number, hz: number, ry: number, top: num
 export type Spot = { id: string; x: number; y: number; z: number; ry: number; r: number; label?: string; only?: "faith" | "plain"; tv?: number[]; board?: number[]; hoop?: number[]; track?: number[] };
 /** How high a street lamp's bulb is. */
 const LAMP = 3;
-type Area = { solids: Solid[]; spots: Spot[]; inst?: Record<string, number[][]>; path?: number[][]; marks?: Record<string, number[]>; size?: number[]; light?: [number[], number[]] };
+type Area = { solids: Solid[]; spots: Spot[]; inst?: Record<string, number[][]>; path?: number[][]; marks?: Record<string, number[]>; more?: Record<string, number[]>; size?: number[]; light?: [number[], number[]] };
 type Data = Record<string, Area>;
 
-export type TownState = { phase: "loading" | "ready" | "failed"; progress: number; place: PlaceId | null; action: string | null; busy: boolean; seated: boolean; /** An activity from play.ts is in charge. */ playing: boolean };
+export type TownState = { phase: "loading" | "ready" | "failed"; progress: number; place: PlaceId | StageId | null; action: string | null; busy: boolean; seated: boolean; /** An activity from play.ts is in charge. */ playing: boolean; /** Walking about freely inside a story. */ roaming: boolean };
 export type TownOptions = {
   name: string; avatar: AvatarConfig; faith: boolean; points: number; level: string; muted: boolean; calm: boolean;
   quality: Quality; onState: (s: TownState) => void; onToast: (text: string) => void; onRoute: (path: string) => void; onOverlay: (k: OverlayKind) => void; onDid: (k: DayKey) => void;
   save: TownSave; onSave: (s: TownSave) => void; onHud: (h: Hud | null) => void; onGuide: (g: Guide) => void; onCoins: (n: number) => void;
 };
-type Scene = { scene: THREE.Scene; solids: Solid[]; spots: Spot[]; bounds: [number, number, number] | null; paint?: THREE.Color; light?: { day: number[]; night: number[]; w: number; d: number; hemi: THREE.HemisphereLight; key: THREE.DirectionalLight } };
+type Scene = { scene: THREE.Scene; look?: RoomLook; solids: Solid[]; spots: Spot[]; bounds: [number, number, number] | null; paint?: THREE.Color; light?: { day: number[]; night: number[]; w: number; d: number; hemi: THREE.HemisphereLight; key: THREE.DirectionalLight } };
 type Friend = { champ: Champ; name: string; at: number; dir: number; wait: number; el: HTMLElement; said: number; line: number };
 
 const R = 0.3, EYE = 1.05, store = {
@@ -51,9 +51,9 @@ export class Town {
   sun = new THREE.DirectionalLight("#fff0d2", 2.3);
   fog = new THREE.Fog("#cfeaff", 42, 125);
   outside!: Scene;
-  rooms = new Map<PlaceId, Scene>();
+  rooms = new Map<PlaceId | StageId, Scene>();
   here!: Scene;
-  place: PlaceId | null = null;
+  place: PlaceId | StageId | null = null;
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   parts!: ReturnType<typeof readParts>; farParts!: ReturnType<typeof readParts>;
   me!: Champ;
@@ -69,7 +69,7 @@ export class Town {
   stick = new THREE.Vector2(); keys = new Set<string>(); route: THREE.Vector2[] = []; then: Spot | null = null; stuck = 0;
   near: Spot | null = null; seat: { spot: Spot; from: THREE.Vector3; until?: number } | null = null; ride: { step: (dt: number) => boolean } | null = null;
   timers: { at: number; fn: () => void }[] = []; clock = 0; raf = 0; last = 0; slow = 0; ratio = 1; dead = false; stepT = 0; busy = false;
-  hourShift = 0; state: TownState = { phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false, playing: false };
+  hourShift = 0; state: TownState = { phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false, playing: false, roaming: false };
 
   swings: { pivot: THREE.Group; amp: number; t: number }[] = []; ducks: { o: THREE.Object3D; a: number; r: number; call: number }[] = []; ball!: THREE.Object3D; ballV = new THREE.Vector3(); goals = 0;
   drift: { o: THREE.Object3D; v: number; bob: number }[] = []; far: { mesh: THREE.InstancedMesh; reach: number }[] = []; pools!: THREE.InstancedMesh; halo!: THREE.Points; bits!: THREE.InstancedMesh; bit: { p: THREE.Vector3; v: THREE.Vector3; life: number; s: number; g: number }[] = []; bitN = 0;
@@ -187,7 +187,8 @@ export class Town {
     }
   }
   blob(of: THREE.Object3D, r: number, scene?: THREE.Scene) { const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.6, r * 2.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: softDisc(), color: "#0b1a12", transparent: true, opacity: 0.42, depthWrite: false })); m.renderOrder = 1; (scene ?? (of.userData.free = true, null))?.add(m); this.blobs.push({ mesh: m, of }); }
-  async room(id: PlaceId): Promise<Scene> {
+  unblob(of: THREE.Object3D) { this.blobs = this.blobs.filter((b) => { if (b.of !== of) return true; b.mesh.removeFromParent(); b.mesh.geometry.dispose(); (b.mesh.material as THREE.Material).dispose(); return false; }); }
+  async room(id: PlaceId | StageId): Promise<Scene> {
     const got = this.rooms.get(id); if (got) return got;
     const small = this.q.lite || window.innerWidth * this.ratio < 1100, a = this.data[id]!, scene = new THREE.Scene(), hide = this.o.faith ? "plain" : "faith";
     const [gltf, look] = await Promise.all([this.loader.loadAsync(`/town/${id}.glb`), roomLook(id, this.renderer, small, WALLS[store.get("wall", 0) % WALLS.length]!)]);
@@ -196,10 +197,10 @@ export class Town {
     for (const m of ms) {
       const [grp, mat] = nameOf(m).split("__") as [string, string]; if (grp === hide) continue;
       m.material = grp === "sky" ? look.sky : mat === "glow" ? look.glow : grp === "paint" ? look.paint : look.solid;
-      m.matrixWorld.decompose(m.position, m.quaternion, m.scale); scene.add(m);
+      m.matrixWorld.decompose(m.position, m.quaternion, m.scale); m.name = `set:${grp}`; scene.add(m);
     }
     const [w, d, h] = a.size as [number, number, number];
-    const s: Scene = { scene, solids: a.solids, spots: a.spots.filter((q) => q.only !== hide), bounds: [w / 2, d / 2, h], paint: look.paint.uniforms.uTint!.value as THREE.Color, light: { day: a.light![0], night: a.light![1], w, d, hemi, key } };
+    const s: Scene = { scene, look, solids: [...a.solids], spots: a.spots.filter((q) => q.only !== hide), bounds: [w / 2, d / 2, h], paint: look.paint.uniforms.uTint!.value as THREE.Color, light: { day: a.light![0], night: a.light![1], w, d, hemi, key } };
     if (id === "profile") this.fillCard(scene, a.spots.find((q) => q.id === "card")!);
     const tv = a.spots.find((q) => q.tv);
     if (tv) { const cv = document.createElement("canvas"); cv.width = 256; cv.height = 146; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const [x, y, z, ry, tw] = tv.tv!, p = new THREE.Mesh(new THREE.PlaneGeometry(tw, tw * 0.57), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); p.position.set(x, y, z); p.rotation.y = ry; p.visible = false; scene.add(p); this.tv = { ctx: cv.getContext("2d")!, tex }; p.name = "tv"; }
@@ -218,7 +219,7 @@ export class Town {
     const font = getComputedStyle(document.documentElement).getPropertyValue("--font-archivo") || "sans-serif"; c.textAlign = "center"; c.fillStyle = "#F2B33D"; c.font = `italic 900 30px ${font}`; c.fillText(this.o.level.toUpperCase(), 210, 52);
     c.fillStyle = "#FFF8EC"; let size = 74; do { c.font = `italic 900 ${size}px ${font}`; size -= 4; } while (c.measureText(this.o.name.toUpperCase()).width > 370 && size > 24); c.fillText(this.o.name.toUpperCase(), 210, 122); c.fillStyle = "#F2B33D"; c.font = `900 32px ${font}`; c.fillText(`${this.o.points} CHAMP POINTS`, 210, 568);
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); m.position.set(s.x, s.y, s.z); scene.add(m);
-    const star = new Champ(this.parts, this.o.avatar); star.root.position.set(s.x, 0.95, s.z + 0.3); star.root.scale.setScalar(1.05); star.setPose("wave"); scene.add(star.root); this.statues.push({ champ: star, scene });
+    const star = new Champ(this.parts, this.o.avatar); star.root.position.set(s.x, 0.55, s.z + 0.3); star.root.scale.setScalar(1.05); star.setPose("wave"); scene.add(star.root); this.statues.push({ champ: star, scene });
   }
   statues: { champ: Champ; scene: THREE.Scene }[] = [];
 
@@ -226,13 +227,13 @@ export class Town {
   listen(c: HTMLCanvasElement) {
     const on = <K extends keyof WindowEventMap>(t: EventTarget, k: K, f: (e: WindowEventMap[K]) => void, o?: AddEventListenerOptions) => { t.addEventListener(k, f as EventListener, o); this.off.push(() => t.removeEventListener(k, f as EventListener)); };
     const ptr = new Map<number, { x: number; y: number; x0: number; y0: number; t: number }>(); let pinch = 0;
-    on(c, "pointerdown", (e) => { this.sound.unlock(); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); c.setPointerCapture(e.pointerId); pinch = 0; if (this.play?.active) this.play.tap(this.rayAt(e.clientX, e.clientY)); });
+    on(c, "pointerdown", (e) => { this.sound.unlock(); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }); c.setPointerCapture(e.pointerId); pinch = 0; if (this.play?.locked) this.play.tap(this.rayAt(e.clientX, e.clientY)); });
     on(c, "pointermove", (e) => {
-      const p = ptr.get(e.pointerId); if (this.play?.active) { if (p) { p.x = e.clientX; p.y = e.clientY; this.play.drag(this.rayAt(e.clientX, e.clientY)); } return; } if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+      const p = ptr.get(e.pointerId); if (this.play?.locked) { if (p) { p.x = e.clientX; p.y = e.clientY; this.play.drag(this.rayAt(e.clientX, e.clientY)); } return; } if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
       if (ptr.size === 2) { const [a, b] = [...ptr.values()] as [typeof p, typeof p], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) this.zoom((pinch - d) * 0.02); pinch = d; return; }
       if (Math.hypot(p.x - p.x0, p.y - p.y0) < 7) return; this.yaw -= dx * 0.0065; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.004, -0.12, 1.15); this.look = this.clock;
     });
-    const up = (e: PointerEvent) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (p && !this.play?.active && e.type === "pointerup" && ptr.size === 0 && performance.now() - p.t < 350 && Math.hypot(p.x - p.x0, p.y - p.y0) < 9) this.tap(e.clientX, e.clientY); };
+    const up = (e: PointerEvent) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (p && !this.play?.locked && e.type === "pointerup" && ptr.size === 0 && performance.now() - p.t < 350 && Math.hypot(p.x - p.x0, p.y - p.y0) < 9) this.tap(e.clientX, e.clientY); };
     on(c, "pointerup", up); on(c, "pointercancel", up); on(c, "wheel", (e) => { e.preventDefault(); this.zoom(e.deltaY * 0.004); }, { passive: false });
     on(window, "keydown", (e) => {
       if ((e.target as HTMLElement).closest?.("input,textarea,dialog,[role=dialog]") || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
@@ -246,7 +247,7 @@ export class Town {
   }
   zoom(d: number) { this.dist = THREE.MathUtils.clamp(this.dist + d, 2.2, 9); }
   setStick(x: number, y: number) { this.stick.set(x, y); }
-  jump() { this.sound.unlock(); if (this.busy || this.play.active || this.ride) return; if (this.seat) return this.stand(); if (this.grounded) { this.vy = 5.6; this.grounded = false; this.sound.play("pop"); } }
+  jump() { this.sound.unlock(); if (this.busy || this.play.locked || this.ride) return; if (this.seat) return this.stand(); if (this.grounded) { this.vy = 5.6; this.grounded = false; this.sound.play("pop"); } }
   rayAt(cx: number, cy: number) { const r = this.renderer.domElement.getBoundingClientRect(), q = new THREE.Raycaster(); q.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), this.camera); return q.ray; }
   tap(cx: number, cy: number) {
     if (this.busy || this.state.phase !== "ready") return; const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
@@ -316,17 +317,19 @@ export class Town {
     await this.cut(async () => { this.sound.play("door"); await this.show(id); const b = this.here.bounds!; this.pos.set(0, 0, b[1] - 3.4); this.turn(Math.PI); this.o.onDid(id === "class" ? "class" : "explore"); }); if (this.place === id) this.play.arrive(id);
   }
   async leave() { const id = this.place; await this.cut(() => { this.sound.play("door"); this.show(null); const d = this.outside.spots.find((s) => s.id === `door:${id}`); if (d) this.standAt(d); }); this.play.arrive(null); }
-  show(id: null): void; show(id: PlaceId): Promise<void>;
-  show(id: PlaceId | null): Promise<void> | void {
-    const put = (s: Scene) => { this.here = s; this.place = id; this.camera.near = id ? 0.1 : 0.55; this.camera.updateProjectionMatrix(); s.scene.add(this.me.root); for (const b of this.blobs) if (b.of === this.me.root) s.scene.add(b.mesh); s.scene.add(this.bits, this.marker); if (this.pup) { s.scene.add(this.pup.root); for (const b of this.blobs) if (b.of === this.pup.root) s.scene.add(b.mesh); this.pup.root.position.set(9e3, 0, 0); this.pup.root.visible = this.play.save.intro >= 2 || (id === "home" && this.play.save.intro >= 1); } this.dist = id ? 4.3 : 5.2; };
+  show(id: null): void; show(id: PlaceId | StageId): Promise<void>;
+  show(id: PlaceId | StageId | null): Promise<void> | void {
+    const put = (s: Scene) => { this.here = s; this.place = id; this.camera.near = id ? 0.1 : 0.55; this.camera.updateProjectionMatrix(); s.scene.add(this.me.root); for (const b of this.blobs) if (b.of === this.me.root) s.scene.add(b.mesh); s.scene.add(this.bits, this.marker); if (this.pup) { s.scene.add(this.pup.root); for (const b of this.blobs) if (b.of === this.pup.root) s.scene.add(b.mesh); this.pup.root.position.set(9e3, 0, 0); this.pup.root.visible = this.play.save.intro >= 2 || (id === "home" && this.play.save.intro >= 1); if (id && STAGES.includes(id)) this.pup.root.visible = false; } this.dist = id ? 4.3 : 5.2; };
     if (!id) return put(this.outside); return this.room(id).then((s) => { if (!this.dead) put(s); });
   }
-  save() { try { sessionStorage.setItem(LAST, JSON.stringify({ place: this.place, x: this.pos.x, z: this.pos.z, yaw: this.yaw })); } catch { /* ignore */ } }
+  /** Take a story's set down again, so a phone gets its memory back. */
+  strike(id: StageId) { const s = this.rooms.get(id); if (!s || this.here === s) return; this.rooms.delete(id); s.scene.traverse((o) => { if (o.name.startsWith("set:")) (o as THREE.Mesh).geometry.dispose(); }); if (s.look) { s.look.dispose(); for (const m of [s.look.solid, s.look.paint, s.look.glow, s.look.sky]) m.dispose(); } }
+  save() { if (this.place && STAGES.includes(this.place)) return; try { sessionStorage.setItem(LAST, JSON.stringify({ place: this.place, x: this.pos.x, z: this.pos.z, yaw: this.yaw })); } catch { /* ignore */ } }
 
   // ---------------------------------------------------------------- doing things
   /** What the big gold button does. */
   use() {
-    this.sound.unlock(); if (this.busy || this.play.active) return; if (this.ride) { this.hopOff = true; return; } if (this.seat) return this.stand(); const s = this.near; if (!s) return; this.route = [];
+    this.sound.unlock(); if (this.busy || this.play.locked) return; if (this.ride) { this.hopOff = true; return; } if (this.seat) return this.stand(); const s = this.near; if (!s) return; this.route = []; if (this.play.roam) { this.near = null; return this.play.press(s.id); }
     this.save(); if (this.play.use(s)) return; const at = new THREE.Vector3(s.x, s.y, s.z), id = s.id, turn = () => { this.face = Math.atan2(s.x - this.pos.x, s.z - this.pos.z); };
     if (id.startsWith("door:")) return void this.enter(id.slice(5) as PlaceId); if (id === "exit") return void this.leave();
     if (id.startsWith("go:")) { if (id === "go:reading") this.o.onDid("read"); return this.o.onRoute(id.slice(3)); }
@@ -400,9 +403,9 @@ export class Town {
     if (raw < 0.25) this.slow = this.slow * 0.97 + raw * 0.03; if (this.clock > 3 && this.slow > (this.q.gap ? 0.045 : 0.03) && this.ratio > 0.8) { learnSlower(this.o.quality); this.ratio = Math.max(0.8, this.ratio * 0.82); this.renderer.setPixelRatio(this.ratio); this.resize(); this.slow = 0.02; }
   };
   /** One step of town life. Public so tests can run time without waiting for it. */
-  tick(dt: number) { this.clock += dt; uniforms.uTime.value = this.clock; for (const t of this.timers.filter((q) => q.at <= this.clock)) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } this.play.tick(dt); this.move(dt); this.aim(dt); this.life(dt); this.notice(); this.renderer.render(this.here.scene, this.camera); }
+  tick(dt: number) { this.clock += dt; uniforms.uTime.value = this.clock; for (const t of this.timers.filter((q) => q.at <= this.clock)) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } this.play.tick(dt); this.move(dt); this.aim(dt); this.life(dt); this.notice(); if (this.rock && !this.o.calm) { this.camera.rotateZ(Math.sin(this.clock * 0.8) * 0.022 * this.rock); this.camera.updateMatrixWorld(); } this.play.frame(); this.renderer.render(this.here.scene, this.camera); }
   move(dt: number) {
-    if (this.play.active && !this.ride) return this.pose(dt, this.play.speed, false);
+    if (this.play.locked && !this.ride) return this.pose(dt, this.play.speed, false);
     const v = new THREE.Vector2(this.stick.x, this.stick.y), K = this.keys; if (K.has("arrowup") || K.has("w")) v.y += 1; if (K.has("arrowdown") || K.has("s")) v.y -= 1; if (K.has("arrowleft") || K.has("a")) v.x -= 1; if (K.has("arrowright") || K.has("d")) v.x += 1; if (v.length() > 1) v.normalize();
     if (this.ride) { if (!this.ride.step(dt)) this.ride = null; this.pose(dt, 0, false); return; }
     if (this.seat) { if ((v.length() > 0.3 && !this.seat.until) || (this.seat.until && this.clock > this.seat.until)) this.stand(); else return this.pose(dt, 0, false); }
@@ -417,17 +420,19 @@ export class Town {
     const moved = Math.hypot(this.pos.x - ox, this.pos.z - oz) / Math.max(dt, 1e-4), want = Math.hypot(wx, wz);
     if (this.route.length && want > 1 && moved < want * 0.25) { this.stuck += dt; if (this.stuck > 0.25 && this.grounded) { this.vy = 5.6; this.grounded = false; } if (this.stuck > 1.6) { this.route = []; this.then = null; this.marker.visible = false; } } else this.stuck = Math.max(0, this.stuck - dt);
     const floor = this.support(this.pos.x, this.pos.z, this.pos.y); if (this.grounded && this.pos.y > floor + 0.34) this.grounded = false; if (this.grounded) this.pos.y += (floor - this.pos.y) * Math.min(1, dt * 16); else { this.vy -= 15 * dt; this.pos.y += this.vy * dt; if (this.vy <= 0 && this.pos.y <= floor) { this.pos.y = floor; this.grounded = true; this.vy = 0; this.sound.play("step"); } }
-    if (want > 0.3) { const a = Math.atan2(this.vel.x, this.vel.z); this.face += Math.atan2(Math.sin(a - this.face), Math.cos(a - this.face)) * Math.min(1, dt * 11); if (this.me.pose !== "stand") this.me.setPose("stand"); if (this.clock - this.look > 1.4 && v.length() < 0.12) this.yaw += Math.atan2(Math.sin(this.face - this.yaw), Math.cos(this.face - this.yaw)) * Math.min(1, dt * 1.7); else if (this.clock - this.look > 1.4) this.yaw -= v.x * dt * 1.5; }
+    if (want > 0.3) { const a = Math.atan2(this.vel.x, this.vel.z); this.face += Math.atan2(Math.sin(a - this.face), Math.cos(a - this.face)) * Math.min(1, dt * 11); const how = this.play.holding ? "carry" : "stand"; if (this.me.pose !== how) this.me.setPose(how); if (this.clock - this.look > 1.4 && v.length() < 0.12) this.yaw += Math.atan2(Math.sin(this.face - this.yaw), Math.cos(this.face - this.yaw)) * Math.min(1, dt * 1.7); else if (this.clock - this.look > 1.4) this.yaw -= v.x * dt * 1.5; }
     if (this.grounded && moved > 0.6) { this.stepT -= dt * moved; if (this.stepT < 0) { this.stepT = 1.15; this.sound.play("step"); } }
     this.pose(dt, Math.min(moved, sp), !this.grounded);
   }
   pose(dt: number, speed: number, air: boolean) { const r = this.me.root; r.position.copy(this.pos); if (!this.ride) r.rotation.set(0, this.face, 0); if (this.seat?.spot.id === "act:sleep") { r.position.z -= 0.55; r.position.y += 0.12; } this.me.update(dt, speed, air); }
-  camAt = new THREE.Vector3(); camTo = new THREE.Vector3(); camF = 56; blend = 0; raise = 0;
+  /** Inside a story the night is part of the telling: 0 is day, 1 is dark. null follows the clock. */
+  mood: number | null = null; /** How much the floor rolls, as on a boat. */ rock = 0;
+  camAt = new THREE.Vector3(); camTo = new THREE.Vector3(); camF = 56; /** Start the next shot at once instead of gliding to it. */ cutTo = false; blend = 0; raise = 0;
   /** The camera follows the kid, unless an activity has set up its own shot. */
   aim(dt: number) {
     this.chase(dt); const c = this.play.cam, cam = this.camera, base = cam.aspect < 0.8 ? 66 : 56; if (!c && this.blend <= 0) { if (cam.view?.enabled) { this.raise = 0; cam.clearViewOffset(); } return; }
     this.raise += ((c ? this.play.lift : 0) - this.raise) * (1 - Math.exp(-dt * 5)); cam.setViewOffset(this.w, this.h, 0, this.h * this.raise * (cam.aspect < 0.8 ? 0.7 : 1), this.w, this.h);
-    if (c) { const far = cam.aspect < 1.05 ? Math.min(1.75, 1.12 / cam.aspect) : 1, p = TMP.copy(c.p).sub(c.l).multiplyScalar(far).add(c.l), k = this.blend <= 0 ? 0 : 1 - Math.exp(-dt * 4.2); if (this.blend <= 0) { this.camAt.copy(cam.position); this.camTo.set(this.pos.x, this.pos.y + EYE, this.pos.z); this.camF = cam.fov; } this.blend = 1; this.camAt.lerp(p, k); this.camTo.lerp(c.l, k); this.camF += (c.f - this.camF) * k; cam.position.copy(this.camAt); }
+    if (c) { const far = cam.aspect < 1.05 ? Math.min(1.75, 1.12 / cam.aspect) : 1, p = TMP.copy(c.p).sub(c.l).multiplyScalar(far).add(c.l), k = this.cutTo ? 1 : this.blend <= 0 ? 0 : 1 - Math.exp(-dt * 4.2); this.cutTo = false; if (this.blend <= 0) { this.camAt.copy(cam.position); this.camTo.set(this.pos.x, this.pos.y + EYE, this.pos.z); this.camF = cam.fov; } this.blend = 1; this.camAt.lerp(p, k); this.camTo.lerp(c.l, k); this.camF += (c.f - this.camF) * k; cam.position.copy(this.camAt); }
     else { this.blend = Math.max(0, this.blend - dt * 2); const e = this.blend * this.blend * (3 - 2 * this.blend); cam.position.lerp(this.camAt, e); this.camTo.lerp(TMP.set(this.pos.x, this.pos.y + EYE + 0.12, this.pos.z), 1 - e); this.camF += (base - this.camF) * (1 - e); }
     cam.lookAt(this.camTo); if (Math.abs(cam.fov - this.camF) > 0.01) { cam.fov = this.blend ? this.camF : base; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); uniforms.uMe.value.set(this.pos.x, this.pos.y + 0.75, this.pos.z).applyMatrix4(cam.matrixWorldInverse); this.me.root.visible = true;
   }
@@ -437,12 +442,12 @@ export class Town {
     this.camNow += (d - this.camNow) * Math.min(1, dt * (d < this.camNow ? 16 : 3.5)); this.camera.position.copy(t).addScaledVector(dir, this.camNow); this.camera.lookAt(t.x, t.y + 0.12, t.z); this.camera.updateMatrixWorld(); uniforms.uMe.value.set(this.pos.x, this.pos.y + 0.75, this.pos.z).applyMatrix4(this.camera.matrixWorldInverse); this.me.root.visible = this.camNow > 1;
   }
   life(dt: number) {
-    const outside = !this.place, sk = skyAt(this.hour()); this.sound.ambient(dt, outside, sk.night);
+    const outside = !this.place, sk = skyAt(this.hour()); this.sound.ambient(dt, outside || (this.mood !== null && this.place !== "arkin"), this.mood ?? sk.night);
     for (const b of this.blobs) { const w = b.of.getWorldPosition(TMP); b.mesh.position.set(w.x, this.support2(w) + 0.03, w.z); const h = Math.max(0, w.y - b.mesh.position.y); b.mesh.visible = b.of.visible && h < 2.5; b.mesh.scale.setScalar(Math.max(0.3, 1 - h * 0.3)); }
     if (this.marker.visible) this.marker.scale.setScalar(1 + Math.sin(this.clock * 6) * 0.12); this.fx = this.fx.filter((f) => f(dt)); this.statues.forEach((s) => { if (s.scene === this.here.scene) { s.champ.root.rotation.y = Math.sin(this.clock * 0.5) * 0.5; s.champ.root.visible = s.champ.root.position.distanceTo(this.camera.position) > 2.2; s.champ.update(dt, 0, false); } });
     this.bit.forEach((b, i) => { if (b.life <= 0) return; b.life -= dt; b.v.y -= b.g * dt; b.p.addScaledVector(b.v, dt); if (b.p.y < 0.04 && b.g > 0) { b.p.y = 0.04; b.v.set(0, 0, 0); } const s = b.life > 0 ? b.s * Math.min(1, b.life * 3) * Math.min(1, b.p.distanceTo(this.camera.position) / 3.2) : 0; this.bits.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(b.p)); }); this.bits.instanceMatrix.needsUpdate = true;
     const tv = this.here.scene.getObjectByName("tv"); if (tv?.visible && this.tv) { drawTv(this.tv.ctx, this.clock); this.tv.tex.needsUpdate = true; }
-    this.labels.style.display = outside && !this.busy && !this.play.active ? "" : "none"; uniforms.uNight.value = sk.night; if (this.here.light) this.lightMe(this.here.light, dt); this.dog(dt); if (!outside) return;
+    this.labels.style.display = outside && !this.busy && !this.play.active ? "" : "none"; uniforms.uNight.value = this.mood ?? sk.night; if (this.here.light) this.lightMe(this.here.light, dt); this.dog(dt); if (!outside) return;
     this.sky.set(sk.top, sk.low); this.fog.color.copy(sk.low); this.sun.color.copy(sk.sun); this.sun.intensity = sk.sunI; this.hemi.intensity = sk.hemi; this.hemi.color.copy(sk.top).lerp(WHITE, sk.night > 0.5 ? 0.35 : 0.72); this.sky.mesh.position.copy(this.camera.position); (this.pools.material as THREE.MeshBasicMaterial).opacity = sk.night * 0.55; (this.halo.material as THREE.PointsMaterial).opacity = sk.night * 0.8; this.halo.visible = sk.night > 0.02; CLOUD.color.copy(sk.low).lerp(WHITE, 0.75 - sk.night * 0.45);
     uniforms.uRim.value.copy(sk.low).multiplyScalar(0.5 + sk.sunI * 0.22);
     if (this.grass) { this.grass.at.copy(this.pos); this.grass.light.copy(this.hemi.color).multiplyScalar(sk.hemi / Math.PI).add(TINT.copy(sk.sun).multiplyScalar((sk.sunI * 0.72) / Math.PI)); }
@@ -487,7 +492,7 @@ export class Town {
     });
   }
   notice() {
-    if (this.play.active) { this.near = null; return this.set({ action: null }); } if (this.busy) return; let best: Spot | null = null, bd = 1e9; if (!this.ride && !this.seat && this.grounded) for (const s of this.here.spots) { if (s.id === "card") continue; const dx = s.x - this.pos.x, dz = s.z - this.pos.z, d = Math.hypot(dx, dz); if (d > s.r) continue; const facing = d > 0.1 ? (dx * Math.sin(this.face) + dz * Math.cos(this.face)) / d : 1, w = d - facing * 0.45; if (w < bd) { bd = w; best = s; } }
+    if (this.play.locked) { this.near = null; return this.set({ action: null }); } if (this.busy) return; let best: Spot | null = null, bd = 1e9; if (!this.ride && !this.seat && this.grounded) for (const s of this.here.spots) { if (s.id === "card") continue; const dx = s.x - this.pos.x, dz = s.z - this.pos.z, d = Math.hypot(dx, dz); if (d > s.r) continue; const facing = d > 0.1 ? (dx * Math.sin(this.face) + dz * Math.cos(this.face)) / d : 1, w = d - facing * 0.45; if (w < bd) { bd = w; best = s; } }
     if (!this.route.length || best) this.near = best; const a = this.ride && this.state.seated ? "Hop off" : this.seat ? "Stand up" : this.near ? (this.play.label(this.near) ?? this.near.label ?? (this.near.id.startsWith("door:") ? `Go in: ${placeLabel(this.near.id.slice(5) as PlaceId, this.o.faith)}` : ACTIONS[this.near.id] ?? "Look")) : null; this.set({ action: this.seat?.until ? null : a });
   }
   resize() { const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1; this.w = w; this.h = h; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 66 : 56; this.camera.updateProjectionMatrix(); }

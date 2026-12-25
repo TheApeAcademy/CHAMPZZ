@@ -1,4 +1,4 @@
-import type { Decor, Food, Seed, TownSave, Trick, Who } from "./save";
+import type { Decor, Food, Seed, TaleId, TownSave, Trick, Who } from "./save";
 
 // The neighbours, the jobs they give, what is in the shop and the recipes.
 // Sentences are short so a new reader manages them, and every one can be
@@ -57,11 +57,12 @@ export function jobsFor(date: string, luck = 0): TownSave["day"]["jobs"] {
 }
 export const needs = (t: Task) => (t.do === "post" ? t.to.length : "n" in t ? t.n : 1);
 
-export const SHOP: Record<Decor, { name: string; price: number | null; from?: Who }> = {
+export const SHOP: Record<Decor, { name: string; price: number | null; from?: Who | TaleId }> = {
   beanred: { name: "Red beanbag", price: 20 }, beanblue: { name: "Blue beanbag", price: 20 }, fern: { name: "Fern", price: 12 }, lamp: { name: "Tall lamp", price: 24 }, star: { name: "Star light", price: 28 }, rug: { name: "Round rug", price: 18 }, rainbow: { name: "Rainbow rug", price: 30 },
   shelf: { name: "Bookshelf", price: 45 }, chair: { name: "Comfy chair", price: 40 }, bigbear: { name: "Giant bear", price: 60 }, telescope: { name: "Telescope", price: 55 }, tent: { name: "Den tent", price: 65 }, easel: { name: "Painting easel", price: 35 },
   drums: { name: "Drum kit", price: 70 }, guitar: { name: "Guitar", price: 40 }, keyboard: { name: "Keyboard", price: 60 }, castle: { name: "Toy castle", price: 75 }, rocket: { name: "Rocket", price: 80 }, bounce: { name: "Trampoline", price: 90 },
   cake: { name: "Cake stand", price: null, from: "bisi" }, flowers: { name: "Fresh flowers", price: null, from: "bisi" }, sunpot: { name: "Sunflower pot", price: null, from: "okoro" }, monstera: { name: "Big leafy plant", price: null, from: "okoro" }, postbox: { name: "Post box", price: null, from: "femi" }, globe: { name: "World globe", price: null, from: "femi" },
+  toyark: { name: "Little ark", price: null, from: "noah" }, plushlion: { name: "Cuddly lion", price: null, from: "daniel" }, songstand: { name: "Miriam's tambourine", price: null, from: "moses" },
   bigfish: { name: "Golden fish", price: null, from: "musa" }, tank: { name: "Fish tank", price: null, from: "musa" }, goal: { name: "Mini goal", price: null, from: "ada" }, football: { name: "Match ball", price: null, from: "ada" }, robot: { name: "Robot friend", price: null, from: "teju" }, arcade: { name: "Arcade machine", price: null, from: "teju" },
 };
 /** What a piece of furniture lets you do once it stands in your room. */

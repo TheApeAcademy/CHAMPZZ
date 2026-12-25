@@ -147,15 +147,19 @@ if __name__ == '__main__':
             glb(f'{WORK}/town.glb', {o.name: pull(o, tone) for o in objs}, True); import town; info('town', A, inst=A.inst, marks=dict(pond=list(town.POND), pitch=list(town.PITCH)), path=[[round(float(v), 2) for v in p] for p in town.MAIN[::4]]); bpy.data.objects.remove(g2)
             for o in loose: o.location = (0, 0, 0)
             sun_shadows(objs, realize(objs, A), g)
-    elif what == 'champ':
+    elif what in ('champ', 'cast'):
         import people as P
-        kit.reset(); P.champ(); P.neighbours(); P.dog(); objs = kit.build(); assign(objs)
-        glb(f'{WORK}/champ.glb', {o.name: pull(o, lambda L: 1) for o in objs}, True); print('people tris', tris(objs)); by = {}
+        kit.reset()
+        if what == 'cast': import cast as Q; Q.cast()
+        else: P.champ(); P.neighbours(); P.dog()
+        objs = kit.build(); assign(objs)
+        glb(f'{WORK}/{what}.glb', {o.name: pull(o, lambda L: 1) for o in objs}, True); print('people tris', tris(objs)); by = {}
         for o in objs: k = o['grp'].split('.')[0] if '.' in o['grp'] else o['grp']; by[k] = by.get(k, 0) + tris([o])
         print(by)
         if '--preview' in sys.argv:
             tint = [dict(skin='#8D5524', outfit='#2F5BFF', hair='#1B1B1B'), dict(skin='#F6D3B3', outfit='#FF5A3C', hair='#D9A441'), dict(skin='#4A2C1A', outfit='#F2B33D', hair='#1B1B1B'), dict(skin='#C68642', outfit='#1E8F5A', hair='#4A2C1A'), dict(skin='#6B4226', outfit='#8A4FFF', hair='#1B1B1B'), dict(skin='#E0AC69', outfit='#FF7AB6', hair='#8B5A2B')]
             who = [('', i, t) for i, t in enumerate(tint)] + [(n, 0, dict(skin=c, hair='#1B1512')) for n, c in (('bisi', '#7A4A28'), ('okoro', '#5A3520'), ('femi', '#8D5524'), ('musa', '#6B4226'), ('ada', '#A86A3A'), ('teju', '#4A2C1A'))]
+            if what == 'cast': who = [(n, 0, dict(skin=c, hair='#241812')) for n, c in Q.SKIN.items()]
             for i, (n, h, t) in enumerate(who):
                 sc = 1 if not n else 1.42; X = (i % 6 - 2.5) * .62 * (1 if not n else 1.15); Z = 0 if not n else -1.3; turn = [0, .45, -.5, .2, -.3, .5][i % 6]
                 for o in objs:
