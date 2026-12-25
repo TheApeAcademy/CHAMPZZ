@@ -114,14 +114,19 @@ export class Champ {
   private mesh: THREE.SkinnedMesh;
   private t = Math.random() * 10; private stride = 0; private blink = 2; private lid = -0.8; private gaze = new THREE.Vector2(); private glance = new THREE.Vector2(); private glanceT = 0;
 
-  constructor(parts: Parts, who: AvatarConfig | Neighbour) {
-    const { geo, mouth } = dress(parts, who);
+  private near: THREE.BufferGeometry; private far: THREE.BufferGeometry | null;
+
+  /** far: the same person with a fifth of the triangles, worn when nobody is close enough to tell. */
+  constructor(parts: Parts, who: AvatarConfig | Neighbour, far: Parts | null = null) {
+    const { geo, mouth } = dress(parts, who); this.near = geo; this.far = far && far !== parts ? dress(far, who).geo : null;
     for (const n of NAMES) { const [par, x, y, z] = BONES[n]!, b = new THREE.Bone(), w = n === "mouth" ? new THREE.Vector3(mouth.x, HEAD[1] + mouth.y, HEAD[2] + mouth.z) : new THREE.Vector3(x, y, z); this.b[n] = b; this.rest[n] = w; if (par) { b.position.copy(w).sub(this.rest[par]!); this.b[par]!.add(b); } else b.position.copy(w); }
-    this.mesh = new THREE.SkinnedMesh(geo, softMaterial()); this.mesh.frustumCulled = false; this.body.add(this.b.hips!, this.mesh); this.root.add(this.body); this.root.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(NAMES.map((n) => this.b[n]!)), new THREE.Matrix4());
+    this.mesh = new THREE.SkinnedMesh(geo, softMaterial()); this.mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.7, 0), 1.5); this.body.add(this.b.hips!, this.mesh); this.root.add(this.body); this.root.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(NAMES.map((n) => this.b[n]!)), new THREE.Matrix4());
     this.hand.position.set(0, -0.19, 0.02); this.b.fore_r!.add(this.hand);
     if (typeof who === "string") { this.body.scale.setScalar(1.42); this.b.head!.scale.setScalar(0.8); }
   }
-  dispose() { this.root.removeFromParent(); this.mesh.geometry.dispose(); this.mesh.skeleton.dispose(); }
+  /** How far away the camera is, in metres. */
+  seen(d: number) { if (this.far) this.mesh.geometry = d > (this.mesh.geometry === this.near ? 9 : 8) ? this.far : this.near; }
+  dispose() { this.root.removeFromParent(); this.near.dispose(); this.far?.dispose(); this.mesh.skeleton.dispose(); }
   setPose(p: Pose) { this.pose = p; }
   say(seconds: number) { this.talking = Math.max(this.talking, seconds); }
   /** speed in metres a second, air = off the ground. */

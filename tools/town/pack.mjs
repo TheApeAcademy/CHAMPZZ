@@ -30,26 +30,28 @@ for (const n of names) {
     console.log(` ${when}`, Math.round(fs.statSync(`${out}/${n}-${when}.webp`).size / 1024) + " KB");
   }
 }
-await sharp(`${work}/surfaces.png`).webp({ quality: 80, effort: 6 }).toFile(`${out}/surfaces.webp`);
-if (only.length) { fs.writeFileSync(`${out}/town.json`, JSON.stringify(data)); process.exit(0); }
-// The same town with far fewer triangles, for budget phones (quality.ts decides who gets it).
-{
-  const doc = await io.read(`${work}/town.glb`);
+// The same model with far fewer triangles: the town for budget phones (quality.ts decides who gets it), and people seen from a distance.
+async function lite(name, keep, off) {
+  const doc = await io.read(`${work}/${name}.glb`);
   await doc.transform(weld());
   // Permissive lets it join faces across hard edges: every bevelled box has them, so nothing shrinks without it.
   let was = 0, now = 0; const seen = new Set();
   for (const mesh of doc.getRoot().listMeshes()) for (const p of mesh.listPrimitives()) {
     const idx = p.getIndices(); if (seen.has(idx)) continue; seen.add(idx);
     const from = new Uint32Array(idx.getArray()), pos = p.getAttribute("POSITION"), P = new Float32Array(pos.getArray()), N = p.getAttribute("NORMAL"), C = p.getAttribute("COLOR_0"), n = pos.getCount(), A = new Float32Array(n * 6), e = [];
-    for (let i = 0; i < n; i++) { N.getElement(i, e); A.set(e.slice(0, 3), i * 6); C.getElement(i, e); A.set(e.slice(0, 3), i * 6 + 3); }
-    const [to] = MeshoptSimplifier.simplifyWithAttributes(from, P, 3, A, 6, [0.25, 0.25, 0.25, 1, 1, 1], null, Math.floor((from.length / 3) * 0.35) * 3, 0.05, ["Permissive", "ErrorAbsolute"]);
+    for (let i = 0; i < n; i++) { N.getElement(i, e); A.set(e.slice(0, 3), i * 6); if (C) { C.getElement(i, e); A.set(e.slice(0, 3), i * 6 + 3); } }
+    const [to] = MeshoptSimplifier.simplifyWithAttributes(from, P, 3, A, 6, [0.25, 0.25, 0.25, 1, 1, 1], null, Math.floor((from.length / 3) * keep) * 3, off, ["Permissive", "ErrorAbsolute"]);
     idx.setArray(new Uint32Array(to)); was += from.length / 3; now += to.length / 3;
   }
-  console.log(`town-lite: ${was} triangles down to ${now}`);
+  console.log(`${name}-lite: ${was} triangles down to ${now}`);
   await doc.transform(prune(), reorder({ encoder: MeshoptEncoder }), quantize({ quantizePosition: 14, quantizeNormal: 8 }), meshopt({ encoder: MeshoptEncoder, level: "high", quantizePosition: 14, quantizeNormal: 8 }));
-  fs.writeFileSync(`${out}/town-lite.glb`, await io.writeBinary(doc));
-  console.log("town-lite", Math.round(fs.statSync(`${out}/town-lite.glb`).size / 1024) + " KB");
+  fs.writeFileSync(`${out}/${name}-lite.glb`, await io.writeBinary(doc));
+  console.log(` ${Math.round(fs.statSync(`${out}/${name}-lite.glb`).size / 1024)} KB`);
 }
+if (names.includes("town")) await lite("town", 0.35, 0.05);
+if (names.includes("champ")) await lite("champ", 0.2, 0.008);
+await sharp(`${work}/surfaces.png`).webp({ quality: 80, effort: 6 }).toFile(`${out}/surfaces.webp`);
+if (only.length) { fs.writeFileSync(`${out}/town.json`, JSON.stringify(data)); process.exit(0); }
 fs.writeFileSync(`${out}/town.json`, JSON.stringify(data));
 for (const [name, w, q] of [["ground", 2448, 72], ["ground-small", 1224, 70]]) {
   await sharp(`${work}/ground_lit.png`).resize(w).webp({ quality: q }).toFile(`${out}/${name}.webp`);

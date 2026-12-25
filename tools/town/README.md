@@ -5,14 +5,18 @@ Everything in the 3D town, the flat town map and the building and icon pictures 
 | File | What it makes |
 |---|---|
 | `town.py`, `ground.py` | Outside: eight buildings, gate, square, pond, playground, pitch, garden, market, campfire, paths |
-| `rooms.py` | The eight furnished rooms |
-| `champ.py` | The Champ (hair, extras and colours match `src/features/kids/avatar.ts`) and the puppy |
+| `interiors.py`, `furnish.py` | The eight furnished rooms and the furniture in them |
+| `film.py`, `textures.py` | Lights each room like a film, by day and by night, and makes the wood, cloth and metal surfaces |
+| `people.py` | The Champ (hair, extras and colours match `src/features/kids/avatar.ts`), the six neighbours and the puppy |
+| `things.py` | Everything kids hold, cook, catch, grow and buy |
+| `sounds.py` | Packs the recordings into one file |
+| `rooms.py`, `champ.py` | The first, simpler rooms and Champ. Only `art.py` still uses them, for the flat map |
 | `kit.py`, `props.py` | Modelling tools and the downloaded props (`CREDITS.md`) |
 | `build.py` | Builds, bakes the light, writes models, collisions and hotspots |
 | `art.py` | Flat pictures: town map, building sprites, icons |
 | `pack.mjs` | Compresses it all into `public/town` and `public/art` |
 
-The app side lives in `src/features/kids/town3d` (`world.ts` is the engine, `life.ts` holds the words).
+The app side lives in `src/features/kids/town3d` (`world.ts` is the engine, `play.ts` runs the activities, `story.ts` holds the neighbours, jobs, shop and recipes, `save.ts` is what is remembered).
 
 ## Rebuild
 
@@ -27,7 +31,11 @@ cd tools/town && npm install && export TOWN_WORK=/tmp/champ-town
 ```
 
 ```bash
-for n in champ home class messages ears game profile bible leaderboard town; do /tmp/town-venv/bin/python build.py $n; done
+for n in champ things town; do /tmp/town-venv/bin/python build.py $n; done
+```
+
+```bash
+for n in home class messages ears game profile bible leaderboard; do /tmp/town-venv/bin/python film.py $n; done
 ```
 
 ```bash
@@ -38,7 +46,7 @@ for n in champ home class messages ears game profile bible leaderboard town; do 
 node pack.mjs $TOWN_WORK
 ```
 
-Quick look at one room without a full build: `python build.py home --preview shot,5,2.4,6,-2,1,-2`.
+Quick look at one room without a full build: `python film.py home --quick`.
 
 `art.py town` also prints each building's box on the map. If a building moves, copy the numbers into `src/features/kids/components/village-map.tsx`.
 

@@ -40,7 +40,7 @@ const LAST = "cz-town-last";
 
 export class Town {
   renderer: THREE.WebGLRenderer;
-  camera = new THREE.PerspectiveCamera(58, 1, 0.1, 260);
+  camera = new THREE.PerspectiveCamera(58, 1, 0.55, 260);
   labels: HTMLElement;
   data!: Data;
   mats: Materials = makeMaterials();
@@ -53,7 +53,7 @@ export class Town {
   here!: Scene;
   place: PlaceId | null = null;
   loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  parts!: ReturnType<typeof readParts>;
+  parts!: ReturnType<typeof readParts>; farParts!: ReturnType<typeof readParts>;
   me!: Champ;
   pup: Puppy | null = null;
   pupV = 0;
@@ -95,13 +95,14 @@ export class Town {
   async start() {
     let done = 0; const tick = <T,>(p: Promise<T>) => p.then((v) => { this.set({ progress: ++done / 4 }); return v; });
     const small = window.innerWidth * this.ratio < 1500 || this.q.lite;
-    const [data, town, champ, ground, skin] = await Promise.all([
+    const [data, town, champ, ground, skin, few] = await Promise.all([
       tick(fetch("/town/town.json").then((r) => { if (!r.ok) throw new Error(`town.json ${r.status}`); return r.json() as Promise<Data>; })),
-      tick(this.loader.loadAsync(`/town/town${this.q.lite ? "-lite" : ""}.glb`)), tick(this.loader.loadAsync("/town/champ.glb")),
+      tick(this.loader.loadAsync(`/town/town${this.q.lite ? "-lite" : ""}.glb`)), tick(this.loader.loadAsync(`/town/champ${this.q.lite ? "-lite" : ""}.glb`)),
       tick(new THREE.TextureLoader().loadAsync(`/town/ground${small ? "-small" : ""}.webp`)), surfaces(Math.min(8, this.renderer.capabilities.getMaxAnisotropy()), small),
+      this.q.lite ? null : this.loader.loadAsync("/town/champ-lite.glb"),
     ]);
     if (this.dead) return;
-    uniforms.uSkin.value = skin; this.data = data; this.parts = readParts(champ.scene);
+    uniforms.uSkin.value = skin; this.data = data; this.parts = readParts(champ.scene); this.farParts = few ? readParts(few.scene) : this.parts;
     ground.colorSpace = THREE.SRGBColorSpace; ground.anisotropy = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     this.buildOutside(town.scene, ground);
     this.me = new Champ(this.parts, this.o.avatar); this.blob(this.me.root, 0.42);
@@ -154,7 +155,7 @@ export class Town {
     const live = t.spots.filter((s) => !s.only || s.only !== keep);
     this.outside = { scene, solids: [...t.solids], spots: live, bounds: null };
     FRIENDS.slice(0, this.q.friends).forEach((f, i, all) => {
-      const c = new Champ(this.parts, f.avatar), el = document.createElement("div"); el.className = "absolute left-0 top-0 hidden w-max max-w-[190px] rounded-2xl border-2 border-ink bg-[#FFFDF7] px-3 py-1.5 text-[13px] font-extrabold leading-snug text-ink shadow-[0_3px_0_var(--ink)]"; this.labels.appendChild(el);
+      const c = new Champ(this.parts, f.avatar, this.farParts), el = document.createElement("div"); el.className = "absolute left-0 top-0 hidden w-max max-w-[190px] rounded-2xl border-2 border-ink bg-[#FFFDF7] px-3 py-1.5 text-[13px] font-extrabold leading-snug text-ink shadow-[0_3px_0_var(--ink)]"; this.labels.appendChild(el);
       scene.add(c.root); this.blob(c.root, 0.42, scene); this.friends.push({ champ: c, name: f.name, at: Math.floor(((i + 0.5) / all.length) * (t.path!.length - 1)), dir: i % 2 ? 1 : -1, wait: 0, el, said: 0, line: i });
       const p = t.path![this.friends[i]!.at]!; c.root.position.set(p[0]! + 0.9, 0, p[1]!);
     });
@@ -314,7 +315,7 @@ export class Town {
   async leave() { const id = this.place; await this.cut(() => { this.sound.play("door"); this.show(null); const d = this.outside.spots.find((s) => s.id === `door:${id}`); if (d) this.standAt(d); }); this.play.arrive(null); }
   show(id: null): void; show(id: PlaceId): Promise<void>;
   show(id: PlaceId | null): Promise<void> | void {
-    const put = (s: Scene) => { this.here = s; this.place = id; s.scene.add(this.me.root); for (const b of this.blobs) if (b.of === this.me.root) s.scene.add(b.mesh); s.scene.add(this.bits, this.marker); if (this.pup) { s.scene.add(this.pup.root); for (const b of this.blobs) if (b.of === this.pup.root) s.scene.add(b.mesh); this.pup.root.position.set(9e3, 0, 0); this.pup.root.visible = this.play.save.intro >= 2 || (id === "home" && this.play.save.intro >= 1); } this.dist = id ? 4.3 : 5.2; };
+    const put = (s: Scene) => { this.here = s; this.place = id; this.camera.near = id ? 0.1 : 0.55; this.camera.updateProjectionMatrix(); s.scene.add(this.me.root); for (const b of this.blobs) if (b.of === this.me.root) s.scene.add(b.mesh); s.scene.add(this.bits, this.marker); if (this.pup) { s.scene.add(this.pup.root); for (const b of this.blobs) if (b.of === this.pup.root) s.scene.add(b.mesh); this.pup.root.position.set(9e3, 0, 0); this.pup.root.visible = this.play.save.intro >= 2 || (id === "home" && this.play.save.intro >= 1); } this.dist = id ? 4.3 : 5.2; };
     if (!id) return put(this.outside); return this.room(id).then((s) => { if (!this.dead) put(s); });
   }
   save() { try { sessionStorage.setItem(LAST, JSON.stringify({ place: this.place, x: this.pos.x, z: this.pos.z, yaw: this.yaw })); } catch { /* ignore */ } }
@@ -429,7 +430,7 @@ export class Town {
   }
   chase(dt: number) {
     const b = this.here.bounds, tall = this.camera.aspect < 0.8, d0 = this.dist * (tall ? 1.12 : 1), t = new THREE.Vector3(this.pos.x, this.pos.y + EYE + (this.seat ? -0.25 : 0), this.pos.z), cp = Math.cos(this.pitch), dir = new THREE.Vector3(-Math.sin(this.yaw) * cp, Math.sin(this.pitch) + 0.12, -Math.cos(this.yaw) * cp); let d = d0;
-    for (let q = 0.5; q <= d0; q += 0.18) { const x = t.x + dir.x * q, y = t.y + dir.y * q, z = t.z + dir.z * q; if (y < 0.25 || (b && (Math.abs(x) > b[0] - 0.25 || Math.abs(z) > b[1] - 0.25 || y > b[2] - 0.25)) || this.here.solids.some((s) => s[5] > Math.max(1.35, y) && s[2] > 0.45 && inside(s, x, z, 0.22))) { d = Math.max(0.9, q - 0.2); break; } }
+    for (let q = 0.5; q <= d0; q += 0.18) { const x = t.x + dir.x * q, y = t.y + dir.y * q, z = t.z + dir.z * q; if (y < 0.25 || (b && (Math.abs(x) > b[0] - 0.25 || Math.abs(z) > b[1] - 0.25 || y > b[2] - 0.25)) || this.here.solids.some((s) => s[5] > Math.max(1.2, y) && Math.max(s[2], s[3]) > 0.34 && inside(s, x, z, 0.24))) { d = Math.max(0.9, q - 0.2); break; } }
     this.camNow += (d - this.camNow) * Math.min(1, dt * (d < this.camNow ? 16 : 3.5)); this.camera.position.copy(t).addScaledVector(dir, this.camNow); this.camera.lookAt(t.x, t.y + 0.12, t.z); this.camera.updateMatrixWorld(); uniforms.uMe.value.set(this.pos.x, this.pos.y + 0.75, this.pos.z).applyMatrix4(this.camera.matrixWorldInverse); this.me.root.visible = this.camNow > 1;
   }
   life(dt: number) {
@@ -479,7 +480,7 @@ export class Town {
       else if (f.wait > this.clock) f.champ.setPose("stand"); else {
         const p = path[f.at]!, off = (i % 2 ? 0.8 : -0.8), dx = p[0]! + off - r.position.x, dz = p[1]! - r.position.z, d = Math.hypot(dx, dz); if (d < 0.4 || (d < 3.2 && this.outside.solids.some((s) => s[5] > 0.4 && inside(s, p[0]! + off, p[1]!, 0.45)))) { f.at += f.dir; if (f.at < 1 || f.at > path.length - 2) f.dir *= -1; if (Math.random() < 0.12) f.wait = this.clock + 2 + Math.random() * 4; } else { sp = 1.5; r.position.x += (dx / d) * sp * dt; r.position.z += (dz / d) * sp * dt; this.shove(r.position, d); const a = Math.atan2(dx, dz); r.rotation.y += Math.atan2(Math.sin(a - r.rotation.y), Math.cos(a - r.rotation.y)) * Math.min(1, dt * 5); }
       }
-      if (near < 45) f.champ.update(dt, sp, false); this.pin(f.el, r.position.x, 1.55, r.position.z, -1, greet || f.said - 5 > this.clock ? 6 : 0);
+      f.champ.seen(this.camera.position.distanceTo(r.position)); if (near < 45) f.champ.update(dt, sp, false); this.pin(f.el, r.position.x, 1.55, r.position.z, -1, greet || f.said - 5 > this.clock ? 6 : 0);
     });
   }
   notice() {

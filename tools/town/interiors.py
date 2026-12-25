@@ -437,7 +437,6 @@ def game():
     shell(W, D, H, '#39387A', {}, floor='#3A3F78', skirt='#E3A33B', ceil='#23224C', beams=0, door_c=TERRA, floor_kind='tiles', tile=('#3E4286', '#555AA6'))
     with surf('velvet'): [rb(.12, H, .06, x, 0, -D / 2 + .03, '#2B2A5E', .02) for x in np.linspace(-W / 2 + .3, W / 2 - .3, 9)]
     # ---- cabinets, three a side, each with its own screen
-    import rooms as old
     for i, (nm, gid, lb, c) in enumerate((('SCRAMBLE', 'scramble', 'Word Scramble', TEAL), ('MEMORY', 'memory', 'Memory Match', TERRA), ('WHO AM I?', 'whoami', 'Who Am I?', PLUM), ('WORD HUNT', 'wordsearch', 'Word Search', '#4F8A55'), ('JIGSAW', 'jigsaw', 'Jigsaw', MUST), ('CATCH', 'catch', 'Catch', '#3E7FB8'))):
         s = -1 if i < 3 else 1; z = -2.95 + (i % 3) * 1.35; arcade(s * (W / 2 - .45), z, -s * pi / 2, c, nm, i); spot('go:arena/' + gid, s * (W / 2 - 1.15), z, 1.4, 0, .75, label=lb)
     # ---- quiz stage
@@ -653,7 +652,9 @@ def bible():
     for z in (-2.1, .9):  # lamps like rings of candles
         with surf('metal'): rod((0, H, z), (0, 3.0, z), .012, MUST, 6); torus(.5, .022, 0, 2.95, z, MUST, 44, 8, rx=pi / 2); [rod((math.cos(a) * .5, 2.96, z + math.sin(a) * .5), (0, 3.35, z), .007, MUST, 5) for a in (0, 2.09, 4.19)]
         [candle(math.cos(a) * .5, 2.96, z + math.sin(a) * .5, .1) for a in [i * pi / 4 for i in range(8)]]
-    with group('faith'), surf('gloss'): text('GOD LOVES YOU', .34, 0, 3.15, D / 2 - .03, WALNUT, .03, ry=pi)
+    with group('faith'):
+        with surf('oak'): rb(3.5, .62, .05, 0, 2.86, D / 2 - .04, WALNUT, .05)
+        text('GOD LOVES YOU', .34, 0, 3.17, D / 2 - .08, '#F6E3B4', .02, ry=pi, mat='glow')
     with group('plain'), surf('gloss'): text('YOU ARE LOVED', .34, 0, 3.15, D / 2 - .03, WALNUT, .03, ry=pi)
     for s in (-1, 1): vase(s * 1.35, .2, -D / 2 + 1.7); plant(s * 4.75, -4.8, 0, 1.2, MUST, 'rubber'); solid(.4, .4, s * 4.75, -4.8, .5)
     sun = [('bulb', 0, 2.8, -D / 2 + .7, 26, (1, .78, .5))]; side = [('sky', s * (W / 2 - .25), 2.2, z, 1.0, 1.7, -s * pi / 2, 20, c) for s, z, c in ((-1, -2.1, (1, .8, .55)), (-1, .9, (.7, .85, 1)), (1, -2.1, (1, .7, .6)), (1, .9, (.8, 1, .8)))]

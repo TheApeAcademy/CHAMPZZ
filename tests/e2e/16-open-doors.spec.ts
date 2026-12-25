@@ -13,7 +13,7 @@ async function makeAccount(page: Page, age: string, clubCode?: string) {
     await page.getByLabel("Club code").fill(clubCode);
   }
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Make my account" }).click();
+  await page.getByRole("button", { name: "Let me in" }).click();
   const username = await page.getByTestId("new-username").innerText();
   const code = await page.getByTestId("code-to-keep").innerText();
   return { username, code };
@@ -21,22 +21,44 @@ async function makeAccount(page: Page, age: string, clubCode?: string) {
 const kidRow = async (username: string) => (await admin.from("kids").select("id, first_name, signup_band, status, user_id, deleted_at").eq("username", username).maybeSingle()).data;
 const slugOf = (page: Page) => new URL(page.url()).pathname.split("/")[2]!;
 
-test("an 8-year-old makes an account alone and plays; writing opens once a grown-up joins", async ({ page }) => {
-  const { username } = await makeAccount(page, "8");
-  expect(username).toMatch(/^[a-z]+-[a-z]+-[0-9]{2}$/);
-  expect(await kidRow(username)).toMatchObject({ signup_band: "under_13", status: "active" });
+test("an 8-year-old alone plays as a guest, and their own account starts with a grown-up", async ({ page }) => {
+  await page.goto("/start");
+  await page.getByLabel("How old are you?").selectOption("8");
+  await tapPin(page, PICTURES);
+  await page.getByRole("checkbox").check();
+  const count = async () => (await admin.from("kids").select("id", { count: "exact", head: true })).count;
+  const before = await count();
+  await page.getByRole("button", { name: "Let me in" }).click();
+  await expect(page.getByRole("link", { name: "Play now" })).toHaveAttribute("href", "/tour");
+  expect(await count()).toBe(before);
+  // trying again as an older child on the same device does not get round it
+  await page.goto("/start");
+  await page.getByLabel("How old are you?").selectOption("14");
+  await tapPin(page, PICTURES);
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Let me in" }).click();
+  await page.getByRole("link", { name: "I am the grown-up" }).click();
+  expect(await count()).toBe(before);
+
+  const name = uniq("mum").replace("-", "");
+  await page.locator('input[name="fullName"]').fill("Grown Up");
+  await page.locator('input[name="username"]').fill(name);
+  await page.locator('input[name="password"]').fill(PASSWORD);
+  for (const box of await page.getByRole("checkbox").all()) await box.check();
+  await page.locator("main form button[type=submit]").first().click();
+  await page.getByTestId("code-to-keep").waitFor();
+  await page.goto("/p");
+  await expect(page.getByRole("button", { name: "Add my child" })).toBeVisible();
+});
+
+test("a 14-year-old can let a grown-up join their account", async ({ page }) => {
+  const { username } = await makeAccount(page, "14");
   await page.getByRole("link", { name: "Into Champ Town" }).click();
   await page.waitForURL("**/k/**");
-  const base = `/k/${slugOf(page)}`;
-  await page.goto(`${base}/home`);
-  await expect(page.getByTestId("kid-greeting")).toBeVisible();
-  await page.goto(`${base}/journal`);
-  await expect(page.locator("main textarea")).toHaveCount(0);
-  await page.goto(`${base}/account`);
+  await page.goto(`/k/${slugOf(page)}/account`);
   await page.getByRole("button", { name: "Get a code for my grown-up" }).click();
   const code = await page.getByTestId("code-to-keep").innerText();
   await signOut(page);
-
   const parent = await createAdult("Parent");
   await signIn(page, parent.email, `/approve?code=${code}`);
   await expect(page.getByText(username)).toBeVisible();
@@ -44,11 +66,6 @@ test("an 8-year-old makes an account alone and plays; writing opens once a grown
   await page.getByRole("button", { name: "Join them" }).click();
   await expect(page).toHaveURL(/\/p\?linked=/);
   await expect(page.getByTestId(`progress-link-${username}`)).toBeVisible();
-  await signOut(page);
-
-  await kidSignIn(page, base.slice(3), username, PICTURES);
-  await page.goto(`${base}/journal`);
-  await expect(page.locator("main textarea").first()).toBeVisible();
 });
 
 test("a 14-year-old writes straight away, and gets back in after forgetting their pictures", async ({ page }) => {
@@ -82,7 +99,7 @@ test("an adult who picks 18 or older is sent to the adult sign-up", async ({ pag
   await page.getByLabel("How old are you?").selectOption("18");
   await tapPin(page, PICTURES);
   await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Make my account" }).click();
+  await page.getByRole("button", { name: "Let me in" }).click();
   await expect(page).toHaveURL(/\/signup/);
 });
 
@@ -105,7 +122,7 @@ test("with a club code a child waits until the leader who knows them lets them i
 });
 
 test("a child deletes their own account, and wrong pictures do nothing", async ({ page }) => {
-  const { username } = await makeAccount(page, "11");
+  const { username } = await makeAccount(page, "15");
   const before = await kidRow(username);
   await page.getByRole("link", { name: "Into Champ Town" }).click();
   await page.waitForURL("**/k/**");

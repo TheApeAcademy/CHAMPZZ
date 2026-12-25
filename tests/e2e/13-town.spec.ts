@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { settledTown } from "./town-save";
 import { admin, createActiveOrg, kidSignIn, registerViaClubhouse, signOut } from "./helpers";
 
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] } });
@@ -13,6 +14,8 @@ for (const faith of [true, false]) {
     await registerViaClubhouse(page, org.slug, org.joinCode, "Tola", [1, 2, 3, 4]);
     const username = await page.getByTestId("new-username").innerText();
     await signOut(page);
+    const kid = (await admin.from("kids").select("id").eq("username", username).single()).data!;
+    expect((await admin.from("kid_towns").insert({ kid_id: kid.id, state: settledTown() })).error).toBeNull();
     await kidSignIn(page, org.slug, username, [1, 2, 3, 4]);
 
     await page.getByTestId("open-town").click();

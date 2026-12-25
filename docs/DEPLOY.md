@@ -27,11 +27,15 @@
 5. **Alerts.** Vercel > Environment Variables: `ALERT_EMAIL` (where to write) and `RESEND_API_KEY` (from resend.com). Crashes on the live site are then emailed, at most one every 15 minutes per server. Separately, `.github/workflows/uptime.yml` checks `/api/health` every hour and opens a GitHub issue when the site is down, which GitHub emails to its owner. If the address changes, set the repository variable `SITE_URL`.
 6. **Tidy up.** Delete `GEMINI_API_KEY` from Vercel. The AI helper is gone.
 7. Supabase > Authentication > URL Configuration: Site URL and `/auth/callback` redirect must match the live address.
-8. Before real families use it: custom domain, a proper email sender, email confirmation, a Vercel plan that allows commercial use, and a lawyer's look at `/privacy`, `/terms` and children's sign-up for every launch country.
+8. **Sign-in limits.** Supabase limits sign-ins by address, and our server signs everyone in. Supabase > Authentication > Rate Limits: turn on **IP address forwarding** and raise the token refresh limit. It also needs `SUPABASE_SECRET_KEY` in Vercel (a key that starts `sb_secret_`). In `tests/busy-sunday.mjs`, which copies the published limits, 600 children sign in within 45 seconds with it on; with it off most are locked out.
+9. **A named adult for each church.** Settings > Who reads Talk to Someone. The dashboard reminds a club until it has chosen. Do not open a church to children before it has.
+10. Before real families use it: custom domain, a proper email sender, email confirmation, a Vercel plan that allows commercial use, and a lawyer's look at `/privacy`, `/terms` and children's sign-up for every launch country.
 
 ## How children's accounts work
 
-- `/start`: a child says their age, picks 4 pictures and agrees to the rules. Only an age band is kept (`under_13`, `13_17`). No name, email or photo. No grown-up is needed.
-- Under 13 with no grown-up: everything works except writing or recording in their own words (journal, Bible notes, uploads, recordings, class work drafts). The database enforces it (`needs_grown_up`). It opens when a grown-up joins with a code (`/approve`) or a club lets them in.
+- `/start`: a child says their age, picks 4 pictures and agrees to the rules. Only an age band is kept. No name, email or photo.
+- 13 and over: the account opens at once.
+- Under 13 with no club code: nothing is created or stored on our side. They play as a guest (`/tour`, saved on that device only), or a grown-up makes the account (`/signup?for=child`, then `/p`). The database refuses anything else (`svc_open_kid_account`). A guest's town moves into their account when they first sign in on that device.
+- Under 13 without consent on record (older accounts): `save_my_town` stores nothing, and writing and recording stay closed until a grown-up joins (`/approve`).
 - With a club code: a leader has to let them in first (`admit_kid`), and confirms a parent has agreed.
 - Deletion: a child (their pictures), a parent, a club leader, an adult (password) or a whole club. Old accounts and logs are cleared nightly by `app.clear_old_data()`.
