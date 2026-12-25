@@ -28,7 +28,7 @@ type Data = Record<string, Area>;
 
 export type TownState = { phase: "loading" | "ready" | "failed"; progress: number; place: PlaceId | StageId | null; action: string | null; busy: boolean; seated: boolean; /** An activity from play.ts is in charge. */ playing: boolean; /** Walking about freely inside a story. */ roaming: boolean };
 export type TownOptions = {
-  /** Whose pictures to look for on this device. */ owner: string; name: string; avatar: AvatarConfig; faith: boolean; /** No church or club. */ home: boolean; /** Not the live site: lessons nobody has checked yet may show. */ preview: boolean; link: TownLink; onRoom: (r: ClassRoom | null) => void; tour: boolean; points: number; level: string; muted: boolean; calm: boolean;
+  /** Whose pictures to look for on this device. */ owner: string; name: string; avatar: AvatarConfig; faith: boolean; /** No church or club. */ home: boolean; /** Not the live site: lessons nobody has checked yet may show. */ preview: boolean; link: TownLink; /** A model to turn in your hand: nobody walks, the camera circles the town. */ model?: boolean; onRoom: (r: ClassRoom | null) => void; tour: boolean; points: number; level: string; muted: boolean; calm: boolean;
   quality: Quality; onState: (s: TownState) => void; onToast: (text: string) => void; onRoute: (path: string) => void; onOverlay: (k: OverlayKind) => void; onDid: (k: DayKey) => void;
   save: TownSave; onSave: (s: TownSave) => void; onHud: (h: Hud | null) => void; onGuide: (g: Guide) => void; onCoins: (n: number) => void;
 };
@@ -112,8 +112,8 @@ export class Town {
     let back: { place: PlaceId | null; x: number; z: number; yaw: number } | null = null;
     try { back = JSON.parse(sessionStorage.getItem(LAST) ?? "null"); } catch { /* ignore */ }
     this.play = new Play(this, this.o.save, { hud: this.o.onHud, save: this.o.onSave, guide: this.o.onGuide, coins: this.o.onCoins }); await this.play.start(); if (this.dead) return; if (this.play.save.intro === 0) back = null;
-    this.show(null);
-    if (back) { if (back.place) await this.show(back.place); this.pos.set(back.x, 0, back.z); this.yaw = back.yaw; this.face = back.yaw; }
+    this.show(null); if (this.o.model) { this.labels.remove(); this.names.remove(); const d = this.outside.spots.find((q) => q.id === "fountain"); if (d) this.standAt(d); }
+    if (this.o.model) { /* the camera is already outside */ } else if (back) { if (back.place) await this.show(back.place); this.pos.set(back.x, 0, back.z); this.yaw = back.yaw; this.face = back.yaw; }
     else if (this.play.save.intro > 0) {
       // every visit begins at home, with the puppy; if the house will not load, begin at its door
       try { await this.show("home"); this.pos.set(0, 0, this.here.bounds![1] - 3.4); this.turn(Math.PI); } catch { const d = this.outside.spots.find((s) => s.id === "door:home"); if (d) this.standAt(d); }
@@ -146,7 +146,7 @@ export class Town {
     for (let i = 0; i < 5; i++) { const d = one("duck"); d.position.set(px, 0.14, pz); scene.add(d); this.ducks.push({ o: d, a: i * 1.3, r: 0.35 + i * 0.12, call: 0 }); }
     this.marks = { pond: [px, pz, prx, prz], pitch: t.marks!.pitch as [number, number, number, number] };
     this.ball = one("ball"); this.ball.position.set(this.marks.pitch[0], 0.24, this.marks.pitch[1]); scene.add(this.ball); this.blob(this.ball, 0.26, scene);
-    for (let i = 0; i < 9; i++) { const c = one("cloud"); c.position.set(-90 + ((i * 47) % 180), 30 + (i % 4) * 5, -80 + ((i * 61) % 150)); c.scale.setScalar(1.3 + (i % 3) * 0.6); c.traverse((q) => { if ((q as THREE.Mesh).isMesh) (q as THREE.Mesh).material = CLOUD; }); scene.add(c); this.drift.push({ o: c, v: 0.5 + (i % 3) * 0.3, bob: 0 }); }
+    for (let i = 0; i < (this.o.model ? 0 : 9); i++) { const c = one("cloud"); c.position.set(-90 + ((i * 47) % 180), 30 + (i % 4) * 5, -80 + ((i * 61) % 150)); c.scale.setScalar(1.3 + (i % 3) * 0.6); c.traverse((q) => { if ((q as THREE.Mesh).isMesh) (q as THREE.Mesh).material = CLOUD; }); scene.add(c); this.drift.push({ o: c, v: 0.5 + (i % 3) * 0.3, bob: 0 }); }
     for (const [x, y, z, v] of [[-14, 15, -34, 0.35], [22, 21, 6, -0.28]] as const) { const b = one("balloon"); b.position.set(x, y, z); b.scale.setScalar(0.9); scene.add(b); this.drift.push({ o: b, v, bob: 1.2 }); }
     // pools of lamplight, soft shadows, confetti, tap marker
     const soft = softDisc(), lamps = t.inst!.lamp!;
@@ -232,11 +232,12 @@ export class Town {
     on(c, "pointermove", (e) => {
       const p = ptr.get(e.pointerId); if (this.play?.locked) { if (p) { p.x = e.clientX; p.y = e.clientY; this.play.drag(this.rayAt(e.clientX, e.clientY)); } return; } if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
       if (ptr.size === 2) { const [a, b] = [...ptr.values()] as [typeof p, typeof p], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) this.zoom((pinch - d) * 0.02); pinch = d; return; }
-      if (Math.hypot(p.x - p.x0, p.y - p.y0) < 7) return; this.yaw -= dx * 0.0065; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.004, -0.12, 1.15); this.look = this.clock;
+      if (Math.hypot(p.x - p.x0, p.y - p.y0) < 7) return; if (this.o.model) return this.turnModel(dx, dy); this.yaw -= dx * 0.0065; this.pitch = THREE.MathUtils.clamp(this.pitch + dy * 0.004, -0.12, 1.15); this.look = this.clock;
     });
     const up = (e: PointerEvent) => { const p = ptr.get(e.pointerId); ptr.delete(e.pointerId); if (p && !this.play?.locked && e.type === "pointerup" && ptr.size === 0 && performance.now() - p.t < 350 && Math.hypot(p.x - p.x0, p.y - p.y0) < 9) this.tap(e.clientX, e.clientY); };
-    on(c, "pointerup", up); on(c, "pointercancel", up); on(c, "wheel", (e) => { e.preventDefault(); this.zoom(e.deltaY * 0.004); }, { passive: false });
+    on(c, "pointerup", up); on(c, "pointercancel", up); on(c, "wheel", (e) => { if (this.o.model && !e.ctrlKey) return; e.preventDefault(); this.zoom(e.deltaY * (this.o.model ? 0.05 : 0.004)); }, { passive: false });
     on(window, "keydown", (e) => {
+      if (this.o.model) { const t = { ArrowLeft: [-40, 0], ArrowRight: [40, 0], ArrowUp: [0, 40], ArrowDown: [0, -40] }[e.key]; if (t && e.target === c) { this.turnModel(t[0]!, t[1]!); e.preventDefault(); } return; }
       if ((e.target as HTMLElement).closest?.("input,textarea,dialog,[role=dialog]") || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.toLowerCase();
       if (["arrowup", "arrowdown", "arrowleft", "arrowright", "w", "a", "s", "d"].includes(k)) { this.keys.add(k); e.preventDefault(); this.sound.unlock(); }
       else if (e.target !== document.body && (e.target as HTMLElement).tagName === "BUTTON") return;
@@ -246,12 +247,19 @@ export class Town {
     const vis = () => { if (document.hidden) { cancelAnimationFrame(this.raf); this.raf = 0; this.sound.rest(); hush(); } else if (this.sound.wake(), !this.raf && this.state.phase === "ready" && !this.dead) { this.last = performance.now(); this.raf = requestAnimationFrame(this.frame); } }; document.addEventListener("visibilitychange", vis); this.off.push(() => document.removeEventListener("visibilitychange", vis));
     c.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (!this.dead) this.set({ phase: "failed" }); });
   }
-  zoom(d: number) { this.dist = THREE.MathUtils.clamp(this.dist + d, 2.2, 9); }
+  /** The model's camera: where it is round the town, how high, how far, and the spin left over from a flick. */
+  orbit = { a: 0.55, h: 0.5, d: 66, spin: 0, rest: 0 };
+  circle(dt: number) {
+    const o = this.orbit; o.rest = Math.max(0, o.rest - dt); o.a += (o.spin + (o.rest || this.o.calm ? 0 : 0.09)) * dt; o.spin *= Math.exp(-dt * 2.4); const tall = this.camera.aspect < 1 ? Math.min(1.7, 1 / this.camera.aspect) : 1, d = o.d * tall, c = Math.cos(o.h);
+    this.camera.position.set(Math.sin(o.a) * c * d, Math.sin(o.h) * d, Math.cos(o.a) * c * d); if (this.camera.view?.enabled) this.camera.clearViewOffset(); this.camera.lookAt(0, 1.5, 2); this.camera.updateMatrixWorld(); this.fog.near = d + 40; this.fog.far = d + 190; if (this.camera.far < d + 260) { this.camera.far = d + 260; this.camera.updateProjectionMatrix(); }
+  }
+  turnModel(dx: number, dy: number) { const o = this.orbit; o.a -= dx * 0.006; o.spin = THREE.MathUtils.clamp(-dx * 0.09, -2.5, 2.5); o.h = THREE.MathUtils.clamp(o.h + dy * 0.004, 0.16, 1.3); o.rest = 4; }
+  zoom(d: number) { if (this.o.model) { this.orbit.d = THREE.MathUtils.clamp(this.orbit.d * (1 + d * 0.06), 24, 96); this.orbit.rest = 4; return; } this.dist = THREE.MathUtils.clamp(this.dist + d, 2.2, 9); }
   setStick(x: number, y: number) { this.stick.set(x, y); }
   jump() { this.sound.unlock(); if (this.busy || this.play.locked || this.ride) return; if (this.seat) return this.stand(); if (this.grounded) { this.vy = 5.6; this.grounded = false; this.sound.play("pop"); } }
   rayAt(cx: number, cy: number) { const r = this.renderer.domElement.getBoundingClientRect(), q = new THREE.Raycaster(); q.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), this.camera); return q.ray; }
   tap(cx: number, cy: number) {
-    if (this.busy || this.state.phase !== "ready") return; const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
+    if (this.o.model || this.busy || this.state.phase !== "ready") return; const r = this.renderer.domElement.getBoundingClientRect(), ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), this.camera); const o = ray.ray.origin, d = ray.ray.direction; let hit: THREE.Vector3 | null = null;
     for (let t = 0.6; t < 60; t += 0.12) { const p = o.clone().addScaledVector(d, t); if (p.y <= 0) { hit = p; break; } if (t > this.camNow * 0.8 && this.here.solids.some((s) => p.y < Math.min(s[5], 4) && s[5] > 0.3 && inside(s, p.x, p.z, 0))) { hit = p; break; } }
     if (!hit) return; const spot = this.here.spots.filter((s) => s.id !== "card").map((s) => ({ s, d: Math.hypot(s.x - hit.x, s.z - hit.z) })).filter((q) => q.d < Math.min(1.5, q.s.r + 0.3)).sort((a, b) => a.d - b.d)[0]?.s;
@@ -404,7 +412,7 @@ export class Town {
     if (raw < 0.25) this.slow = this.slow * 0.97 + raw * 0.03; if (this.clock > 3 && this.slow > (this.q.gap ? 0.045 : 0.03) && this.ratio > 0.8) { learnSlower(this.o.quality); this.ratio = Math.max(0.8, this.ratio * 0.82); this.renderer.setPixelRatio(this.ratio); this.resize(); this.slow = 0.02; }
   };
   /** One step of town life. Public so tests can run time without waiting for it. */
-  tick(dt: number) { this.clock += dt; uniforms.uTime.value = this.clock; for (const t of this.timers.filter((q) => q.at <= this.clock)) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } this.play.tick(dt); this.move(dt); this.aim(dt); this.life(dt); this.notice(); if (this.rock && !this.o.calm) { this.camera.rotateZ(Math.sin(this.clock * 0.8) * 0.022 * this.rock); this.camera.updateMatrixWorld(); } this.play.frame(); this.renderer.render(this.here.scene, this.camera); }
+  tick(dt: number) { this.clock += dt; uniforms.uTime.value = this.clock; for (const t of this.timers.filter((q) => q.at <= this.clock)) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } this.play.tick(dt); this.move(dt); if (this.o.model) this.circle(dt); else this.aim(dt); this.life(dt); if (!this.o.model) this.notice(); if (this.rock && !this.o.calm) { this.camera.rotateZ(Math.sin(this.clock * 0.8) * 0.022 * this.rock); this.camera.updateMatrixWorld(); } this.play.frame(); this.renderer.render(this.here.scene, this.camera); }
   move(dt: number) {
     if (this.play.locked && !this.ride) return this.pose(dt, this.play.speed, false);
     const v = new THREE.Vector2(this.stick.x, this.stick.y), K = this.keys; if (K.has("arrowup") || K.has("w")) v.y += 1; if (K.has("arrowdown") || K.has("s")) v.y -= 1; if (K.has("arrowleft") || K.has("a")) v.x -= 1; if (K.has("arrowright") || K.has("d")) v.x += 1; if (v.length() > 1) v.normalize();

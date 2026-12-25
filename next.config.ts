@@ -23,10 +23,12 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
         ],
       },
+      // No other site may show our pages inside its own, except the town model at /look, which has no accounts in it.
+      { source: "/((?!look$).*)", headers: [{ key: "X-Frame-Options", value: "DENY" }] },
+      { source: "/look", headers: [{ key: "Content-Security-Policy", value: `frame-ancestors 'self' https://zebraish.com https://www.zebraish.com${process.env.NODE_ENV === "production" ? "" : " http://localhost:*"}` }] },
       {
         // The 3D town is a few megabytes, and Bible text never changes: do not fetch it again on every visit.
         source: "/:dir(town|art|bible)/:file(.*\\..*)",
