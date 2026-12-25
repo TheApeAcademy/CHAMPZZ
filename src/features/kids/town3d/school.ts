@@ -73,7 +73,7 @@ export class School {
   }
   private async teach(l: Lesson) {
     const { p } = this, t = p.t, T = this.teacher!, desk = t.here.spots.find((s) => s.id === "act:desk" && !this.label(s)); if (desk) { p.place(desk.x, desk.z, desk.ry, desk.y); t.me.setPose("sit"); } T.root.rotation.y = -0.35; T.watch = V(-0.4, 0.9, 0.4); t.me.watch = V(1.15, 1.4, -3.3); for (const k of this.kids.values()) k.champ.watch = V(1.15, 1.4, -3.3); this.write(l.title, l.ref);
-    const front = () => { p.look(V(-0.75, 1.75, 1.25), V(-0.25, 1.5, -4), 48); }, wide = () => { p.look(V(-0.4, 2.2, -4.1), V(-0.9, 0.7, 0.7), 60); };
+    const front = () => { p.look(V(-0.75, 1.75, 1.25), V(-0.25, 1.5, -4), 48); }, wide = () => { p.look(V(-0.4, 2.2, -4.1), V(-0.9, 0.7, 0.7), 60, 1); };
     try {
       front(); await p.talk(l.who, [[`class_${l.id}_0`, `Good to see you, everyone. This week: ${l.title}.`], ...l.story.map((q, i) => [`class_${l.id}_${i + 1}`, q] as [string, string])]);
       this.write(l.verse, l.verseRef); await p.talk(l.who, [[`class_${l.id}_v`, `Say it with me. ${l.verse}`]]);

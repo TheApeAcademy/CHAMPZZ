@@ -433,7 +433,7 @@ export class Town {
   aim(dt: number) {
     this.chase(dt); const c = this.play.cam, cam = this.camera, base = cam.aspect < 0.8 ? 66 : 56; if (!c && this.blend <= 0) { if (cam.view?.enabled) { this.raise = 0; cam.clearViewOffset(); } return; }
     this.raise += ((c ? this.play.lift : 0) - this.raise) * (1 - Math.exp(-dt * 5)); cam.setViewOffset(this.w, this.h, 0, this.h * this.raise * (cam.aspect < 0.8 ? 0.7 : 1), this.w, this.h);
-    if (c) { const far = cam.aspect < 1.05 ? Math.min(1.75, 1.12 / cam.aspect) : 1, p = TMP.copy(c.p).sub(c.l).multiplyScalar(far).add(c.l), k = this.cutTo ? 1 : this.blend <= 0 ? 0 : 1 - Math.exp(-dt * 4.2); this.cutTo = false; if (this.blend <= 0) { this.camAt.copy(cam.position); this.camTo.set(this.pos.x, this.pos.y + EYE, this.pos.z); this.camF = cam.fov; } this.blend = 1; this.camAt.lerp(p, k); this.camTo.lerp(c.l, k); this.camF += (c.f - this.camF) * k; cam.position.copy(this.camAt); }
+    if (c) { const [far, wide] = this.fit(c), p = TMP.copy(c.p).sub(c.l).multiplyScalar(far).add(c.l), k = this.cutTo ? 1 : this.blend <= 0 ? 0 : 1 - Math.exp(-dt * 4.2); this.cutTo = false; if (this.blend <= 0) { this.camAt.copy(cam.position); this.camTo.set(this.pos.x, this.pos.y + EYE, this.pos.z); this.camF = cam.fov; } this.blend = 1; this.camAt.lerp(p, k); this.camTo.lerp(c.l, k); this.camF += (wide - this.camF) * k; cam.position.copy(this.camAt); }
     else { this.blend = Math.max(0, this.blend - dt * 2); const e = this.blend * this.blend * (3 - 2 * this.blend); cam.position.lerp(this.camAt, e); this.camTo.lerp(TMP.set(this.pos.x, this.pos.y + EYE + 0.12, this.pos.z), 1 - e); this.camF += (base - this.camF) * (1 - e); }
     cam.lookAt(this.camTo); if (Math.abs(cam.fov - this.camF) > 0.01) { cam.fov = this.blend ? this.camF : base; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); uniforms.uMe.value.set(this.pos.x, this.pos.y + 0.75, this.pos.z).applyMatrix4(cam.matrixWorldInverse); this.me.root.visible = true;
   }
@@ -495,6 +495,13 @@ export class Town {
   notice() {
     if (this.play.locked) { this.near = null; return this.set({ action: null }); } if (this.busy) return; let best: Spot | null = null, bd = 1e9; if (!this.ride && !this.seat && this.grounded) for (const s of this.here.spots) { if (s.id === "card") continue; const dx = s.x - this.pos.x, dz = s.z - this.pos.z, d = Math.hypot(dx, dz); if (d > s.r) continue; const facing = d > 0.1 ? (dx * Math.sin(this.face) + dz * Math.cos(this.face)) / d : 1, w = d - facing * 0.45; if (w < bd) { bd = w; best = s; } }
     if (!this.route.length || best) this.near = best; const a = this.ride && this.state.seated ? "Hop off" : this.seat ? "Stand up" : this.near ? (this.play.label(this.near) ?? this.near.label ?? (this.near.id.startsWith("door:") ? `Go in: ${placeLabel(this.near.id.slice(5) as PlaceId, this.o.faith)}` : ACTIONS[this.near.id] ?? "Look")) : null; this.set({ action: this.seat?.until ? null : a });
+  }
+  /** A tall phone sees less from side to side, so a shot backs up, but never through a wall or the floor. What is left is made up by a wider view. */
+  private fit(c: { p: THREE.Vector3; l: THREE.Vector3; f: number; back?: number }): [number, number] {
+    const a = this.camera.aspect; if (a >= 1.05) return [1, c.f]; const want = Math.min(1.75, 1.12 / a), b = this.here.bounds; let far = Math.min(want, c.back ?? want);
+    const d = TMP.copy(c.p).sub(c.l), edge = (l: number, q: number, lo: number, hi: number) => { if (q > 0) far = Math.min(far, Math.max(1, (hi - l) / q)); else if (q < 0) far = Math.min(far, Math.max(1, (lo - l) / q)); };
+    edge(c.l.y, d.y, 0.55, b ? b[2] - 0.35 : 99); if (b) { edge(c.l.x, d.x, 0.4 - b[0], b[0] - 0.4); edge(c.l.z, d.z, 0.4 - b[1], b[1] - 0.4); }
+    return [far, Math.min(78, Math.max(c.f, (Math.atan(Math.tan((c.f * Math.PI) / 360) * (want / far)) * 360) / Math.PI))];
   }
   resize() { const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1; this.w = w; this.h = h; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.fov = w / h < 0.8 ? 66 : 56; this.camera.updateProjectionMatrix(); }
   /** For tests and screenshots. */

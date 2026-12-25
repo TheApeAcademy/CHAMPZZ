@@ -39,7 +39,7 @@ export class Play {
   /** Bible story people on the set right now. */
   cast = new Map<string, Champ>(); /** Runs just before each picture is drawn. */ late: ((dt: number) => void) | null = null;
   frame() { this.late?.(0); }
-  cam: { p: THREE.Vector3; l: THREE.Vector3; f: number } | null = null;
+  cam: { p: THREE.Vector3; l: THREE.Vector3; f: number; /** Most a tall phone may back up, where there is a wall behind. */ back?: number } | null = null;
   meter = { v: 0, a: 0, b: 0, p: 0 };
   save: TownSave;
   things = new Map<string, THREE.BufferGeometry>(); private decor = new Map<string, THREE.BufferGeometry>(); private decorLoad: Promise<void> | null = null;
@@ -107,7 +107,7 @@ export class Play {
   either(test: () => boolean, ...ids: string[]) { return new Promise<string>((ok, no) => this.waits.push({ ok, no, test, ids })); }
   /** Glide something along an arc. */
   async arc(o: THREE.Object3D, to: THREE.Vector3, s: number, up = 0.4) { const a = o.position.clone(); let k = 0; this.each.push((dt) => { k = Math.min(1, k + dt / s); o.position.lerpVectors(a, to, k); o.position.y += Math.sin(k * Math.PI) * up; return k < 1; }); await this.until(() => k >= 1); }
-  look(p: THREE.Vector3, l: THREE.Vector3, f = 42) { this.cam = { p, l, f }; }
+  look(p: THREE.Vector3, l: THREE.Vector3, f = 42, back?: number) { this.cam = { p, l, f, back }; }
   /** How far to raise the picture so a card at the bottom does not cover faces. */
   lift = 0;
   say(h: Hud) { this.lift = h && (h.kind === "prize" || h.kind === "name" || h.kind === "talk") ? 0.17 : 0; this.on.hud(h); }

@@ -48,11 +48,11 @@ class Stage {
   unspot(...ids: string[]) { const l = this.t.here.spots; for (let i = l.length - 1; i >= 0; i--) if (ids.includes(l[i]!.id)) l.splice(i, 1); if (this.t.near && ids.includes(this.t.near.id)) this.t.near = null; }
   /** A glowing arrow over something worth walking to. */
   hint(x: number, y: number, z: number) { const a = this.prop("arrow", x, y, z, 1.7); this.p.each.push((dt) => { a.rotation.y += dt * 1.6; a.position.y = y + Math.sin(this.t.clock * 3) * 0.1; return !!a.parent; }); return a; }
-  shot(p: [number, number, number], l: [number, number, number], f = 42, cut = false) { this.p.look(V(...p), V(...l), f); if (cut) this.t.cutTo = true; }
+  shot(p: [number, number, number], l: [number, number, number], f = 42, cut = false, back?: number) { this.p.look(V(...p), V(...l), f, back); if (cut) this.t.cutTo = true; }
   /** Two people talking, seen from the side. */
   face(c: Champ, side = 1, gap = 1.35) {
     const { t } = this, r = c.root.position, a = Math.atan2(t.pos.x - r.x, t.pos.z - r.z), d = V(Math.sin(a), 0, Math.cos(a)), s = V(d.z, 0, -d.x); c.root.rotation.y = a; t.pos.set(r.x + d.x * gap, r.y, r.z + d.z * gap); t.face = a + S; c.watch = V(t.pos.x, r.y + 1, t.pos.z); t.me.watch = V(r.x, r.y + 1.45, r.z);
-    const m = r.clone().addScaledVector(d, 0.35).setY(r.y + 1.12); this.p.look(m.clone().addScaledVector(s, 1.75 * side).addScaledVector(d, 1.75).setY(r.y + 1.5), m, 44);
+    const m = r.clone().addScaledVector(d, 0.35).setY(r.y + 1.12); this.p.look(m.clone().addScaledVector(s, 1.75 * side).addScaledVector(d, 1.75).setY(r.y + 1.5), m, 44, 1.2);
   }
   async say(...ids: LineId[]) { for (const id of ids) { const [who, text] = LINES[id]; await this.p.talk(who, [[id, text]]); } this.p.on.hud(null); this.p.lift = 0; }
   /** Something that takes s seconds, from 0 to 1. */
@@ -111,7 +111,7 @@ const PAIRS: Pair[] = [
 async function noah(st: Stage, part = 1) { if (part < 2) await building(st); if (part < 3) await inTheArk(st); await promise(st); }
 async function building(st: Stage) {
   const { p } = st, t = p.t; const flood = new Flood(260, 260); let N!: Champ, W!: Champ;
-  await st.go("noah", 0, () => { st.part("rainbow", false); st.me(1.3, 6.2, S); N = st.who("noah", 0.2, 1.8, 0); W = st.who("nwife", -4.6, -1.0, 0.5, "carry"); const b = p.thing("corn"); b.scale.setScalar(0.62); b.position.set(0, -0.05, 0.16); W.hand.add(b); st.shot([3.8, 1.5, 12.6], [-0.2, 3.3, -7], 54, true); });
+  await st.go("noah", 0, () => { st.part("rainbow", false); st.me(1.3, 6.2, S); N = st.who("noah", 0.2, 1.8, 0); W = st.who("nwife", -4.6, -1.0, 0.5, "carry"); const b = p.thing("corn"); b.scale.setScalar(0.62); b.position.set(0, -0.05, 0.16); W.hand.add(b); st.shot([3.8, 1.5, 12.6], [-0.2, 3.3, -7], 54, true, 1.12); });
   let glide = 0; p.each.push((dt) => { glide += dt; if (p.cam && glide < 40 && !stop) p.cam.p.set(3.8 - glide * 0.2, 1.5 + glide * 0.1, 12.6 - glide * 0.09); return !stop; }); let stop = false;
   await st.say("noah_1", "noah_2"); stop = true; N.setPose("wave"); st.face(N); await p.sleep(0.8); N.setPose("stand"); await st.say("noah_3", "noah_4");
   // three pegs
@@ -119,9 +119,9 @@ async function building(st: Stage) {
   for (const s of pegs) { const o = st.prop("peg", s.x, s.y, s.z - 0.04); left.set(s.id, o); arrows.set(s.id, st.hint(s.x, s.y + 0.75, s.z + 0.25)); st.spot(s.id, "Hammer this peg", s.x, s.z, 1.7, s.y); }
   for (let n = 0; n < pegs.length; n++) { p.free(true, "Finish the ark", "Find a gold arrow and hammer the peg.", `${n} of ${pegs.length} pegs`); const id = await p.pressed(...left.keys()); p.free(false); arrows.get(id)!.removeFromParent(); st.unspot(id); await hammer(st, pegs.find((s) => s.id === id)!, left.get(id)!); left.delete(id); }
   // two by two
-  t.me.setPose("cheer"); st.me(1.2, -0.6, 0); N.root.position.set(-0.5, 0, -0.2); N.root.rotation.y = 0.3; t.me.watch = V(0, 1, 9); N.watch = V(0, 1, 9); st.shot([1.7, 1.75, -2.9], [-0.4, 0.95, 5], 50, true); await st.say("noah_5"); t.me.setPose("stand");
+  t.me.setPose("cheer"); st.me(1.2, -0.6, 0); N.root.position.set(-0.5, 0, -0.2); N.root.rotation.y = 0.3; t.me.watch = V(0, 1, 9); N.watch = V(0, 1, 9); st.shot([1.7, 1.75, -2.9], [-0.4, 0.95, 5], 50, true, 1); await st.say("noah_5"); t.me.setPose("stand");
   const herd = new Map<BeastKind, [Beast, Beast]>(); for (const q of PAIRS) { const s = q.size, gap = LENGTH[q.kind] * 0.42 + 0.25, a = st.beast(q.kind, q.from[0], q.from[1], 0, s), b = st.beast(q.mate ?? q.kind, q.from[0] * 1.09, q.from[1] + gap * 2, 0, s * 0.96); herd.set(q.kind, [a, b]); st.herd(a, [[q.to[0] - gap, q.to[1]]], 0); st.herd(b, [[q.to[0] + gap, q.to[1] + 0.3]], 0.3); }
-  st.shot([4.8, 4.4, -4.6], [-1.6, 0.6, 5.4], 60); t.sound.play("elephant"); N.setPose("cheer"); await st.say("noah_6"); await p.until(() => [...herd.values()].flat().every((b) => b.speed < 0.05)); N.setPose("stand"); st.face(N, -1); await st.say("noah_7");
+  st.shot([4.8, 4.4, -4.6], [-1.6, 0.6, 5.4], 60, false, 1); t.sound.play("elephant"); N.setPose("cheer"); await st.say("noah_6"); await p.until(() => [...herd.values()].flat().every((b) => b.speed < 0.05)); N.setPose("stand"); st.face(N, -1); await st.say("noah_7");
   const parade = new Parade(); p.each.push((dt) => parade.update(dt, t.pos, st.floor)); let inside = 0; const ask = (q: Pair) => st.spot(`pair:${q.kind}`, `Come along, ${q.name}`, q.to[0], q.to[1], 2.6); PAIRS.forEach(ask); const pointers = new Map(PAIRS.map((q) => [q.kind, st.hint(q.to[0], q.kind === "giraffe" ? 4 : q.kind === "elephant" ? 3 : 2.1, q.to[1])]));
   N.root.position.set(2.6, 0, -1.6); N.root.rotation.y = -0.5; N.watch = null;
   while (inside < PAIRS.length) {
@@ -196,7 +196,7 @@ async function inTheArk(st: Stage) {
 // ---------------------------------------------------------------- Daniel
 async function daniel(st: Stage) {
   const { p } = st, t = p.t; let D!: Champ, lions: Beast[] = []; const shaft = lightShaft(1.5, 2.7, 7.2, "#ffd489"), LAIR = [[-4.5, -3.0, 0.62, 0.62], [4.6, -2.8, 0.76, -0.75], [0, -4.8, 0.9, 0.05], [-4.9, 1.6, 0.5, 1.5]] as const;
-  await st.go("den", 1, () => { st.me(0.9, 3.7, S); D = st.who("daniel", -0.7, 0.9, 0.5, "kneel"); lions = LAIR.map(([x, z, y, r], i) => { const b = st.beast(i % 2 ? "lioness" : "lion", x, z, r, 1, y); b.mood = i === 1 ? "stand" : "lie"; b.watch = V(0, 0.8, 1.2); return b; }); shaft.mesh.position.set(-0.5, 0, 0.4); st.add(shaft.mesh); st.shot([4.1, 3.9, 5.0], [-1.1, 0.5, -1.6], 56, true); });
+  await st.go("den", 1, () => { st.me(0.9, 3.7, S); D = st.who("daniel", -0.7, 0.9, 0.5, "kneel"); lions = LAIR.map(([x, z, y, r], i) => { const b = st.beast(i % 2 ? "lioness" : "lion", x, z, r, 1, y); b.mood = i === 1 ? "stand" : "lie"; b.watch = V(0, 0.8, 1.2); return b; }); shaft.mesh.position.set(-0.5, 0, 0.4); st.add(shaft.mesh); st.shot([4.1, 3.9, 5.0], [-1.1, 0.5, -1.6], 56, true, 1.2); });
   let g = 0, wide = true; p.each.push((dt) => { g += dt; if (wide && p.cam) p.cam.p.set(4.1 - g * 0.1, 3.9 - g * 0.045, 5.0); return wide; }); await st.say("daniel_1", "daniel_2", "daniel_3"); wide = false; D.setPose("stand"); st.face(D); await st.say("daniel_4", "daniel_5");
   // straw to sit on
   const heaps = [[-2.7, 2.7], [3.0, 2.9], [3.7, -0.7]] as const, arrows = heaps.map(([x, z]) => st.hint(x, 1.15, z)); let got = 0, bed: Obj | null = null; heaps.forEach(([x, z], i) => st.spot(`straw:${i}`, "Gather some straw", x, z, 1.5, 0.3)); D.watch = null; t.after(3, () => t.sound.play("lion"));
