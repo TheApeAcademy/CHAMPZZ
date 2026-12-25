@@ -20,6 +20,8 @@ import { ACTIONS, DOORS, FRIENDS, WALLS, friendLine, placeLabel, type DayKey, ty
 
 type Solid = [x: number, z: number, hx: number, hz: number, ry: number, top: number];
 export type Spot = { id: string; x: number; y: number; z: number; ry: number; r: number; label?: string; only?: "faith" | "plain"; tv?: number[]; board?: number[]; hoop?: number[]; track?: number[] };
+/** How high a street lamp's bulb is. */
+const LAMP = 3;
 type Area = { solids: Solid[]; spots: Spot[]; inst?: Record<string, number[][]>; path?: number[][]; marks?: Record<string, number[]>; size?: number[]; light?: [number[], number[]] };
 type Data = Record<string, Area>;
 
@@ -70,7 +72,7 @@ export class Town {
   hourShift = 0; state: TownState = { phase: "loading", progress: 0, place: null, action: null, busy: false, seated: false, playing: false };
 
   swings: { pivot: THREE.Group; amp: number; t: number }[] = []; ducks: { o: THREE.Object3D; a: number; r: number; call: number }[] = []; ball!: THREE.Object3D; ballV = new THREE.Vector3(); goals = 0;
-  drift: { o: THREE.Object3D; v: number; bob: number }[] = []; far: { mesh: THREE.InstancedMesh; reach: number }[] = []; pools!: THREE.InstancedMesh; bits!: THREE.InstancedMesh; bit: { p: THREE.Vector3; v: THREE.Vector3; life: number; s: number; g: number }[] = []; bitN = 0;
+  drift: { o: THREE.Object3D; v: number; bob: number }[] = []; far: { mesh: THREE.InstancedMesh; reach: number }[] = []; pools!: THREE.InstancedMesh; halo!: THREE.Points; bits!: THREE.InstancedMesh; bit: { p: THREE.Vector3; v: THREE.Vector3; life: number; s: number; g: number }[] = []; bitN = 0;
   marker!: THREE.Mesh; spin: { o: THREE.Object3D; v: number }[] = []; tv: { ctx: CanvasRenderingContext2D; tex: THREE.CanvasTexture } | null = null; prop: THREE.Object3D | null = null;
   doorEls: { el: HTMLButtonElement; spot: Spot }[] = []; ro: ResizeObserver; off: (() => void)[] = []; hopOff = false;
 
@@ -148,6 +150,7 @@ export class Town {
     // pools of lamplight, soft shadows, confetti, tap marker
     const soft = softDisc(), lamps = t.inst!.lamp!;
     this.pools = new THREE.InstancedMesh(new THREE.PlaneGeometry(7, 7).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, color: "#ffb45a", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, fog: false }), lamps.length); lamps.forEach((l, i) => this.pools.setMatrixAt(i, new THREE.Matrix4().makeTranslation(l[0]!, 0.05, l[2]!))); scene.add(this.pools);
+    const bulbs = new THREE.BufferGeometry(); bulbs.setAttribute("position", new THREE.Float32BufferAttribute(lamps.flatMap((l) => [l[0]!, LAMP * (l[4] ?? 1), l[2]!]), 3)); this.halo = new THREE.Points(bulbs, new THREE.PointsMaterial({ map: soft, color: "#ffb861", size: 4.4, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, fog: false })); scene.add(this.halo);
     this.bits = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.05, 2), new THREE.MeshBasicMaterial(), 120); this.bits.frustumCulled = false; for (let i = 0; i < 120; i++) { this.bits.setMatrixAt(i, ZERO); this.bits.setColorAt(i, new THREE.Color("#fff")); this.bit.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0, s: 1, g: 9 }); } scene.add(this.bits);
     this.marker = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.4, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#F2B33D", transparent: true, depthWrite: false })); this.marker.visible = false; scene.add(this.marker);
     this.pup = new Puppy(this.parts); this.pup.root.position.set(this.pos.x + 1.2, 0, this.pos.z + 0.6); scene.add(this.pup.root); this.blob(this.pup.root, 0.3, scene);
@@ -440,7 +443,7 @@ export class Town {
     this.bit.forEach((b, i) => { if (b.life <= 0) return; b.life -= dt; b.v.y -= b.g * dt; b.p.addScaledVector(b.v, dt); if (b.p.y < 0.04 && b.g > 0) { b.p.y = 0.04; b.v.set(0, 0, 0); } const s = b.life > 0 ? b.s * Math.min(1, b.life * 3) * Math.min(1, b.p.distanceTo(this.camera.position) / 3.2) : 0; this.bits.setMatrixAt(i, M4.makeScale(s, s, s).setPosition(b.p)); }); this.bits.instanceMatrix.needsUpdate = true;
     const tv = this.here.scene.getObjectByName("tv"); if (tv?.visible && this.tv) { drawTv(this.tv.ctx, this.clock); this.tv.tex.needsUpdate = true; }
     this.labels.style.display = outside && !this.busy && !this.play.active ? "" : "none"; uniforms.uNight.value = sk.night; if (this.here.light) this.lightMe(this.here.light, dt); this.dog(dt); if (!outside) return;
-    this.sky.set(sk.top, sk.low); this.fog.color.copy(sk.low); this.sun.color.copy(sk.sun); this.sun.intensity = sk.sunI; this.hemi.intensity = sk.hemi; this.hemi.color.copy(sk.top).lerp(WHITE, sk.night > 0.5 ? 0.35 : 0.72); this.sky.mesh.position.copy(this.camera.position); (this.pools.material as THREE.MeshBasicMaterial).opacity = sk.night * 0.55; CLOUD.color.copy(sk.low).lerp(WHITE, 0.75 - sk.night * 0.45);
+    this.sky.set(sk.top, sk.low); this.fog.color.copy(sk.low); this.sun.color.copy(sk.sun); this.sun.intensity = sk.sunI; this.hemi.intensity = sk.hemi; this.hemi.color.copy(sk.top).lerp(WHITE, sk.night > 0.5 ? 0.35 : 0.72); this.sky.mesh.position.copy(this.camera.position); (this.pools.material as THREE.MeshBasicMaterial).opacity = sk.night * 0.55; (this.halo.material as THREE.PointsMaterial).opacity = sk.night * 0.8; this.halo.visible = sk.night > 0.02; CLOUD.color.copy(sk.low).lerp(WHITE, 0.75 - sk.night * 0.45);
     uniforms.uRim.value.copy(sk.low).multiplyScalar(0.5 + sk.sunI * 0.22);
     if (this.grass) { this.grass.at.copy(this.pos); this.grass.light.copy(this.hemi.color).multiplyScalar(sk.hemi / Math.PI).add(TINT.copy(sk.sun).multiplyScalar((sk.sunI * 0.72) / Math.PI)); }
     if (this.q.shade && Math.hypot(this.shadeAt.x - this.pos.x, this.shadeAt.y - this.pos.z) > 4) { this.shadeAt.set(this.pos.x, this.pos.z); this.sun.target.position.set(this.pos.x, 0, this.pos.z); this.sun.position.copy(SUN_DIR).multiplyScalar(60).add(this.sun.target.position); this.sun.target.updateMatrixWorld(); this.renderer.shadowMap.needsUpdate = true; for (const { mesh: m } of this.far) m.visible = true; }

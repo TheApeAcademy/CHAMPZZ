@@ -62,7 +62,7 @@ export function makeMaterials() {
   // Windows and lamps: glassy by day, warm and bright after dark.
   const glow = patch(new THREE.MeshBasicMaterial({ vertexColors: true, name: "town-glow" }), id, (s) => s.replace("#include <color_fragment>", `#include <color_fragment>
     float glassy = smoothstep(-.05, .2, diffuseColor.b - diffuseColor.r);
-    diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 1.15, vec3(1., .72, .3), glassy), uNight);`));
+    diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * vec3(1.9, 1.45, .85), vec3(1., .72, .3), glassy), uNight);`));
   const water = patch(new THREE.MeshLambertMaterial({ vertexColors: true, name: "town-water" }), (s) => `varying vec3 vW;\n${s.replace("#include <project_vertex>", "#include <project_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;")}`, (s) => `varying vec3 vW;\n${s.replace("#include <color_fragment>", `#include <color_fragment>
     float w1 = sin(vW.x * 2.1 + uTime * 1.1 + sin(vW.z * 1.7 + uTime * .7)), w2 = sin(vW.z * 2.6 - uTime * .9 + sin(vW.x * 1.3));
     diffuseColor.rgb += smoothstep(1.35, 1.9, w1 + w2) * .28 + (w1 * w2) * .02;`)}`);
