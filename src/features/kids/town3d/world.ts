@@ -86,6 +86,7 @@ export class Town {
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.toneMapping = THREE.CustomToneMapping; this.renderer.toneMappingExposure = 1.3;
     const c = this.renderer.domElement; c.setAttribute("aria-label", "Champ Town in 3D. Use the Places button to go anywhere without walking."); c.setAttribute("role", "img"); c.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
+    if (o.model) { c.style.touchAction = "pan-y"; c.style.cursor = "grab"; c.tabIndex = 0; c.setAttribute("aria-label", "Champ Town in 3D. Drag, or use the arrow keys, to spin it."); }
     host.appendChild(c);
     this.labels = document.createElement("div"); this.labels.className = "pointer-events-none absolute inset-0 overflow-hidden"; host.appendChild(this.labels); this.names = document.createElement("div"); this.names.className = this.labels.className; host.appendChild(this.names);
     this.sound = new Sound(o.muted); this.hourShift = 0; uniforms.uWind.value = o.calm ? 0.25 : 1;
