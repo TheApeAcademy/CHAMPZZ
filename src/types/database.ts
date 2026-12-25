@@ -301,6 +301,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"class_presence": {
+                  Row: {
+                    "act": string | null,"act_at": string | null,"class_id": string,"kid_id": string,"organization_id": string,"seen_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "act"?: string | null,"act_at"?: string | null,"class_id": string,"kid_id": string,"organization_id": string,"seen_at"?: string
+                  }
+                  Update: {
+                    "act"?: string | null,"act_at"?: string | null,"class_id"?: string,"kid_id"?: string,"organization_id"?: string,"seen_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_presence_organization_id_class_id_fkey"
+      columns: ["organization_id","class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["organization_id","id"]
+    },{
+      foreignKeyName: "class_presence_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
+                },"class_rooms": {
+                  Row: {
+                    "board": string,"class_id": string,"closes_at": string,"opened_at": string,"opened_by": string | null,"organization_id": string,"signal": string | null,"signal_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "board"?: string,"class_id": string,"closes_at": string,"opened_at"?: string,"opened_by"?: string | null,"organization_id": string,"signal"?: string | null,"signal_at"?: string | null
+                  }
+                  Update: {
+                    "board"?: string,"class_id"?: string,"closes_at"?: string,"opened_at"?: string,"opened_by"?: string | null,"organization_id"?: string,"signal"?: string | null,"signal_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "class_rooms_organization_id_class_id_fkey"
+      columns: ["organization_id","class_id"]
+isOneToOne: false
+      referencedRelation: "classes"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"class_teachers": {
                   Row: {
                     "class_id": string,"created_at": string,"organization_id": string,"user_id": string
@@ -1545,6 +1591,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"town_builds": {
+                  Row: {
+                    "done_at": string | null,"goal": number,"organization_id": string,"planks": number,"project": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "done_at"?: string | null,"goal": number,"organization_id": string,"planks"?: number,"project": number
+                  }
+                  Update: {
+                    "done_at"?: string | null,"goal"?: number,"organization_id"?: string,"planks"?: number,"project"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "town_builds_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"town_helps": {
+                  Row: {
+                    "day": string,"kid_id": string,"n": number,"organization_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"kid_id": string,"n": number,"organization_id": string
+                  }
+                  Update: {
+                    "day"?: string,"kid_id"?: string,"n"?: number,"organization_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "town_helps_organization_id_kid_id_fkey"
+      columns: ["organization_id","kid_id"]
+isOneToOne: false
+      referencedRelation: "kids"
+      referencedColumns: ["organization_id","id"]
+    }
+                  ]
                 },"training_runs": {
                   Row: {
                     "correct": number,"created_at": string,"finished_at": string | null,"half_time_question": number | null,"half_time_used": boolean,"id": string,"idx": number,"kid_id": string,"organization_id": string,"pack_id": string | null,"question_ids": (string)[]
@@ -1661,6 +1747,15 @@ isOneToOne: false
 "check_out_override":
 { Args: { "p_attendance": string,"p_reason": string }; Returns: undefined
                            },
+"class_room_for_staff":
+{ Args: { "p_class": string }; Returns: Json
+                           },
+"class_room_say":
+{ Args: { "p_board"?: string,"p_class": string,"p_signal"?: string }; Returns: undefined
+                           },
+"close_class_room":
+{ Args: { "p_class": string }; Returns: undefined
+                           },
 "club_insights":
 { Args: { "p_org": string }; Returns: Json
                            },
@@ -1740,6 +1835,9 @@ isOneToOne: false
               "has_grown_up": boolean,"has_recovery": boolean,"needs_grown_up": boolean
             }[]
                            },
+"my_class_room":
+{ Args: { "p_act"?: string,"p_here"?: boolean }; Returns: Json
+                           },
 "my_concern_replies":
 { Args: { "p_concern": string }; Returns: {
               "author": string,"body": string,"created_at": string,"from_staff": boolean,"id": string
@@ -1767,6 +1865,9 @@ isOneToOne: false
 { Args: { "p_org"?: string }; Returns: {
               "full_name": string,"user_id": string
             }[]
+                           },
+"open_class_room":
+{ Args: { "p_class": string }; Returns: undefined
                            },
 "record_my_visit":
 { Args: Record<PropertyKey, never>; Returns: undefined
@@ -1923,6 +2024,9 @@ isOneToOne: false
 { Args: { "p_org": string }; Returns: {
               "email": string,"full_name": string,"is_me": boolean,"joined_at": string,"membership_id": string,"role": Database["public"]['Enums']["org_role"],"user_id": string
             }[]
+                           },
+"town_build":
+{ Args: { "p_help"?: boolean }; Returns: Json
                            },
 "training_answer":
 { Args: { "p_choice": number,"p_run": string }; Returns: Json
