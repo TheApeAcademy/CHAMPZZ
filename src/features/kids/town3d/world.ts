@@ -83,9 +83,9 @@ export class Town {
 
   constructor(public host: HTMLElement, public o: TownOptions) {
     this.q = QUALITY[o.quality]; this.fog.near = this.q.fog[0]; this.fog.far = this.q.fog[1];
-    this.renderer = new THREE.WebGLRenderer({ antialias: this.q.smooth, powerPreference: "high-performance" });
-    // The model is a showpiece seen whole, so it is drawn sharper and never goes soft.
-    this.ratio = Math.min(window.devicePixelRatio || 1, o.model && this.q.smooth ? 2 : this.q.ratio); if (o.model) this.least = Math.min(this.ratio, 1.25);
+    this.renderer = new THREE.WebGLRenderer({ antialias: this.q.smooth || !!o.model, powerPreference: "high-performance" });
+    // The model is a showpiece seen whole, so it is always drawn sharp and smooth. iPhones report 4 cores and so get the light town, but not a jagged one.
+    this.ratio = Math.min(window.devicePixelRatio || 1, o.model ? 2 : this.q.ratio); if (o.model) this.least = Math.min(this.ratio, this.q.lite ? 1 : 1.25);
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.toneMapping = THREE.CustomToneMapping; this.renderer.toneMappingExposure = 1.3;
     const c = this.renderer.domElement; c.setAttribute("aria-label", "Champ Town in 3D. Use the Places button to go anywhere without walking."); c.setAttribute("role", "img"); c.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
