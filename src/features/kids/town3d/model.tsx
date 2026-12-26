@@ -18,7 +18,7 @@ export function Model() {
     import("./world").then(({ Town }) => {
       if (dead || !host.current) return;
       town.current = new Town(host.current, {
-        model: true, tour: true, owner: "model", name: "Champ", avatar: parseAvatar(null), faith: true, home: true, preview: false, link: tourLink(), points: 0, level: "Champ", muted: true, quality: pickQuality(),
+        model: true, tour: true, owner: "model", name: "Champ", avatar: parseAvatar(null), faith: true, home: true, preview: false, link: tourLink(), points: 0, level: "Champ", muted: true, quality: pickQuality(true),
         calm: matchMedia("(prefers-reduced-motion: reduce)").matches, save: { ...fresh(), intro: 4 }, onSave: nothing, onRoom: nothing, onToast: nothing, onRoute: nothing, onOverlay: nothing, onDid: nothing, onHud: nothing, onGuide: nothing, onCoins: nothing,
         onState: (s) => { setPart(s.progress); if (s.phase !== "loading") setPhase(s.phase); if (s.phase === "ready") town.current?.debug.hour(10); },
       });

@@ -78,11 +78,14 @@ export class Town {
   doorEls: { el: HTMLButtonElement; spot: Spot }[] = []; ro: ResizeObserver; off: (() => void)[] = []; hopOff = false;
 
   q: (typeof QUALITY)[Quality];
+  /** Fewest pixels per point it may drop to. */
+  least = 0.8;
 
   constructor(public host: HTMLElement, public o: TownOptions) {
     this.q = QUALITY[o.quality]; this.fog.near = this.q.fog[0]; this.fog.far = this.q.fog[1];
     this.renderer = new THREE.WebGLRenderer({ antialias: this.q.smooth, powerPreference: "high-performance" });
-    this.ratio = Math.min(window.devicePixelRatio || 1, this.q.ratio);
+    // The model is a showpiece seen whole, so it is drawn sharper and never goes soft.
+    this.ratio = Math.min(window.devicePixelRatio || 1, o.model && this.q.smooth ? 2 : this.q.ratio); if (o.model) this.least = Math.min(this.ratio, 1.25);
     this.renderer.setPixelRatio(this.ratio);
     this.renderer.toneMapping = THREE.CustomToneMapping; this.renderer.toneMappingExposure = 1.3;
     const c = this.renderer.domElement; c.setAttribute("aria-label", "Champ Town in 3D. Use the Places button to go anywhere without walking."); c.setAttribute("role", "img"); c.style.cssText = "display:block;width:100%;height:100%;touch-action:none;outline:none";
@@ -410,7 +413,7 @@ export class Town {
   frame = (now: number) => {
     if (this.dead) return; this.raf = requestAnimationFrame(this.frame); const raw = (now - this.last) / 1000; if (raw < this.q.gap) return; this.last = now; this.tick(Math.min(raw, 0.05));
     // Drop resolution, never frames, on a phone that is struggling.
-    if (raw < 0.25) this.slow = this.slow * 0.97 + raw * 0.03; if (this.clock > 3 && this.slow > (this.q.gap ? 0.045 : 0.03) && this.ratio > 0.8) { learnSlower(this.o.quality); this.ratio = Math.max(0.8, this.ratio * 0.82); this.renderer.setPixelRatio(this.ratio); this.resize(); this.slow = 0.02; }
+    if (raw < 0.25) this.slow = this.slow * 0.97 + raw * 0.03; if (this.clock > 3 && this.slow > (this.q.gap ? 0.045 : 0.03) && this.ratio > this.least) { if (!this.o.model) learnSlower(this.o.quality); this.ratio = Math.max(this.least, this.ratio * 0.82); this.renderer.setPixelRatio(this.ratio); this.resize(); this.slow = 0.02; }
   };
   /** One step of town life. Public so tests can run time without waiting for it. */
   tick(dt: number) { this.clock += dt; uniforms.uTime.value = this.clock; for (const t of this.timers.filter((q) => q.at <= this.clock)) { this.timers.splice(this.timers.indexOf(t), 1); t.fn(); } this.play.tick(dt); this.move(dt); if (this.o.model) this.circle(dt); else this.aim(dt); this.life(dt); if (!this.o.model) this.notice(); if (this.rock && !this.o.calm) { this.camera.rotateZ(Math.sin(this.clock * 0.8) * 0.022 * this.rock); this.camera.updateMatrixWorld(); } this.play.frame(); this.renderer.render(this.here.scene, this.camera); }

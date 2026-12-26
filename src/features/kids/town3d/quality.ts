@@ -15,11 +15,11 @@ export const QUALITY: Record<Quality, { ratio: number; smooth: boolean; fog: [nu
 export const getChoice = (): Choice => { const v = read(CHOICE); return v === "low" || v === "medium" || v === "high" ? v : "auto"; };
 export const setChoice = (c: Choice) => { write(CHOICE, c); if (c === "auto") write(LEARNT, ""); };
 
-/** Budget phones and tablets start low; computers with plenty of power start high. */
-export function pickQuality(): Quality {
+/** Budget phones and tablets start low; computers with plenty of power start high. "fresh" looks at the device alone, not at how it did before. */
+export function pickQuality(fresh = false): Quality {
   const c = getChoice(); if (c !== "auto") return c;
   const n = navigator as Navigator & { deviceMemory?: number }, memory = n.deviceMemory ?? 4, cores = n.hardwareConcurrency || 4, touch = matchMedia("(pointer: coarse)").matches;
-  const first: Quality = memory <= 2 || cores <= 2 || (touch && cores <= 4) ? "low" : !touch && cores >= 8 ? "high" : "medium", learnt = read(LEARNT);
+  const first: Quality = memory <= 2 || cores <= 2 || (touch && cores <= 4) ? "low" : !touch && cores >= 8 ? "high" : "medium", learnt = fresh ? null : read(LEARNT);
   return learnt === "low" || (learnt === "medium" && first === "high") ? learnt : first;
 }
 /** Called when frames stay slow: the next visit starts one step lower. */
